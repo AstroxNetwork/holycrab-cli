@@ -108,6 +108,15 @@ class SeedAudio15Tests(unittest.TestCase):
         self.assertEqual(task["nextAction"]["code"], "CHOOSE_DOWNLOAD_DESTINATION")
         self.assertIn("[1] Audio track: Music", presentation.format_terminal_result(task))
         self.assertEqual(results.task_output_urls({**input_task, "audioTracks": []}), [legacy])
+        input_task["audioTracks"][0]["url"] += "?X-Amz-Signature=private-signature"
+        signed_result = presentation.public_task_data(input_task)
+        text = presentation.format_terminal_result(signed_result)
+        self.assertIn("Outputs: 2", text)
+        self.assertIn("[0] Audio track: Narration", text)
+        self.assertIn("[1] Audio track: Music", text)
+        self.assertNotIn("private-signature", text)
+        self.assertNotIn("private-signature", str(presentation.sanitize_for_output(signed_result)))
+
 
         audio = io.BytesIO(b"second track")
         audio.headers = {"Content-Length": str(len(audio.getvalue()))}

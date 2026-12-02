@@ -193,7 +193,7 @@ fetch "holycrab/agents/openai.yaml" "$TEMP_DIR/openai.yaml" "$SHA256_OPENAI_YAML
 fetch "holycrab/scripts/vendor/segno-1.6.6-py3-none-any.whl" "$TEMP_DIR/segno.whl" "$SHA256_SEGNO"
 fetch "holycrab/scripts/vendor/LICENSE.segno" "$TEMP_DIR/LICENSE.segno" "$SHA256_SEGNO_LICENSE"
 # BEGIN GENERATED RUNTIME DOWNLOADS
-fetch "runtime-files.json" "$TEMP_DIR/runtime-files.json" "6baa7f503b63d52b1f0c7ee57b6a6ddd379c255cadc379dc86b35e00b45b725a"
+fetch "runtime-files.json" "$TEMP_DIR/runtime-files.json" "4d25b9324436e9d18e860af30ed0e66b33103a4d7d712f7e429f719a41582afe"
 mkdir -p "$TEMP_DIR/holycrab_runtime"
 mkdir -p "$TEMP_DIR/references/creative"
 mkdir -p "$TEMP_DIR/references/creative/h3"
@@ -205,7 +205,7 @@ fetch "holycrab/scripts/holycrab_runtime/exports.py" "$TEMP_DIR/holycrab_runtime
 fetch "holycrab/scripts/holycrab_runtime/generation.py" "$TEMP_DIR/holycrab_runtime/generation.py" "90a3d2e024f9ce8b8af749eab7f809a1138c47adf26a9fe26e99c13dc99861c9"
 fetch "holycrab/scripts/holycrab_runtime/lifecycle.py" "$TEMP_DIR/holycrab_runtime/lifecycle.py" "6e193f20bdd1a6d2782640e513b1d870bf1a2e421a4bb90105e71ef04d7e6e19"
 fetch "holycrab/scripts/holycrab_runtime/mcp.py" "$TEMP_DIR/holycrab_runtime/mcp.py" "11bad95ba787a5e2b9c48c7c5eee81c02b121ab44a0f8e0b94b23e0da791dde7"
-fetch "holycrab/scripts/holycrab_runtime/presentation.py" "$TEMP_DIR/holycrab_runtime/presentation.py" "3f79cc6ef8b63bd3a6c29ee8fd8d68addbc5d95dce344ed8ba3854f9d1466933"
+fetch "holycrab/scripts/holycrab_runtime/presentation.py" "$TEMP_DIR/holycrab_runtime/presentation.py" "2fd0be9f020a18ffdc4f8b5c3da4e6b4c7bf21b12f6734097d4a789c0ed50a43"
 fetch "holycrab/scripts/holycrab_runtime/real_human.py" "$TEMP_DIR/holycrab_runtime/real_human.py" "e16b0ff8889ec4e545d47cd724a3a305d311d9efbe2420843985c62819854d76"
 fetch "holycrab/scripts/holycrab_runtime/results.py" "$TEMP_DIR/holycrab_runtime/results.py" "3914cff6211a424c295987102c6f32d4717275a6b754149a7716d82859d5fdb7"
 fetch "holycrab/scripts/holycrab_runtime/settings.py" "$TEMP_DIR/holycrab_runtime/settings.py" "589087865d9e8baf1937d17aa756b9f0c92f47656830897cd6a517df3772c2ef"

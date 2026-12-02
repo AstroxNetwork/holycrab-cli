@@ -103,7 +103,7 @@ $ReleaseFiles = @(
     @{ Relative = "holycrab/scripts/vendor/segno-1.6.6-py3-none-any.whl"; Name = "segno.whl"; Sha256 = "28c7d081ed0cf935e0411293a465efd4d500704072cdb039778a2ab8736190c7" },
     @{ Relative = "holycrab/scripts/vendor/LICENSE.segno"; Name = "LICENSE.segno"; Sha256 = "de6c85fccf5d52902aa13dfe2dc6d2a2a106fc3419ed438f3460f0d4b76a6935" },
 # BEGIN GENERATED RUNTIME DOWNLOADS
-    @{ Relative = "runtime-files.json"; Name = "runtime-files.json"; Sha256 = "6baa7f503b63d52b1f0c7ee57b6a6ddd379c255cadc379dc86b35e00b45b725a" },
+    @{ Relative = "runtime-files.json"; Name = "runtime-files.json"; Sha256 = "4d25b9324436e9d18e860af30ed0e66b33103a4d7d712f7e429f719a41582afe" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/__init__.py"; Name = "holycrab_runtime/__init__.py"; Sha256 = "a957b310045f02b36e31a8fd60f5a3808b0838b59fd353c2a5318d0cceeb2ffe" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/capabilities.py"; Name = "holycrab_runtime/capabilities.py"; Sha256 = "e08ccabfff86da1585476d44cbd0aaa66888d959f3db06cf36ccf2e718bd4b2a" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/cli.py"; Name = "holycrab_runtime/cli.py"; Sha256 = "e881c133bd71d6dc5c7944d54e23955b36c1e68b9b07a645ec82281d37ca59b3" },
@@ -111,7 +111,7 @@ $ReleaseFiles = @(
     @{ Relative = "holycrab/scripts/holycrab_runtime/generation.py"; Name = "holycrab_runtime/generation.py"; Sha256 = "90a3d2e024f9ce8b8af749eab7f809a1138c47adf26a9fe26e99c13dc99861c9" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/lifecycle.py"; Name = "holycrab_runtime/lifecycle.py"; Sha256 = "6e193f20bdd1a6d2782640e513b1d870bf1a2e421a4bb90105e71ef04d7e6e19" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/mcp.py"; Name = "holycrab_runtime/mcp.py"; Sha256 = "11bad95ba787a5e2b9c48c7c5eee81c02b121ab44a0f8e0b94b23e0da791dde7" },
-    @{ Relative = "holycrab/scripts/holycrab_runtime/presentation.py"; Name = "holycrab_runtime/presentation.py"; Sha256 = "3f79cc6ef8b63bd3a6c29ee8fd8d68addbc5d95dce344ed8ba3854f9d1466933" },
+    @{ Relative = "holycrab/scripts/holycrab_runtime/presentation.py"; Name = "holycrab_runtime/presentation.py"; Sha256 = "2fd0be9f020a18ffdc4f8b5c3da4e6b4c7bf21b12f6734097d4a789c0ed50a43" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/real_human.py"; Name = "holycrab_runtime/real_human.py"; Sha256 = "e16b0ff8889ec4e545d47cd724a3a305d311d9efbe2420843985c62819854d76" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/results.py"; Name = "holycrab_runtime/results.py"; Sha256 = "3914cff6211a424c295987102c6f32d4717275a6b754149a7716d82859d5fdb7" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/settings.py"; Name = "holycrab_runtime/settings.py"; Sha256 = "589087865d9e8baf1937d17aa756b9f0c92f47656830897cd6a517df3772c2ef" },

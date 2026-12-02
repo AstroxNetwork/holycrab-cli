@@ -667,10 +667,13 @@ def format_terminal_result(value: Any, *, introduce_onboarding: bool = False, vi
         details["step"] = terminal_status(value["step"])
         lines += terminal_fields(details)
         if "ready" not in value:
-            outputs = _results.task_output_urls(value)
-            if outputs:
-                lines += [f"Outputs: {len(outputs)}"]
-            for index, track in enumerate(_results.parse_audio_tracks(value.get("audioTracks"))):
+            # Public task tracks are already ordered and filtered. Their URLs
+            # may have been redacted while the track metadata stays printable.
+            tracks = value.get("audioTracks") or []
+            output_count = len(tracks) or len(_results.task_output_urls(value))
+            if output_count:
+                lines += [f"Outputs: {output_count}"]
+            for index, track in enumerate(tracks):
                 label = track.get("description") or track.get("type")
                 suffix = f": {terminal_scalar(label)}" if label else ""
                 lines += [f"  [{index}] Audio track{suffix}"]
