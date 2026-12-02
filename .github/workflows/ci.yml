@@ -342,6 +342,21 @@ jobs:
           while ((Test-Path $Launcher) -and [DateTime]::UtcNow -lt $Deadline) { Start-Sleep -Milliseconds 100 }
           if ((Test-Path $Launcher) -or (Test-Path (Join-Path $env:HOLYCRAB_INSTALL_PREFIX "lib/holycrab"))) { throw "Draft cleanup did not complete within 10 seconds" }
 
+      - name: Verify fresh install and upgrade from v0.7.5 using Draft assets
+        if: env.RELEASE_VERSION == 'v0.8.0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python tests/post_release_upgrade.py --source . --report build/draft-upgrade/report.json --baseline-version v0.7.5 --upgrade-method installer --draft-assets "${RUNNER_TEMP}/draft-assets"
+      - name: Retain Draft upgrade reports
+        if: always() && env.RELEASE_VERSION == 'v0.8.0'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: draft-upgrade-${{ matrix.os }}
+          path: build/draft-upgrade/
+          if-no-files-found: ignore
+
   publish-verified-release:
     name: Publish verified release as Latest
     if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true

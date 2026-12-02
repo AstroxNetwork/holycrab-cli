@@ -227,7 +227,8 @@ def estimate(workflow_id):
                 ids = []
                 for field in ("imageAssetIds", "videoAssetIds", "audioAssetIds"):
                     ids.extend(request.get(field, []))
-                for field in ("firstFrameAssetId", "lastFrameAssetId", "sourceVideoAssetId"):
+                ids.extend(request.get("referenceAudioAssetIds", []))
+                for field in ("firstFrameAssetId", "lastFrameAssetId", "sourceVideoAssetId", "sourceAudioAssetId", "referenceImageAssetId"):
                     if request.get(field): ids.append(request[field])
                 ids.extend(ref["assetId"] for ref in request.get("references", []) if isinstance(ref, dict) and "assetId" in ref)
                 if model:

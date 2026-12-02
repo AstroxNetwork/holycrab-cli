@@ -12,7 +12,7 @@ from pathlib import Path
 
 LOCAL_EVIDENCE_TAG = "v0.4.4"
 LOCAL_EVIDENCE_TAGS = {LOCAL_EVIDENCE_TAG, "v0.5.0"}
-CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5"}
+CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0"}
 REUSED_CORE_TAG = "v0.5.0"
 REUSED_CORE_HASH = "dde70a8d891d97c6837276e9a3daa32016f7ca987e9cc92adec620e0912da94a"
 V075_BASELINE_VERSION = "v0.7.4"
@@ -34,6 +34,21 @@ V075_FIXED_CORE_FILES = (
 V075_REVIEWED_SHARED_FILES = tuple(
     f"{V075_RUNTIME}/{module}.py" for module in ("capabilities", "generation", "settings")
 )
+V080_BASELINE_VERSION = "v0.7.5"
+V080_BASELINE_COMMIT = "087a4dc72f6d729cf2ce741ee837250490f89a1b"
+V080_BASELINE_RECORD_SHA256 = "7dc2dfecd60e90149ec0d31f79e0e00f66d6335de9419e5aca0f5c48802ea5a9"
+V080_REVIEWED_AUDIO_FILES = tuple(
+    f"{V075_RUNTIME}/{module}.py" for module in (
+        "capabilities", "generation", "mcp", "presentation", "results", "settings", "workflows",
+    )
+)
+V080_UNCHANGED_CORE_FILES = tuple(
+    name for name in V075_FIXED_CORE_FILES + V075_REVIEWED_SHARED_FILES
+    if name not in V080_REVIEWED_AUDIO_FILES
+)
+V080_UNCHANGED_CORE_SHA256 = "9f8bb676eabc2a831f84ade6c6f4b6a19cd531f9d64f80f9925418ff75e6291d"
+V080_REVIEWED_AUDIO_SHA256 = "936e49c3e6a81ec54c04092d6360bdf6ff7c53d977766ef01271fcab7e22dccb"
+
 MODEL_UPDATE_NODES = {"VERSION", "GENERATION_ROUTES", "MODEL_GENERATION_ROUTES", "PUBLIC_ACCOUNT_FIELDS",
                       "public_account_data", "format_terminal_result", "validate_generation_request", "generation_endpoints"}
 
@@ -92,6 +107,33 @@ def validate_v075_reused_core(flow, root: Path) -> None:
         raise ValueError("Real-person core code changed since v0.7.4")
     if _file_set_sha256(root, V075_REVIEWED_SHARED_FILES) != V075_REVIEWED_SHARED_SHA256:
         raise ValueError("Reviewed v0.7.5 shared generation or settings code changed")
+
+
+def validate_v080_reused_core(flow, root: Path) -> None:
+    if not all(isinstance(flow.get(key), str) and flow[key].strip() for key in ("operator", "confirmedAt", "notes")):
+        raise ValueError("v0.8.0 reuse requires explicit operator confirmation")
+    if flow.get("baselineVersion") != V080_BASELINE_VERSION or flow.get("baselineCommit") != V080_BASELINE_COMMIT:
+        raise ValueError("v0.8.0 reuse requires the pinned v0.7.5 baseline")
+    record = (root / f"docs/release-acceptance/{V080_BASELINE_VERSION}.json").read_bytes()
+    if hashlib.sha256(record).hexdigest() != V080_BASELINE_RECORD_SHA256:
+        raise ValueError("Pinned v0.7.5 real-person acceptance record changed")
+    original = (root / V075_BASELINE_RECORD).read_bytes()
+    if hashlib.sha256(original).hexdigest() != V075_BASELINE_RECORD_SHA256:
+        raise ValueError("Pinned v0.7.4 real-person test record changed")
+    baseline = json.loads(record)["realHumanCoreFlow"]
+    previous = datetime.fromisoformat(baseline["confirmedAt"].replace("Z", "+00:00"))
+    confirmed = datetime.fromisoformat(flow["confirmedAt"].replace("Z", "+00:00"))
+    if confirmed.tzinfo is None or not previous <= confirmed <= datetime.now(timezone.utc) + timedelta(minutes=5):
+        raise ValueError("v0.8.0 reuse requires a valid confirmation time after v0.7.5")
+    audited_modules = {name for name in V080_UNCHANGED_CORE_FILES + V080_REVIEWED_AUDIO_FILES
+                       if name.startswith(V075_RUNTIME + "/")}
+    actual_modules = {file.relative_to(root).as_posix() for file in (root / V075_RUNTIME).glob("*.py")}
+    if actual_modules != audited_modules:
+        raise ValueError("v0.8.0 reuse requires the exact audited runtime modules")
+    if _file_set_sha256(root, V080_UNCHANGED_CORE_FILES) != V080_UNCHANGED_CORE_SHA256:
+        raise ValueError("Real-person core code changed since v0.7.5")
+    if _file_set_sha256(root, V080_REVIEWED_AUDIO_FILES) != V080_REVIEWED_AUDIO_SHA256:
+        raise ValueError("Reviewed v0.8.0 audio-only runtime changes differ")
 
 
 CONTRACT_FILES = ("holycrab/scripts/holycrab_cli.py", "holycrab/references/capabilities.json",
@@ -229,6 +271,9 @@ def validate(record, tag, *, root=None, contract_only=False):
         return
     if tag == "v0.7.5" and flow.get("status") == "previously-accepted" and flow.get("retestWaived") is True:
         validate_v075_reused_core(flow, Path(root))
+        return
+    if tag == "v0.8.0" and flow.get("status") == "previously-accepted" and flow.get("retestWaived") is True:
+        validate_v080_reused_core(flow, Path(root))
         return
     if flow.get("status") != "passed":
         raise ValueError("Actual real-person authorization and upload acceptance is still pending; do not release")

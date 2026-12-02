@@ -329,6 +329,22 @@ def validate(generate_root: Path, cli_root: Path) -> list[str]:
             require(agnes, pattern, label, errors)
     require(controller, r'@PostMapping\("/agnes-generation"\)', "Agnes submit route", errors)
     require(controller, r'@PostMapping\("/agnes-generation/freeze-credit"\)', "Agnes estimate route", errors)
+    if "seedAudio15" in manifest["requestSchemas"]:
+        audio15 = (generate_root / "client/user-front/src/utils/seedAudio15.ts").read_text(encoding="utf-8")
+        audio15_docs = (generate_root / "client/user-front/docs-site/content/seed-audio-15.ts").read_text(encoding="utf-8")
+        properties = manifest["requestSchemas"]["seedAudio15"]["properties"]
+        operations = set(properties["operation"]["enum"])
+        languages = set(properties["dubbingConfig"]["properties"]["targetLanguage"]["enum"])
+        if operations != java_string_set(seedance, "AUDIO15_OPERATIONS") or operations != set(typescript_array(audio15, "AUDIO_OPERATIONS")):
+            errors.append("CLI snapshot drift: Seed Audio 1.5 operations")
+        if languages != java_string_set(seedance, "AUDIO15_LANGUAGES"):
+            errors.append("CLI snapshot drift: Seed Audio 1.5 target languages")
+        limit = properties["textPrompt"]["maxLength"]
+        require(audio15, r"SEED_AUDIO_15_PROMPT_MAX_LENGTH\s*=\s*" + f"{limit:_}", "Seed Audio 1.5 prompt limit", errors)
+        require(audio15_docs, rf"Prompts support up to {limit:,} characters", "Seed Audio 1.5 public prompt limit", errors)
+        require(controller, r'@PostMapping\("/audio-generation/seed-audio-1\.5"\)', "Seed Audio 1.5 create endpoint", errors)
+        require(controller, r'@PostMapping\("/audio-generation/freeze-credit"\)', "Seed Audio estimate endpoint", errors)
+        require(task_api, r"audioTracks\?:", "Seed Audio 1.5 task tracks", errors)
     errors.extend(validate_material_contract(generate_root, cli_root, manifest))
     errors.extend(validate_release074(generate_root, manifest))
     errors.extend(validate_wan(cli_root, manifest, controller, task_api, aliases))
@@ -506,8 +522,8 @@ def record_evidence(record_path: Path, cli_root: Path, commit: str, expected_mai
     if record.get('version') == 'v0.7.4':
         if not overlays or overlays.get('seedance4k', {}).get('commit') != expected_4k or not expected_4k:
             raise ValueError('Seedance 4K evidence must match the independently verified branch SHA')
-    elif record.get("version") == "v0.7.5" and overlays:
-        raise ValueError("CLI v0.7.5 requires a main-only source snapshot")
+    elif record.get("version") in {"v0.7.5", "v0.8.0"} and overlays:
+        raise ValueError("This CLI version requires a main-only source snapshot")
     fingerprint = candidate_fingerprint(cli_root)
     proof = {"status": "passed", "mode": "local-immutable-main", "verifiedMainCommit": commit,
              "verifiedAt": datetime.now(timezone.utc).isoformat(), "candidateSha256": fingerprint,

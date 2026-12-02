@@ -6,6 +6,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.verify_release_acceptance import CONTRACT_FILES, validate, validate_contract
 
@@ -166,7 +167,7 @@ class CandidateAcceptanceTests(unittest.TestCase):
     def test_new_candidate_requires_fresh_bound_acceptance(self):
         from tests.test_material_contract_evidence import evidence_for
         root = Path(__file__).parents[1]
-        tag = 'v0.7.5'
+        tag = 'v0.8.0'
         proof = evidence_for(root)
         record = {'version': tag, 'candidateSha256': proof['candidateSha256'],
                   'generateContractCheck': proof, 'realHumanCoreFlow': {
@@ -206,6 +207,19 @@ class Candidate075ReuseTests(unittest.TestCase):
         self.root = Path(temporary.name) / "candidate"
         shutil.copytree(Path(__file__).parents[1], self.root,
                         ignore=shutil.ignore_patterns(".git", "build", "__pycache__", "*.pyc"))
+        inventory = self.root / "runtime-files.json"
+        current = json.loads(inventory.read_text())
+        inventory.write_text(json.dumps({**current, "version": self.tag.removeprefix("v")}))
+        # Latest source is not the historical v0.7.5 runtime. Give this fixture
+        # its own accepted hashes, keeping the real historical document pin.
+        from tools import verify_release_acceptance as verifier
+        for constant, files in (
+            ("V075_BASELINE_CORE_SHA256", verifier.V075_FIXED_CORE_FILES),
+            ("V075_REVIEWED_SHARED_SHA256", verifier.V075_REVIEWED_SHARED_FILES),
+        ):
+            patcher = patch.object(verifier, constant, verifier._file_set_sha256(self.root, files))
+            patcher.start()
+            self.addCleanup(patcher.stop)
         self.flow = {
             "status": "previously-accepted",
             "retestWaived": True,
@@ -268,3 +282,32 @@ class Candidate075ReuseTests(unittest.TestCase):
         manifest_path.write_text(json.dumps({**manifest, "version": "0.7.6"}), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "real-person"):
             validate(self.record(tag="v0.7.6"), "v0.7.6", root=self.root)
+
+
+class Candidate080ReuseTests(unittest.TestCase):
+    def test_operator_approved_reuse_is_scoped_to_reviewed_code(self):
+        from datetime import datetime, timezone
+        from tools import verify_release_acceptance as verifier
+
+        root = Path(__file__).parents[1]
+        flow = {
+            "operator": "fixture operator",
+            "confirmedAt": datetime.now(timezone.utc).isoformat(),
+            "notes": "Fixture only.",
+            "baselineVersion": "v0.7.5",
+            "baselineCommit": verifier.V080_BASELINE_COMMIT,
+        }
+        verifier.validate_v080_reused_core(flow, root)
+        with self.assertRaisesRegex(ValueError, "operator confirmation"):
+            verifier.validate_v080_reused_core({**flow, "operator": ""}, root)
+        with self.assertRaisesRegex(ValueError, "pinned v0.7.5 baseline"):
+            verifier.validate_v080_reused_core({**flow, "baselineCommit": "0" * 40}, root)
+        _actual_file_set_sha256 = verifier._file_set_sha256
+        for files, message in ((verifier.V080_UNCHANGED_CORE_FILES, "Real-person core"),
+                               (verifier.V080_REVIEWED_AUDIO_FILES, "Reviewed v0.8.0 audio-only")):
+            with self.subTest(message=message), patch.object(
+                verifier, "_file_set_sha256", side_effect=lambda path, names: "0" * 64 if names == files
+                else _actual_file_set_sha256(path, names)
+            ):
+                with self.assertRaisesRegex(ValueError, message):
+                    verifier.validate_v080_reused_core(flow, root)
