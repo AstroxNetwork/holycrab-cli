@@ -282,3 +282,32 @@ class Candidate075ReuseTests(unittest.TestCase):
         manifest_path.write_text(json.dumps({**manifest, "version": "0.7.6"}), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "real-person"):
             validate(self.record(tag="v0.7.6"), "v0.7.6", root=self.root)
+
+
+class Candidate080ReuseTests(unittest.TestCase):
+    def test_operator_approved_reuse_is_scoped_to_reviewed_code(self):
+        from datetime import datetime, timezone
+        from tools import verify_release_acceptance as verifier
+
+        root = Path(__file__).parents[1]
+        flow = {
+            "operator": "fixture operator",
+            "confirmedAt": datetime.now(timezone.utc).isoformat(),
+            "notes": "Fixture only.",
+            "baselineVersion": "v0.7.5",
+            "baselineCommit": verifier.V080_BASELINE_COMMIT,
+        }
+        verifier.validate_v080_reused_core(flow, root)
+        with self.assertRaisesRegex(ValueError, "operator confirmation"):
+            verifier.validate_v080_reused_core({**flow, "operator": ""}, root)
+        with self.assertRaisesRegex(ValueError, "pinned v0.7.5 baseline"):
+            verifier.validate_v080_reused_core({**flow, "baselineCommit": "0" * 40}, root)
+        _actual_file_set_sha256 = verifier._file_set_sha256
+        for files, message in ((verifier.V080_UNCHANGED_CORE_FILES, "Real-person core"),
+                               (verifier.V080_REVIEWED_AUDIO_FILES, "Reviewed v0.8.0 audio-only")):
+            with self.subTest(message=message), patch.object(
+                verifier, "_file_set_sha256", side_effect=lambda path, names: "0" * 64 if names == files
+                else _actual_file_set_sha256(path, names)
+            ):
+                with self.assertRaisesRegex(ValueError, message):
+                    verifier.validate_v080_reused_core(flow, root)

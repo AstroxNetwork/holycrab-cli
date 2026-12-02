@@ -1,15 +1,21 @@
 {
   "version": "v0.8.0",
   "realHumanCoreFlow": {
-    "status": "pending"
+    "status": "previously-accepted",
+    "retestWaived": true,
+    "operator": "Ken",
+    "confirmedAt": "2026-12-02T08:55:21.717288+00:00",
+    "baselineVersion": "v0.7.5",
+    "baselineCommit": "087a4dc72f6d729cf2ce741ee837250490f89a1b",
+    "notes": "Ken authorized omitting a repeat authorization/upload test for this audio-only release. The pinned v0.7.5 release reused the pinned v0.7.4 upload and existing-authorization acceptance. The unchanged authorization and upload runtime matches v0.7.5, and the reviewed runtime differences implement Audio 1.5 routing, validation, workflows and ordered task tracks. No new real-person authorization or upload was performed."
   },
-  "candidateSha256": "10297b1e79419bcf8d8b88b46cddca4e593d4b7fb4e4de4fda32cd359b3aab1e",
+  "candidateSha256": "ebfed8bcf1b496c7431f4c676f2558efac088191bdcc4501036978b36accad01",
   "generateContractCheck": {
     "status": "passed",
     "mode": "local-immutable-main",
     "verifiedMainCommit": "5298fe40ff533d768ebe942f6b203a6644fc466a",
-    "verifiedAt": "2026-12-02T08:51:03.162055+00:00",
-    "candidateSha256": "10297b1e79419bcf8d8b88b46cddca4e593d4b7fb4e4de4fda32cd359b3aab1e",
+    "verifiedAt": "2026-12-02T08:55:22.172049+00:00",
+    "candidateSha256": "ebfed8bcf1b496c7431f4c676f2558efac088191bdcc4501036978b36accad01",
     "sourceFiles": {
       "client/user-front/docs-site/content/seed-audio-15.ts": "70565947098b9f37196878a8d1533aaa4dd85bd53551f0c55a9e5c8e501b68df",
       "client/user-front/src/api/tasks.ts": "4862314128cfb8ca9cf97c76e2c9fd63a78a65e4c980a7d9bbd69b67fcf0adce",
@@ -54,6 +60,6 @@
       "server/user/src/main/resources/application.yml": "c39111e67b1cd78f7dfced751e2136a67cb3b62f0c5bec854df3182ea0a20b30"
     },
     "validatorSha256": "ae9a3207bc646d1d8ceccb7c845dc38344d4b49234f3f63726d40a29d9cac42b",
-    "evidenceSha256": "cc2e514d340ac4e0ad67cae570e1a5465322acd187a3f14c2132b6e030510225"
+    "evidenceSha256": "678d12aeb788834fb6c365bcefea0ae020997d38d5a49dec4b98bdf307fcc255"
   }
 }
