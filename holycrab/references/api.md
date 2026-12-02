@@ -453,11 +453,11 @@ curl -sS 'https://abgzfc.holycrab.ai/api/tasks/image-generation' \
 
 ---
 
-## 7. 语音生成
+## 7. 音频生成
 
-语音输出为异步任务。使用任务详情接口读取 `audioIds`、状态和错误。
+### 7.1 Seed Audio 1.0
 
-### 7.1 提交语音生成任务
+使用任务详情读取状态、错误和 `audioIds`。
 
 `POST /api/tasks/audio-generation`
 
@@ -510,6 +510,39 @@ curl -sS 'https://abgzfc.holycrab.ai/api/tasks/audio-generation' \
 无需路径参数、Query 或请求体。
 
 返回：`frozenCredit: integer`。该接口只预估，不创建任务。
+
+### 7.2 Seed Audio 1.5
+
+提交使用 `POST /api/tasks/audio-generation/seed-audio-1.5`，预估使用 `POST /api/tasks/audio-generation/freeze-credit`。两者使用同一个请求体和 HolyCrab API Key。CLI 的 `generate estimate/create --kind audio` 和 MCP 的 `generation_estimate/create` 用 `model: "seed-audio-1.5"` 选择模型。
+
+| `operation` | 必填 | 可选素材及参数 |
+| --- | --- | --- |
+| `generate` | `textPrompt` | 纯文本、单独一张 `referenceImageAssetId`，或最多一个 `sourceVideoAssetId` 加最多六段 `referenceAudioAssetIds`。视频与参考音频可独立使用。 |
+| `video_dubbing` | `textPrompt`、`sourceVideoAssetId` | 最多六段 `referenceAudioAssetIds`。 |
+| `video_translation` | `sourceVideoAssetId`、`dubbingConfig.targetLanguage` | 原声须为中文或英文，自动识别。可传 `dubbingConfig.glossaries`，最多 1,000 对 `{source,target}`。省略 `textPrompt`。 |
+| `stem_separation` | `sourceAudioAssetId`、`textPrompt` | 在提示词中分别描述要分离的音轨。 |
+
+提示词最多 10,000 字符。用 `@Image1` 引用图片，用 `@Audio1` 至 `@Audio6` 按素材数组顺序引用选中的音频。提示词可以只引用部分素材。所有素材使用当前账户的素材 ID。素材的格式、大小和时长可查看 `holycrab models show seed-audio-1.5`。素材元数据读取中的 409 可在素材就绪后重新预估。
+
+`audioConfig` 支持 `format`（`wav`、`mp3`、`pcm`、`ogg_opus`）和 `sampleRate`（8000、16000、24000、32000、44100、48000）。默认 WAV / 44100 Hz，Opus 使用 48000 Hz。创作和配音支持整数 `speechRate`、`loudnessRate`（-50 至 100）及 `pitchRate`（-12 至 12）。翻译和分离须省略这三个字段。
+
+把其中一行请求存为 `request.json`。把示例素材 ID 换成实际素材 ID：
+
+```jsonl
+{"model":"seed-audio-1.5","operation":"generate","textPrompt":"Read in English: A quiet morning starts with good coffee."}
+{"model":"seed-audio-1.5","operation":"video_dubbing","sourceVideoAssetId":"VIDEO_ID","referenceAudioAssetIds":["VOICE_ID"],"textPrompt":"Use @Audio1 to say: A quiet morning starts with good coffee. Match the timing of the video."}
+{"model":"seed-audio-1.5","operation":"video_translation","sourceVideoAssetId":"VIDEO_ID","dubbingConfig":{"targetLanguage":"zh","glossaries":[{"source":"HolyCrab","target":"HolyCrab"}]}}
+{"model":"seed-audio-1.5","operation":"stem_separation","sourceAudioAssetId":"AUDIO_ID","textPrompt":"Separate the narration and background music into two tracks."}
+```
+
+```sh
+holycrab generate estimate --kind audio --json @request.json
+holycrab tasks wait TASK_ID
+holycrab download TASK_ID --index 0 --output track-1.wav
+holycrab download TASK_ID --index 1 --output track-2.wav
+```
+
+预估返回 `frozenCredit`。确认后用相同 JSON 创建一次任务，并保留任务 ID。任务详情的 `audioTracks` 按输出顺序给出音轨、类型及描述。下载索引从 0 开始，与任务详情中的音轨顺序一致。
 
 ---
 
@@ -714,8 +747,6 @@ Seedance 2.5 supports `draft:true` at 480p. Ordinary 480p is not a draft. To cre
 `holycrab assets get ID --model MODEL` and `assets wait ID --model MODEL` check model-specific availability. Seedance requires Ark approval. Other models may use pending/rejected Ark assets with valid media; the generation estimate still checks ownership, metadata and file limits. Without --model, the legacy Ark readiness behavior is retained.
 
 ## v0.7.4 Flash, 4K and Seedream 5.5
-
-CLI 0.7.5 lists 25 models (16 video, 8 image, 1 audio). Audio 1.5 and video upscale remain outside this CLI release.
 
 `dreamina-seedance-2-5-flash-261115` uses the existing Seedance estimate/create endpoints and requires Ark-reviewed assets. Resolutions: 480p/720p. Modes: reference/frames/edit/extend, 4–30 integer seconds except edit=-1. Frames/edit/extend inherit the input ratio through backend normalization. References: 10 images / 5 videos / 5 audio, 20 total; combined video and audio duration each <=30 seconds. Audio-only references are supported. Draft and draft-final requests are unsupported for Flash.
 

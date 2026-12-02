@@ -1,4 +1,4 @@
-"""Verify public stable installation and genuine earlier-version upgrades, without business API calls."""
+"""Verify stable and draft installations and genuine upgrades without business API calls."""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -153,18 +153,35 @@ sys.addaudithook(check)
         assert replies[2]['result']['isError'] is False
         caps=replies[2]['result']['structuredContent']
         tool_count,model_count=verify_inventory(names,caps['models'],self.args.source)
-        latest=json.loads(self.cli(label+'-latest',env,'update','--check'))
-        assert latest['updateAvailable'] is False
-        self.record(label+f' health, immutable runtime, {tool_count} MCP tools, {model_count} models, current stable version')
+        if not getattr(self.args, 'draft_assets', None):
+            latest=json.loads(self.cli(label+'-latest',env,'update','--check'))
+            assert latest['updateAvailable'] is False
+        self.record(label+f' health, immutable runtime, {tool_count} MCP tools and {model_count} models')
 
     def execute(self):
-        latest=json.loads(fetch(f'https://api.github.com/repos/{REPO}/releases/latest'))
-        assert latest['tag_name']==VERSION and latest['draft'] is False and latest['prerelease'] is False
-        self.data['releaseUrl']=latest['html_url'];self.data['publishedAt']=latest['published_at']
-        self.data['artifacts']={version:bundle(version,self.root/version) for version in (self.baseline,VERSION)}
+        draft_assets = getattr(self.args, 'draft_assets', None)
+        self.data['artifacts'] = {self.baseline: bundle(self.baseline, self.root/self.baseline)}
+        if draft_assets:
+            # CI downloads the authenticated Draft, compares both installers and
+            # SHA256SUMS to the pinned tag, and strips credentials before install.
+            (self.root/VERSION).mkdir()
+            checks = {}
+            for name in ('install.sh', 'install.ps1'):
+                data = (draft_assets/name).read_bytes()
+                (self.root/VERSION/name).write_bytes(data)
+                checks[name] = hashlib.sha256(data).hexdigest()
+            assert (draft_assets/'SHA256SUMS').read_text().splitlines() == [
+                f'{checks[name]}  {name}' for name in ('install.sh', 'install.ps1')]
+            self.data['artifacts'][VERSION] = checks
+            self.record('Verified Draft installers and checksums')
+        else:
+            latest=json.loads(fetch(f'https://api.github.com/repos/{REPO}/releases/latest'))
+            assert latest['tag_name']==VERSION and latest['draft'] is False and latest['prerelease'] is False
+            self.data['releaseUrl']=latest['html_url'];self.data['publishedAt']=latest['published_at']
+            self.data['artifacts'][VERSION]=bundle(VERSION,self.root/VERSION)
+            self.record('Public stable Release, both installer digests and checksums')
         for name in ('install.sh','install.ps1'):
             assert (self.root/VERSION/name).read_bytes()==(self.args.source/name).read_bytes()
-        self.record('Public stable Release, both installer digests and checksums')
         fresh=self.environment('fresh')
         self.install('fresh-install',VERSION,fresh);self.verify_new('fresh',fresh)
         old=self.environment('upgrade')
@@ -180,10 +197,11 @@ sys.addaudithook(check)
         for private_file in watched[:-1]: private_file.chmod(0o600)
         assert json.loads(self.cli('baseline-doctor',old,'doctor','--json'))['ok'] is True
         before={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in watched}
-        check=json.loads(self.cli('baseline-detects-latest',old,'update','--check'))
-        assert check['updateAvailable'] is True and check['latestVersion']==VERSION[1:]
-        assert before=={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in watched}, 'Baseline records changed before update'
-        self.record('Actual '+self.baseline+' discovers ' + VERSION + ' via public Latest')
+        if not draft_assets:
+            check=json.loads(self.cli('baseline-detects-latest',old,'update','--check'))
+            assert check['updateAvailable'] is True and check['latestVersion']==VERSION[1:]
+            assert before=={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in watched}, 'Baseline records changed before update'
+            self.record('Actual '+self.baseline+' discovers ' + VERSION + ' via public Latest')
         try:
             if self.args.upgrade_method=='installer':
                 self.install('official-installer-over-baseline',VERSION,old)
@@ -221,7 +239,11 @@ def main():
     p.add_argument('--source',type=Path,required=True);p.add_argument('--report',type=Path,required=True)
     p.add_argument('--upgrade-method',choices=('update','installer'),default='update')
     p.add_argument('--baseline-version',type=baseline_version,default='v0.5.0')
-    args=p.parse_args();args.source=args.source.resolve();run=Run(args)
+    p.add_argument('--draft-assets', type=Path, help='Directory containing the verified Draft installer assets')
+    args=p.parse_args();args.source=args.source.resolve()
+    if args.draft_assets and args.upgrade_method != 'installer':
+        p.error('Drafts can only be tested using the installer')
+    run=Run(args)
     if sys.flags.optimize: raise RuntimeError('Assertions must be enabled for release verification')
     try:
         run.execute()

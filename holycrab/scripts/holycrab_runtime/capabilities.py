@@ -177,11 +177,8 @@ def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estim
         if not re.fullmatch(r"[A-Za-z0-9]{1,64}", payload["sourceDraftTaskUniqId"]):
             raise SystemExit("Invalid source draft task ID")
         return
-    if kind == "audio":
-        model = next((item for item in all_models() if item.get("kind") == "audio"), None)
-    else:
-        model_id = payload.get("model")
-        model = find_model(model_id) if isinstance(model_id, str) else None
+    model_id = payload.get("model", "seed-audio-1.0" if kind == "audio" else None)
+    model = find_model(model_id) if isinstance(model_id, str) else None
     if not isinstance(model, dict) or model.get("kind") != kind:
         raise SystemExit(f"Generation request does not select a {kind} model")
     schema = model.get("requestSchema")
@@ -203,6 +200,10 @@ def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estim
         rule = allowed.get(name)
         if isinstance(rule, dict):
             _validate_schema_value(name, value, rule)
+
+    if model["id"] == _settings.SEED_AUDIO_15_MODEL:
+        _validate_seed_audio_15(payload, model)
+        return
 
     if kind == "audio":
         for reference in payload.get("references", []) or []:
@@ -315,10 +316,51 @@ def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estim
             raise SystemExit("WAN 3.0 prompt must not be blank")
 
 
+def _validate_seed_audio_15(payload: dict[str, Any], model: dict[str, Any]) -> None:
+    operation = model["operations"][payload["operation"]]
+    for field in operation["required"]:
+        if field not in payload:
+            raise SystemExit(f"Missing required generation field: {field}")
+    for field in operation["excluded"]:
+        if field in payload:
+            raise SystemExit(f"Generation field {field} must be omitted for {payload['operation']}")
+
+    prompt = payload.get("textPrompt", "")
+    if "textPrompt" in operation["required"] and not prompt.strip():
+        raise SystemExit("Seed Audio 1.5 textPrompt must not be blank")
+    audio_ids = payload.get("referenceAudioAssetIds", [])
+    if len(audio_ids) > model["referenceLimits"]["audio"]:
+        raise SystemExit("Seed Audio 1.5 accepts at most six reference audio assets")
+    image_id = payload.get("referenceImageAssetId")
+    if image_id and (audio_ids or "sourceVideoAssetId" in payload):
+        raise SystemExit("Seed Audio 1.5 reference image must be the sole reference")
+
+    for field in ("referenceImageAssetId", "sourceVideoAssetId", "sourceAudioAssetId"):
+        if field in payload and not payload[field].strip():
+            raise SystemExit(f"Generation field {field} must be a nonempty asset ID")
+    if any(not asset_id.strip() for asset_id in audio_ids):
+        raise SystemExit("Seed Audio 1.5 referenceAudioAssetIds must contain nonempty asset IDs")
+    for pair in payload.get("dubbingConfig", {}).get("glossaries", []):
+        if not pair["source"].strip() or not pair["target"].strip():
+            raise SystemExit("Seed Audio 1.5 glossary source and target must not be blank")
+    for labels, count in (("Image|图片", int(bool(image_id))), ("Audio|音频", len(audio_ids))):
+        for mention in re.finditer(rf"@(?:{labels})([1-9][0-9]*)(?![A-Za-z0-9_])", prompt):
+            if len(mention[1]) > len(str(count)) or int(mention[1]) > count:
+                raise SystemExit(f"Reference {mention[0]} does not match a selected asset")
+
+    config = payload.get("audioConfig", {})
+    if config.get("format") == "ogg_opus" and config.get("sampleRate", 48000) != 48000:
+        raise SystemExit("Seed Audio 1.5 ogg_opus requires sampleRate 48000")
+    if not operation["voiceAdjustments"] and {"speechRate", "loudnessRate", "pitchRate"} & config.keys():
+        raise SystemExit(f"Seed Audio 1.5 voice adjustments must be omitted for {payload['operation']}")
+
+
 def normalize_generation_request(kind: str, payload: dict[str, Any], *, for_estimate: bool = False) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise SystemExit("Generation request must be an object")
     normalized = dict(payload)
+    if kind == "audio" and normalized.get("model") == "seed-audio-1.0":
+        del normalized["model"]
     if kind == "video" and "sourceDraftTaskUniqId" in normalized:
         validate_generation_request(kind, normalized)
         return normalized

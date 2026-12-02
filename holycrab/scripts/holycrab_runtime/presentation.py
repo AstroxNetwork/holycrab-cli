@@ -248,6 +248,10 @@ def public_task_data(value: Any) -> Any:
         return output
     output = {key: value[key] for key in _settings.PUBLIC_TASK_FIELDS if key in value}
     output["audioUrls"] = _results.parse_audio_urls(value.get("audioIds"))
+    if "audioTracks" in value:
+        output["audioTracks"] = _results.parse_audio_tracks(value["audioTracks"])
+        if output["audioTracks"]:
+            output["audioUrls"] = [track["url"] for track in output["audioTracks"]]
     identifier = value.get("uniqId") or value.get("taskId")
     if isinstance(identifier, str) and re.fullmatch(r"[A-Za-z0-9]{1,64}", identifier):
         output["nextAction"] = _results.task_next_action(identifier, value.get("step"), output)
@@ -666,6 +670,10 @@ def format_terminal_result(value: Any, *, introduce_onboarding: bool = False, vi
             outputs = _results.task_output_urls(value)
             if outputs:
                 lines += [f"Outputs: {len(outputs)}"]
+            for index, track in enumerate(_results.parse_audio_tracks(value.get("audioTracks"))):
+                label = track.get("description") or track.get("type")
+                suffix = f": {terminal_scalar(label)}" if label else ""
+                lines += [f"  [{index}] Audio track{suffix}"]
         return "\n".join(lines + terminal_next_action(value.get("nextAction")))
     lines = ["Wait timed out", ""] if value.get("timedOut") else []
     if view:

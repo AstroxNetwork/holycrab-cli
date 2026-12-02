@@ -131,11 +131,10 @@ class Release074Tests(unittest.TestCase):
             self.assertEqual(state.attempt_records()[0]['taskId'], 'final1')
             self.assertEqual(send.call_count, 4)
 
-    def test_discovery_has_24_models_without_deferred_features(self):
+    def test_discovery_retains_flash_and_seedream(self):
         models = caps.all_models()
-        self.assertEqual(len(models), 25)
+        self.assertEqual(len(models), 26)
         self.assertEqual({FLASH, IMAGE} & {m['id'] for m in models}, {FLASH, IMAGE})
-        self.assertNotIn('seed-audio-1.5', {m['id'] for m in models})
 
     def test_backend_material_count_rejection_stops_flash_before_creation(self):
         # Metadata describes each model's boundary; the backend owns material

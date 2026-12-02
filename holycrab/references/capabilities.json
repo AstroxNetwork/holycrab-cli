@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": {
     "name": "HolyCrab Public Capability Registry",
-    "version": "2026-11-19",
-    "publishedAt": "2026-11-19"
+    "version": "2026-12-02",
+    "publishedAt": "2026-12-02"
   },
   "requestSchemas": {
     "seedanceVideo": {
@@ -1265,6 +1265,162 @@
                 "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$",
                 "description": "Unique within the request. Use @id in the prompt."
               }
+            }
+          }
+        }
+      }
+    },
+    "seedAudio15": {
+      "type": "object",
+      "required": [
+        "model",
+        "operation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string",
+          "const": "seed-audio-1.5"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "generate",
+            "video_dubbing",
+            "video_translation",
+            "stem_separation"
+          ]
+        },
+        "textPrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000,
+          "lengthUnit": "utf16"
+        },
+        "referenceImageAssetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "referenceAudioAssetIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sourceVideoAssetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceAudioAssetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dubbingConfig": {
+          "type": "object",
+          "required": [
+            "targetLanguage"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "targetLanguage": {
+              "type": "string",
+              "enum": [
+                "zh",
+                "en",
+                "ja",
+                "ko",
+                "de",
+                "fr",
+                "pt-BR",
+                "th",
+                "id",
+                "vi",
+                "ms",
+                "fil",
+                "it",
+                "ru",
+                "nl",
+                "pl",
+                "tr",
+                "sv",
+                "es-ES",
+                "es-MX",
+                "ar",
+                "pt-PT",
+                "fi",
+                "da",
+                "no",
+                "cs",
+                "hu",
+                "el",
+                "ro",
+                "hi"
+              ]
+            },
+            "glossaries": {
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "required": [
+                  "source",
+                  "target"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "audioConfig": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "type": "string",
+              "enum": [
+                "wav",
+                "mp3",
+                "pcm",
+                "ogg_opus"
+              ]
+            },
+            "sampleRate": {
+              "type": "integer",
+              "enum": [
+                8000,
+                16000,
+                24000,
+                32000,
+                44100,
+                48000
+              ]
+            },
+            "speechRate": {
+              "type": "integer",
+              "minimum": -50,
+              "maximum": 100
+            },
+            "loudnessRate": {
+              "type": "integer",
+              "minimum": -50,
+              "maximum": 100
+            },
+            "pitchRate": {
+              "type": "integer",
+              "minimum": -12,
+              "maximum": 12
             }
           }
         }
@@ -3588,6 +3744,201 @@
           ],
           "sizeBytes": {
             "max": 10485760,
+            "maxInclusive": true
+          }
+        }
+      }
+    },
+    {
+      "id": "seed-audio-1.5",
+      "label": "Seed Audio 1.5",
+      "requestSchemaRef": "seedAudio15",
+      "modelFieldInRequest": true,
+      "textPromptMaxCharacters": 10000,
+      "formats": [
+        "wav",
+        "mp3",
+        "pcm",
+        "ogg_opus"
+      ],
+      "sampleRates": [
+        8000,
+        16000,
+        24000,
+        32000,
+        44100,
+        48000
+      ],
+      "defaultFormat": "wav",
+      "defaultSampleRate": 44100,
+      "opusSampleRate": 48000,
+      "operations": {
+        "generate": {
+          "required": [
+            "textPrompt"
+          ],
+          "excluded": [
+            "sourceAudioAssetId",
+            "dubbingConfig"
+          ],
+          "voiceAdjustments": true
+        },
+        "video_dubbing": {
+          "required": [
+            "sourceVideoAssetId",
+            "textPrompt"
+          ],
+          "excluded": [
+            "sourceAudioAssetId",
+            "referenceImageAssetId",
+            "dubbingConfig"
+          ],
+          "voiceAdjustments": true
+        },
+        "video_translation": {
+          "required": [
+            "sourceVideoAssetId",
+            "dubbingConfig"
+          ],
+          "excluded": [
+            "textPrompt",
+            "referenceImageAssetId",
+            "referenceAudioAssetIds",
+            "sourceAudioAssetId"
+          ],
+          "voiceAdjustments": false
+        },
+        "stem_separation": {
+          "required": [
+            "sourceAudioAssetId",
+            "textPrompt"
+          ],
+          "excluded": [
+            "referenceImageAssetId",
+            "referenceAudioAssetIds",
+            "sourceVideoAssetId",
+            "dubbingConfig"
+          ],
+          "voiceAdjustments": false
+        }
+      },
+      "referenceLimits": {
+        "audio": 6,
+        "images": 1,
+        "videos": 1,
+        "imageMustBeSoleReference": true
+      },
+      "promptRules": {
+        "audioReferencesRequireEveryMention": false,
+        "audioMentionPrefixes": [
+          "@Audio",
+          "@音频"
+        ],
+        "imageMentionPrefixes": [
+          "@Image",
+          "@图片"
+        ],
+        "mentionsWithoutReferencesForbidden": true
+      },
+      "translationSourceLanguages": [
+        "zh",
+        "en"
+      ],
+      "materialRules": {
+        "enforcedBy": "backend",
+        "unknownMetadataBlocksGeneration": true,
+        "audio": {
+          "formats": [
+            "wav",
+            "mp3"
+          ],
+          "durationSeconds": {
+            "min": 2,
+            "max": 30
+          },
+          "totalDurationSeconds": {
+            "max": 180
+          },
+          "sizeBytes": {
+            "max": 15000000,
+            "maxInclusive": true
+          }
+        },
+        "image": {
+          "formats": [
+            "jpg",
+            "jpeg",
+            "png",
+            "webp",
+            "bmp",
+            "tiff",
+            "tif",
+            "gif",
+            "heic",
+            "heif"
+          ],
+          "sizeBytes": {
+            "max": 10000000,
+            "maxInclusive": false
+          },
+          "width": {
+            "min": 300,
+            "max": 6000
+          },
+          "height": {
+            "min": 300,
+            "max": 6000
+          },
+          "ratio": {
+            "min": 0.4,
+            "max": 2.5
+          }
+        },
+        "video": {
+          "formats": [
+            "mp4",
+            "mov"
+          ],
+          "durationSeconds": {
+            "min": 4,
+            "max": 360
+          },
+          "sizeBytes": {
+            "max": 200000000,
+            "maxInclusive": true
+          },
+          "frameRate": {
+            "min": 12,
+            "max": 60
+          },
+          "width": {
+            "min": 300,
+            "max": 6000
+          },
+          "height": {
+            "min": 300,
+            "max": 6000
+          },
+          "ratio": {
+            "min": 0.4,
+            "max": 2.5
+          },
+          "pixels": {
+            "min": 407696,
+            "max": 2086876
+          }
+        },
+        "sourceAudio": {
+          "formats": [
+            "wav",
+            "mp3"
+          ],
+          "durationSeconds": {
+            "min": 2,
+            "max": 360
+          },
+          "sizeBytes": {
+            "max": 90000000,
             "maxInclusive": true
           }
         }

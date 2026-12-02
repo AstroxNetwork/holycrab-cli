@@ -19,14 +19,14 @@ class CapabilityManifestTests(unittest.TestCase):
     def test_records_verified_platform_revision(self) -> None:
         self.assertEqual(self.manifest["schemaVersion"], 1)
         self.assertEqual(self.manifest["source"]["name"], "HolyCrab Public Capability Registry")
-        self.assertEqual(self.manifest["source"]["version"], "2026-11-19")
-        self.assertEqual(self.manifest["source"]["publishedAt"], "2026-11-19")
+        self.assertEqual(self.manifest["source"]["version"], "2026-12-02")
+        self.assertEqual(self.manifest["source"]["publishedAt"], "2026-12-02")
 
     def test_exposes_complete_public_request_schemas(self) -> None:
         schemas = self.manifest["requestSchemas"]
         self.assertEqual(
             set(schemas),
-            {"seedanceVideo", "minimaxVideo", "minimaxMaxVideo", "minimaxHighspeedVideo", "minimaxLiteVideo", "agnesVideo", "agnesImage", "imageGeneration", "audioGeneration", "wanVideo", "klingImage", "klingVideo", "klingFlashVideo", "minimaxImage", "minimaxImageHighspeed", "seedanceDraftFinal", "seedream55Image"},
+            {"seedanceVideo", "minimaxVideo", "minimaxMaxVideo", "minimaxHighspeedVideo", "minimaxLiteVideo", "agnesVideo", "agnesImage", "imageGeneration", "audioGeneration", "seedAudio15", "wanVideo", "klingImage", "klingVideo", "klingFlashVideo", "minimaxImage", "minimaxImageHighspeed", "seedanceDraftFinal", "seedream55Image"},
         )
         for name, schema in schemas.items():
             with self.subTest(name=name):
@@ -97,7 +97,7 @@ class CapabilityManifestTests(unittest.TestCase):
         self.assertNotIn("dimensionMultiple", legacy["customSize"])
 
         audio_models = {item["id"]: item for item in self.manifest["audioModels"]}
-        self.assertEqual(set(audio_models), {"seed-audio-1.0"})
+        self.assertEqual(set(audio_models), {"seed-audio-1.0", "seed-audio-1.5"})
         audio = audio_models["seed-audio-1.0"]
         self.assertIs(audio["modelFieldInRequest"], False)
         self.assertEqual(audio["formats"], ["wav", "mp3", "pcm", "ogg_opus"])

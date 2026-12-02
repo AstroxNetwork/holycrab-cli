@@ -1,6 +1,6 @@
 ---
 name: holycrab
-description: Create videos, product ads, storyboards, images and voiceovers with HolyCrab; edit local clips into a finished video, revise individual shots, resume projects, upload references and manage real-person authorization. Use when the user describes a media creation task, even without naming HolyCrab.
+description: Create videos, product ads, storyboards, images and audio with HolyCrab; edit local clips into a finished video, revise individual shots, resume projects, upload references and manage real-person authorization. Use when the user describes a media creation task, even without naming HolyCrab.
 ---
 
 # HolyCrab
@@ -9,11 +9,11 @@ Use the installed `holycrab` CLI or its local MCP tools. Treat its versioned cap
 
 ## Creative requests
 
-For any video, image, audio, storyboard or local editing request, select the guidance below before deciding parameters. Users can describe their goal naturally; they do not need to name a Skill. Read only the relevant guide and its linked references. Requires CLI 0.7.5 or later.
+For any video, image, audio, storyboard or local editing request, select the guidance below before deciding parameters. Users can describe their goal naturally; they do not need to name a Skill. Read only the relevant guide and its linked references. Requires CLI 0.8.0 or later.
 
 - Video, ads, explainers, animation, music videos, short drama or multiple shots: [video workflow](references/creative/video.md).
 - Product photos, posters, visual references or image variants: [image workflow](references/creative/image.md).
-- Narration and supported audio generation: [audio workflow](references/creative/audio.md).
+- Narration, reference-guided audio, video dubbing and translation, or stem separation: [audio workflow](references/creative/audio.md).
 - Seedance prompt craft: [Seedance](references/creative/seedance.md); H3 structured shot writing: [H3](references/creative/h3.md).
 - Multi-step production, revisions and resumption: [workflow record contract](references/creative/workflows.md).
 - Final MP4 with clip editing, music and subtitles: [local composition](references/creative/composition.md).

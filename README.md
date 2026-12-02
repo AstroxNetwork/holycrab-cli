@@ -14,9 +14,16 @@
 
 `v0.4.1` 增加启动自检、每日更新提示、付费提交防重、严格下载防护和真人素材两阶段批量上传。真人功能依赖正式 API 和官方回调页；本人完成验证，Agent 只查询结果。
 
-## v0.7.5 候选
+## v0.8.0 · Seed Audio 1.5
 
-CLI、MCP 和工作流使用 WAN 3.0 的新路由和四个 `wan3-*` 模型 ID，旧 `berry-*` 输入仍可识别。模型目录新增 Kling Image 4.0，支持独立图片、连贯组图和参考图。Skill 1.0.4 要求 CLI 0.7.5。接入依据是 Generate main `39d89116`。
+CLI、MCP 和随包 Skill 支持音频创作、视频配音、视频翻译和音轨分离。沿用音频估算、确认、查询和下载命令。显式使用 `seed-audio-1.5`，原有音频请求继续使用 1.0。
+
+```sh
+holycrab models show seed-audio-1.5
+holycrab generate estimate --kind audio --json '{"model":"seed-audio-1.5","operation":"generate","textPrompt":"Read in English: Welcome to HolyCrab."}'
+```
+
+[四种模式的请求示例](holycrab/references/api.md#72-seed-audio-15)
 
 ## v0.7.4：Flash、4K 与 Seedream 5.5
 
@@ -242,4 +249,4 @@ holycrab generate estimate --kind image --json '{"model":"seedream-5-0-lite-2601
 holycrab generate estimate --kind audio --json '{"textPrompt":"@Audio1 speaks gently","references":[{"assetId":"ASSET_ID","type":"audio"}]}'
 ```
 
-图片的 `imageAssetIds` 非空时优先于 `imageUrls`；音频使用素材 ID 或 `audio_url` / `image_url`。旧 Base64／speaker 引用请先显式上传，再改用素材 ID 或 URL；CLI 不隐式上传或转换。
+图片的 `imageAssetIds` 非空时优先于 `imageUrls`；Seed Audio 1.0 使用素材 ID 或 `audio_url` / `image_url`。Seed Audio 1.5 使用所选模式对应的素材 ID 字段。旧 Base64／speaker 引用请先显式上传，再改用素材 ID 或 URL；CLI 不隐式上传或转换。

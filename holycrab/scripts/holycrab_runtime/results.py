@@ -76,9 +76,28 @@ def parse_audio_urls(value: Any) -> list[str]:
 
 
 
+def parse_audio_tracks(value: Any) -> list[dict[str, str]]:
+    if not isinstance(value, list):
+        return []
+    tracks = []
+    for item in value:
+        if not isinstance(item, dict):
+            continue
+        url = item.get("url")
+        if not isinstance(url, str) or not url.strip().startswith("https://"):
+            continue
+        tracks.append({"url": url.strip(), **{
+            field: item[field] for field in ("type", "description") if isinstance(item.get(field), str)
+        }})
+    return tracks
+
+
 def task_output_urls(data: Any) -> list[str]:
     if not isinstance(data, dict):
         return []
+    tracks = parse_audio_tracks(data.get("audioTracks"))
+    if tracks:
+        return [track["url"] for track in tracks]
     values: list[str] = []
     for key in ("videoUrl", "cdnUrl"):
         value = data.get(key)

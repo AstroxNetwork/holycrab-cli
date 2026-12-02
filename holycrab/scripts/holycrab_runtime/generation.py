@@ -21,7 +21,8 @@ def generation_endpoints(kind: str, payload: dict[str, Any]) -> tuple[str, str]:
     if kind not in {"video", "image", "audio"}:
         raise SystemExit("Generation kind must be video, image, or audio")
     if kind == "audio":
-        return _settings.GENERATION_ROUTES["audioGeneration"]
+        route = "seedAudio15" if payload.get("model") == _settings.SEED_AUDIO_15_MODEL else "audioGeneration"
+        return _settings.GENERATION_ROUTES[route]
     if kind == "video" and "sourceDraftTaskUniqId" in payload:
         return _settings.GENERATION_ROUTES["seedanceVideo"]
     model_id = payload.get("model")

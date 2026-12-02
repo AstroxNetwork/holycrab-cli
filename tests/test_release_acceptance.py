@@ -6,6 +6,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.verify_release_acceptance import CONTRACT_FILES, validate, validate_contract
 
@@ -166,7 +167,7 @@ class CandidateAcceptanceTests(unittest.TestCase):
     def test_new_candidate_requires_fresh_bound_acceptance(self):
         from tests.test_material_contract_evidence import evidence_for
         root = Path(__file__).parents[1]
-        tag = 'v0.7.5'
+        tag = 'v0.8.0'
         proof = evidence_for(root)
         record = {'version': tag, 'candidateSha256': proof['candidateSha256'],
                   'generateContractCheck': proof, 'realHumanCoreFlow': {
@@ -206,6 +207,19 @@ class Candidate075ReuseTests(unittest.TestCase):
         self.root = Path(temporary.name) / "candidate"
         shutil.copytree(Path(__file__).parents[1], self.root,
                         ignore=shutil.ignore_patterns(".git", "build", "__pycache__", "*.pyc"))
+        inventory = self.root / "runtime-files.json"
+        current = json.loads(inventory.read_text())
+        inventory.write_text(json.dumps({**current, "version": self.tag.removeprefix("v")}))
+        # Latest source is not the historical v0.7.5 runtime. Give this fixture
+        # its own accepted hashes, keeping the real historical document pin.
+        from tools import verify_release_acceptance as verifier
+        for constant, files in (
+            ("V075_BASELINE_CORE_SHA256", verifier.V075_FIXED_CORE_FILES),
+            ("V075_REVIEWED_SHARED_SHA256", verifier.V075_REVIEWED_SHARED_FILES),
+        ):
+            patcher = patch.object(verifier, constant, verifier._file_set_sha256(self.root, files))
+            patcher.start()
+            self.addCleanup(patcher.stop)
         self.flow = {
             "status": "previously-accepted",
             "retestWaived": True,

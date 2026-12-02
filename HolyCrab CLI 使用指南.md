@@ -1,7 +1,12 @@
 # HolyCrab CLI 使用指南
 
 
-## v0.7.5 新增能力（候选）
+## v0.8.0 新增能力
+
+- Seed Audio 1.5 支持音频创作、视频配音、视频翻译及音轨分离。CLI、MCP 和 Skill 共享这四种模式。
+- 可查看音轨描述，并按顺序逐轨下载。省略模型时继续使用 Seed Audio 1.0。
+
+## v0.7.5 新增能力
 
 - WAN 3.0 使用 `wan3-stand`、`wan3-stand-pro`、`wan3-prime`、`wan3-prime-pro`。旧 `berry-*` 请求和已保存的工作流仍可使用，待执行的步骤可重新估算后确认。
 - Kling Image 4.0 支持 2K / 4K / 8K、独立图片和连贯组图。先用 `holycrab models show kling-image-4.0` 查看参数，再通过 `holycrab generate estimate --kind image` 获取服务端报价。组图完成后按结果顺序下载。
@@ -190,12 +195,21 @@ holycrab generate estimate --kind video \
   --json '{"model":"MiniMax-H3","prompt":"Morning fog moves through a pine forest","duration":5,"resolution":"768P","ratio":"16:9"}'
 ```
 
-音频估算示例：
+Seed Audio 1.0 估算示例：
 
 ```bash
 holycrab generate estimate --kind audio \
   --json '{"textPrompt":"A calm narrator welcomes the listener.","audioConfig":{"format":"mp3","sample_rate":24000}}'
 ```
+
+Seed Audio 1.5 在同一条命令里使用显式模型和模式。可以用 `--json @request.json` 从文件读取请求，方便保留长提示词和术语表。
+
+```sh
+holycrab models show seed-audio-1.5
+holycrab generate estimate --kind audio --json '{"model":"seed-audio-1.5","operation":"generate","textPrompt":"Read in English: Welcome to HolyCrab."}'
+```
+
+[四种模式与素材示例](holycrab/references/api.md#72-seed-audio-15)。翻译时提供源视频及目标语言，分离时提供源音频并描述需要哪些音轨。多轨任务完成后，按任务详情中的顺序使用 `holycrab download TASK_ID --index 0 --output track-1.wav`。后续音轨使用不同索引及文件名。
 
 把 `estimate` 换成 `create` 后仍会先询问确认。
 
@@ -442,6 +456,6 @@ holycrab assets uploads get PLAN_ID
 
 `holycrab assets get ASSET_ID` 现在显示服务端返回的精确时长、格式、宽高、大小、帧率、编码和元数据状态。需要重新读取时运行 `holycrab assets metadata retry ASSET_ID`，MCP 对应 `asset_metadata_retry`。这项请求只执行一次；服务端冷却期内可能仍返回原状态，不代表重试已经完成。
 
-图片请求可使用 `imageAssetIds`，同时存在非空 ID 和 `imageUrls` 时以 ID 为准。音频参考支持 `{assetId,type:"audio"}`、`{assetId,type:"image"}`、`audio_url` 或 `image_url`；旧 Base64/speaker 写法先显式上传，再改用 ID 或 URL。音频估算会发送完整请求，提前获取后端错误。
+图片请求可使用 `imageAssetIds`，同时存在非空 ID 和 `imageUrls` 时以 ID 为准。Seed Audio 1.0 的音频参考支持 `{assetId,type:"audio"}`、`{assetId,type:"image"}`、`audio_url` 或 `image_url`；旧 Base64/speaker 写法先显式上传，再改用 ID 或 URL。音频估算会发送完整请求，提前获取后端错误。
 
 WAN 3.0 Stand / Prime 支持 480p、720p、1080p，Stand Pro / Prime Pro 支持 1080p、2k、4k。时长为 2–30 整数秒，默认 5 秒、1080p、adaptive，输出音频开启。先用 `holycrab models show wan3-stand` 获取参数，再估算和确认生成。

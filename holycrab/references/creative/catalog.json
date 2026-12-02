@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.4",
-  "minCliVersion": "0.7.5",
+  "version": "1.1.0",
+  "minCliVersion": "0.8.0",
   "skills": [
     {
       "name": "holycrab-video",
@@ -51,8 +51,8 @@
     },
     {
       "name": "holycrab-audio",
-      "title": "Voiceover",
-      "description": "Use for product narration, explanatory speech and a user's script. Read execution.md first.",
+      "title": "Audio creation",
+      "description": "Use for narration, reference-guided audio, video dubbing, translation and stem separation. Read execution.md first.",
       "entry": "audio.md",
       "resources": [
         "seedance.md",

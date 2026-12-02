@@ -7,7 +7,8 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "0.7.5"
+VERSION = "0.8.0"
+SEED_AUDIO_15_MODEL = "seed-audio-1.5"
 
 
 DEFAULT_BASE_URL = "https://abgzfc.holycrab.ai"
@@ -98,6 +99,10 @@ GENERATION_ROUTES = {
     "imageGeneration": (
         "/api/tasks/image-generation/freeze-credit",
         "/api/tasks/image-generation",
+    ),
+    "seedAudio15": (
+        "/api/tasks/audio-generation/freeze-credit",
+        "/api/tasks/audio-generation/seed-audio-1.5",
     ),
     "audioGeneration": (
         "/api/tasks/audio-generation/freeze-credit",
