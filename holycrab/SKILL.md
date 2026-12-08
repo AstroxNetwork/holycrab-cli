@@ -9,7 +9,7 @@ Use the installed `holycrab` CLI or its local MCP tools. Treat its versioned cap
 
 ## Creative requests
 
-For any video, image, audio, storyboard or local editing request, select the guidance below before deciding parameters. Users can describe their goal naturally; they do not need to name a Skill. Read only the relevant guide and its linked references. Requires CLI 0.8.0 or later.
+For any video, image, audio, storyboard or local editing request, select the guidance below before deciding parameters. Users can describe their goal naturally; they do not need to name a Skill. Read only the relevant guide and its linked references. Requires CLI 0.9.0 or later.
 
 - Video, ads, explainers, animation, music videos, short drama or multiple shots: [video workflow](references/creative/video.md).
 - Product photos, posters, visual references or image variants: [image workflow](references/creative/image.md).
@@ -60,6 +60,7 @@ Automatic checks use GitHub's latest stable release, cache successful checks for
 
 ## Current model additions
 
+- HappyWan (`happywan`, `happywan-prime`) generates 2–45 second videos. Run `models show` for the ordered asset references, frame, edit and extend rules. Estimate and create through the video commands with the same request.
 - WAN 3.0 uses `wan3-stand`, `wan3-stand-pro`, `wan3-prime` and `wan3-prime-pro`. Legacy Berry IDs are accepted as inputs and may still appear on task or account records. Use the new IDs for new requests.
 - Kling Image 4.0 (`kling-image-4.0`) supports 2k/4k/8k, independent images or a related series, and owned reference images. Use `n` for single mode or `seriesAmount` for series mode. Estimate the selected resolution and output count before asking for confirmation.
 

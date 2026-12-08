@@ -233,6 +233,14 @@ python3 -m venv /tmp/holycrab-qr-validator
 候选版架构和验证范围见 [v0.6.0 实施记录](docs/v0.6.0-implementation.md)。Release 只允许复用同版本、同提交、同字节的 Draft；公开发布须手动启用 `publish_release`，且仍受当前候选版本验收门禁约束。
 
 
+## HappyWan 视频生成
+
+标准版使用 `happywan`，较快的 Prime 使用 `happywan-prime`。运行 `holycrab models show happywan` 查看素材和参数限制。例如，下面的命令仅查询 2 秒视频的报价。
+
+```bash
+holycrab generate estimate --kind video --json '{"model":"happywan","prompt":"Waves breaking on a beach","resolution":"480P","duration":2}'
+```
+
 ## 素材校验与 WAN 3.0
 
 能力快照描述模型规则；实际素材归属、格式、大小、数量、组合、时长、帧率和编码由后端统一判断。估算与提交返回的 `errors[]` 会在终端、JSON 和 MCP 中保留具体素材、字段、实际值及要求；`retryable` 不代表自动重试生成。

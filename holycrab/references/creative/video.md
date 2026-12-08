@@ -16,3 +16,5 @@ Review a short storyboard and the executable estimates, upload only confirmed se
 Example: “Use this product photo for a 15-second vertical ad, no voiceover.” Keep the product appearance, vertical framing and no voiceover; choose one supported generation when sufficient. “Only write the storyboard” ends at the storyboard with no upload or generation.
 
 For Kling, use its reference roles and preserve prompt @IDs. Audio references are prepared by the backend; estimate then submit the video normally, without a separate voice workflow. For Seedance 2.5 drafts, use 480p with draft:true, review the result, then separately estimate and confirm the 1080p final from sourceDraftTaskUniqId. A workflow final can reference the draft step's taskId; keep each stage's cost approval separate.
+
+For HappyWan and HappyWan Prime, select `happywan` or `happywan-prime`. Make a 2–45 second clip from a prompt, first/last frames, or ordered image, video and audio references. Choose Prime for faster iteration. Use `audio: false` for a silent clip. Query the model schema for edit/extend, then quote the exact input before creating.

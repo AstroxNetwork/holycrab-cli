@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 SEED_AUDIO_15_MODEL = "seed-audio-1.5"
 
 
@@ -90,6 +90,7 @@ WAN_MODEL_IDS = frozenset(WAN_MODEL_ALIASES.values())
 
 
 GENERATION_ROUTES = {
+    "happyWanVideo": ("/api/tasks/happywan-generation/freeze-credit", "/api/tasks/happywan-generation"),
     "klingVideo": ("/api/tasks/kling-generation/freeze-credit", "/api/tasks/kling-generation"),
     "seedanceVideo": ("/api/tasks/generation/freeze-credit", "/api/tasks/generation"),
     "minimaxVideo": (
@@ -119,7 +120,10 @@ GENERATION_ROUTES = {
 }
 
 
+HAPPYWAN_MODEL_IDS = ("happywan", "happywan-prime")
+
 MODEL_GENERATION_ROUTES = {
+    **dict.fromkeys(HAPPYWAN_MODEL_IDS, "happyWanVideo"),
     "kling-4.0": "klingVideo", "kling-4.0-flash": "klingVideo",
     "MiniMax-H3-Image": "imageGeneration", "MiniMax-H3-Image-Highspeed": "imageGeneration",
     "klingVideo": ("/api/tasks/kling-generation/freeze-credit", "/api/tasks/kling-generation"),

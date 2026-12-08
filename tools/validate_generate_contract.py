@@ -201,6 +201,8 @@ def validate(generate_root: Path, cli_root: Path) -> list[str]:
     seed_audio = (generate_root / "client/user-front/src/utils/seedAudioRules.ts").read_text(encoding="utf-8")
     seedance = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/SeedanceGenerationRequestValidator.java").read_text(encoding="utf-8")
     minimax = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/MinimaxGenerationRequestValidator.java").read_text(encoding="utf-8")
+    happywan_options = (generate_root / "client/user-front/src/config/happywanModels.ts").read_text(encoding="utf-8")
+    happywan_service = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/HappyWanTaskService.java").read_text(encoding="utf-8")
     agnes_options = (generate_root / "client/user-front/src/utils/agnesModels.ts").read_text(encoding="utf-8")
     agnes = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/AgnesGenerationRequestValidator.java").read_text(encoding="utf-8")
     controller = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/controller/UserTaskController.java").read_text(encoding="utf-8")
@@ -224,10 +226,10 @@ def validate(generate_root: Path, cli_root: Path) -> list[str]:
 
     model_ids = {row["id"] for group in ("videoModels", "imageModels", "audioModels") for row in manifest[group]}
     for model in model_ids - {"seed-audio-1.0"}:
-        if model.lower() not in (image + kling + agnes_options + seedance + minimax + agnes + controller + berry).lower():
+        if model.lower() not in (image + kling + agnes_options + seedance + minimax + agnes + controller + berry + happywan_service).lower():
             errors.append(f"Generate contract drift: model id missing: {model}")
 
-    constants = typescript_constants(video_options + agnes_options + kling + kling_image + minimax_image + image)
+    constants = typescript_constants(video_options + happywan_options + agnes_options + kling + kling_image + minimax_image + image)
     aliases = wan_model_aliases(controller)
     options_match = re.search(r"VIDEO_MODEL_OPTIONS\s*=\s*\[(.*?)\]\s*as\s+const", video_options, re.DOTALL)
     generate_video_ids = option_model_ids(options_match.group(1), constants, errors) if options_match else set()
@@ -522,7 +524,7 @@ def record_evidence(record_path: Path, cli_root: Path, commit: str, expected_mai
     if record.get('version') == 'v0.7.4':
         if not overlays or overlays.get('seedance4k', {}).get('commit') != expected_4k or not expected_4k:
             raise ValueError('Seedance 4K evidence must match the independently verified branch SHA')
-    elif record.get("version") in {"v0.7.5", "v0.8.0"} and overlays:
+    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0"} and overlays:
         raise ValueError("This CLI version requires a main-only source snapshot")
     fingerprint = candidate_fingerprint(cli_root)
     proof = {"status": "passed", "mode": "local-immutable-main", "verifiedMainCommit": commit,

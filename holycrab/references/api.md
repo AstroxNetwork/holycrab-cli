@@ -763,3 +763,7 @@ holycrab generate estimate --kind image --json '{"model":"dola-seedream-5-5-2610
 ```
 
 The current snapshot uses Generate main for ordinary 4K and draft-to-final 4K. Use the estimate to check runtime availability on the target environment.
+
+## HappyWan video
+
+Use `happywan` or `happywan-prime` with `generate estimate --kind video` and the same JSON for create. Example: `{"model":"happywan","prompt":"Waves at sunrise","resolution":"480P","duration":2}`. Ordered `references` take public asset IDs: `{"type":"reference_image","assetId":"..."}`. Text and first/last frames use auto. Reference mode accepts images, videos and audio. Edit and extend take only reference videos and adaptive ratio; edit requires duration -1. A smart or omitted duration freezes up to 45 seconds. The estimate only quotes the reservation. Creating the task reserves credits, and the service settles actual usage on completion. Use tasks get, wait and download for the result.
