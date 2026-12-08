@@ -2,6 +2,7 @@
 from __future__ import annotations
 from . import results as _results
 
+from collections import Counter
 import copy
 import json
 import math
@@ -171,6 +172,29 @@ def _validate_schema_value(name: str, value: Any, rule: dict[str, Any]) -> None:
             raise SystemExit(f"Generation field {name} does not match a supported form")
 
 
+def _validate_happywan(payload: dict[str, Any], model: dict[str, Any]) -> None:
+    references = payload.get("references", [])
+    if not references and not payload.get("prompt", "").strip():
+        raise SystemExit("HappyWan requires a prompt or reference assets")
+    if any(not asset.strip() or "://" in asset or asset.lstrip().lower().startswith("data:")
+           for asset in (ref["assetId"] for ref in references)):
+        raise SystemExit("HappyWan references require uploaded asset IDs")
+    counts = Counter(ref["type"] for ref in references)
+    if any(count > model["roleLimits"][role] for role, count in counts.items()):
+        raise SystemExit("Too many HappyWan references for the selected role")
+    has_frames = "first_frame" in counts or "last_frame" in counts
+    mode = payload.get("referenceTaskType", "auto")
+    if has_frames and any(role.startswith("reference_") for role in counts):
+        raise SystemExit("HappyWan frame inputs cannot be combined with reference inputs")
+    if (has_frames or not references) and mode != "auto":
+        raise SystemExit("HappyWan text and frame inputs require auto mode")
+    if mode in ("edit", "extend"):
+        if set(counts) != {"reference_video"} or payload.get("ratio") != "adaptive":
+            raise SystemExit("HappyWan edit and extend require reference videos and adaptive ratio")
+        if mode == "edit" and payload.get("duration") != -1:
+            raise SystemExit("HappyWan edit requires duration -1")
+
+
 def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estimate: bool = False) -> None:
     if kind == "video" and "sourceDraftTaskUniqId" in payload:
         _validate_schema_value("request", payload, load_capabilities()["requestSchemas"]["seedanceDraftFinal"])
@@ -200,6 +224,10 @@ def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estim
         rule = allowed.get(name)
         if isinstance(rule, dict):
             _validate_schema_value(name, value, rule)
+
+    if model["id"] in _settings.HAPPYWAN_MODEL_IDS:
+        _validate_happywan(payload, model)
+        return
 
     if model["id"] == _settings.SEED_AUDIO_15_MODEL:
         _validate_seed_audio_15(payload, model)
@@ -406,6 +434,8 @@ def normalize_generation_request(kind: str, payload: dict[str, Any], *, for_esti
         if isinstance(normalized.get("resolution"), str): normalized["resolution"] = normalized["resolution"].strip().lower()
     if kind == "video":
         model_id = normalized.get("model")
+        if model_id in _settings.HAPPYWAN_MODEL_IDS and isinstance(normalized.get("resolution"), str):
+            normalized["resolution"] = normalized["resolution"].strip().upper()
         if isinstance(model_id, str) and _canonical_model_id(model_id) in _settings.WAN_MODEL_IDS:
             model_id = normalized["model"] = _canonical_model_id(model_id)
             if isinstance(normalized.get("resolution"), str):

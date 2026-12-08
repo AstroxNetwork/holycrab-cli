@@ -1,6 +1,10 @@
 # HolyCrab CLI 使用指南
 
 
+## HappyWan 视频
+
+用 `holycrab models show happywan` 或 `holycrab models show happywan-prime` 查看参数。两个模型均支持 480P、720P、1080P 和 2–45 秒，可按顺序引用已上传的图像、视频和音频素材。运行 `generate estimate` 查看预扣积分，确认后用同一组参数创建，再用 `tasks wait` 和 `download` 取回成片。智能时长按 45 秒预扣，任务完成后按实际用量结算。
+
 ## v0.8.0 新增能力
 
 - Seed Audio 1.5 支持音频创作、视频配音、视频翻译及音轨分离。CLI、MCP 和 Skill 共享这四种模式。

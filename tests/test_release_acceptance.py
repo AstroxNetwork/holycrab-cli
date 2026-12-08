@@ -167,7 +167,7 @@ class CandidateAcceptanceTests(unittest.TestCase):
     def test_new_candidate_requires_fresh_bound_acceptance(self):
         from tests.test_material_contract_evidence import evidence_for
         root = Path(__file__).parents[1]
-        tag = 'v0.8.0'
+        tag = 'v0.9.0'
         proof = evidence_for(root)
         record = {'version': tag, 'candidateSha256': proof['candidateSha256'],
                   'generateContractCheck': proof, 'realHumanCoreFlow': {
@@ -297,6 +297,14 @@ class Candidate080ReuseTests(unittest.TestCase):
             "baselineVersion": "v0.7.5",
             "baselineCommit": verifier.V080_BASELINE_COMMIT,
         }
+        # The current feature branch must not inherit the audio-only waiver.
+        with self.assertRaisesRegex(ValueError, "Reviewed v0.8.0 audio-only"):
+            verifier.validate_v080_reused_core(flow, root)
+        fixture_hash = verifier._file_set_sha256(root, verifier.V080_REVIEWED_AUDIO_FILES)
+        with patch.object(verifier, "V080_REVIEWED_AUDIO_SHA256", fixture_hash):
+            self.check_historical_waiver(verifier, flow, root)
+
+    def check_historical_waiver(self, verifier, flow, root):
         verifier.validate_v080_reused_core(flow, root)
         with self.assertRaisesRegex(ValueError, "operator confirmation"):
             verifier.validate_v080_reused_core({**flow, "operator": ""}, root)

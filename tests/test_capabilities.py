@@ -19,14 +19,14 @@ class CapabilityManifestTests(unittest.TestCase):
     def test_records_verified_platform_revision(self) -> None:
         self.assertEqual(self.manifest["schemaVersion"], 1)
         self.assertEqual(self.manifest["source"]["name"], "HolyCrab Public Capability Registry")
-        self.assertEqual(self.manifest["source"]["version"], "2026-12-02")
-        self.assertEqual(self.manifest["source"]["publishedAt"], "2026-12-02")
+        self.assertEqual(self.manifest["source"]["version"], "2026-12-08")
+        self.assertEqual(self.manifest["source"]["publishedAt"], "2026-12-08")
 
     def test_exposes_complete_public_request_schemas(self) -> None:
         schemas = self.manifest["requestSchemas"]
         self.assertEqual(
             set(schemas),
-            {"seedanceVideo", "minimaxVideo", "minimaxMaxVideo", "minimaxHighspeedVideo", "minimaxLiteVideo", "agnesVideo", "agnesImage", "imageGeneration", "audioGeneration", "seedAudio15", "wanVideo", "klingImage", "klingVideo", "klingFlashVideo", "minimaxImage", "minimaxImageHighspeed", "seedanceDraftFinal", "seedream55Image"},
+            {"seedanceVideo", "minimaxVideo", "minimaxMaxVideo", "minimaxHighspeedVideo", "minimaxLiteVideo", "agnesVideo", "agnesImage", "imageGeneration", "audioGeneration", "seedAudio15", "happyWanVideo", "wanVideo", "klingImage", "klingVideo", "klingFlashVideo", "minimaxImage", "minimaxImageHighspeed", "seedanceDraftFinal", "seedream55Image"},
         )
         for name, schema in schemas.items():
             with self.subTest(name=name):
@@ -47,7 +47,7 @@ class CapabilityManifestTests(unittest.TestCase):
                 "MiniMax-H3",
                 "MiniMax-H3-Max", "MiniMax-H3-Highspeed", "MiniMax-H3-Lite",
                 "agnes-video-2.5", "kling-4.0", "kling-4.0-flash",
-                "wan3-stand", "wan3-stand-pro", "wan3-prime", "wan3-prime-pro",
+                "happywan", "happywan-prime", "wan3-stand", "wan3-stand-pro", "wan3-prime", "wan3-prime-pro",
             },
         )
 
