@@ -1,15 +1,21 @@
 {
   "version": "v0.9.0",
   "realHumanCoreFlow": {
-    "status": "pending"
+    "status": "previously-accepted",
+    "retestWaived": true,
+    "operator": "Ken",
+    "confirmedAt": "2026-12-08T15:31:09.839891+00:00",
+    "baselineVersion": "v0.8.0",
+    "baselineCommit": "da057d9b2bdacb8cd9f4f5daf1afb73048c53cab",
+    "notes": "Ken approved reusing the existing real-person authorization and upload acceptance for v0.9.0. Comparing the released v0.8.0 runtime shows only HappyWan validation, routing and CLI version changes in capabilities.py and settings.py. No new authorization or real-person asset upload was performed."
   },
-  "candidateSha256": "445ff807930ab58610ce08d7308b5abe0518f34e6e8dcfebf3c32069ab7a808b",
+  "candidateSha256": "c26e2ceae66fe9d59e012d2a9258484d15a7a8f7b2d627bdc254424c45f92969",
   "generateContractCheck": {
     "status": "passed",
     "mode": "local-immutable-main",
     "verifiedMainCommit": "c564f00a2c275305d977abf30dbf22cd6dcd50e4",
-    "verifiedAt": "2026-12-08T14:16:59.274585+00:00",
-    "candidateSha256": "445ff807930ab58610ce08d7308b5abe0518f34e6e8dcfebf3c32069ab7a808b",
+    "verifiedAt": "2026-12-08T15:31:10.392096+00:00",
+    "candidateSha256": "c26e2ceae66fe9d59e012d2a9258484d15a7a8f7b2d627bdc254424c45f92969",
     "sourceFiles": {
       "client/user-front/docs-site/content/seed-audio-15.ts": "d23331398997e95559bab1ed04a53db5b04487180f48d96fdfc8ea21200e7d88",
       "client/user-front/src/api/tasks.ts": "1c34dd18de753a87d78de98b51019934b167561f54bdc7b89a620ebd4e33c48d",
@@ -57,6 +63,6 @@
       "server/user/src/main/resources/application.yml": "a50e3f81bd94410da1973b312b28b2eed4a89dc527ca1a6662e96756710549e5"
     },
     "validatorSha256": "b374bec2b7062a2b0601bc6f69901c137aed8a6bcaf7ccf79c197c655d636dbe",
-    "evidenceSha256": "d1bcba34a0e27e009a3c3235f8d6514abeb4ac2c1365181e5ef34287179466a3"
+    "evidenceSha256": "8a814de24d5a9e82c173ac4b442c524c5d00f415b04ceec2d587538f1cfdcd91"
   }
 }

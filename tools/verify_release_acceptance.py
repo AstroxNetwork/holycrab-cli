@@ -136,6 +136,26 @@ def validate_v080_reused_core(flow, root: Path) -> None:
         raise ValueError("Reviewed v0.8.0 audio-only runtime changes differ")
 
 
+def validate_v090_reused_core(flow, root: Path) -> None:
+    """Operator-approved reuse for the reviewed HappyWan runtime only."""
+    if flow.get("baselineVersion") != "v0.8.0" or flow.get("baselineCommit") != "da057d9b2bdacb8cd9f4f5daf1afb73048c53cab":
+        raise ValueError("v0.9.0 reuse requires the pinned v0.8.0 release")
+    if not all(isinstance(flow.get(k), str) and flow[k].strip() for k in ("operator", "notes", "confirmedAt")):
+        raise ValueError("v0.9.0 reuse requires explicit operator confirmation")
+    record = (root / "docs/release-acceptance/v0.8.0.json").read_bytes()
+    if hashlib.sha256(record).hexdigest() != "04d6bfac526a6c1beea1eccbc60347cb2921ba2c96d55d25e66b4d4cb99f717d":
+        raise ValueError("Pinned v0.8.0 acceptance record changed")
+    previous = datetime.fromisoformat(json.loads(record)["realHumanCoreFlow"]["confirmedAt"])
+    confirmed = datetime.fromisoformat(flow["confirmedAt"].replace("Z", "+00:00"))
+    if confirmed.tzinfo is None or not previous <= confirmed <= datetime.now(timezone.utc) + timedelta(minutes=5):
+        raise ValueError("v0.9.0 reuse requires a valid confirmation time after v0.8.0")
+    files = V075_FIXED_CORE_FILES + V075_REVIEWED_SHARED_FILES
+    audited = {name for name in files if name.startswith(V075_RUNTIME + "/")}
+    actual = {p.relative_to(root).as_posix() for p in (root / V075_RUNTIME).rglob("*.py")}
+    if actual != audited or _file_set_sha256(root, files) != "cce2ab4dc55350530f7d61848ec8ce5c20883311a0667d6da3bdd4b01d50c260":
+        raise ValueError("Reviewed HappyWan runtime changed; fresh acceptance is required")
+
+
 CONTRACT_FILES = ("holycrab/scripts/holycrab_cli.py", "holycrab/references/capabilities.json",
                   "tools/validate_generate_contract.py")
 
@@ -274,6 +294,9 @@ def validate(record, tag, *, root=None, contract_only=False):
         return
     if tag == "v0.8.0" and flow.get("status") == "previously-accepted" and flow.get("retestWaived") is True:
         validate_v080_reused_core(flow, Path(root))
+        return
+    if tag == "v0.9.0" and flow.get("status") == "previously-accepted" and flow.get("retestWaived") is True:
+        validate_v090_reused_core(flow, Path(root))
         return
     if flow.get("status") != "passed":
         raise ValueError("Actual real-person authorization and upload acceptance is still pending; do not release")
