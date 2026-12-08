@@ -3,13 +3,13 @@
   "realHumanCoreFlow": {
     "status": "pending"
   },
-  "candidateSha256": "53382432abf958d6a981286580e0b6c057669287bfeae7e3839b09ec255d4dcc",
+  "candidateSha256": "445ff807930ab58610ce08d7308b5abe0518f34e6e8dcfebf3c32069ab7a808b",
   "generateContractCheck": {
     "status": "passed",
     "mode": "local-immutable-main",
     "verifiedMainCommit": "c564f00a2c275305d977abf30dbf22cd6dcd50e4",
-    "verifiedAt": "2026-12-08T14:15:44.690836+00:00",
-    "candidateSha256": "53382432abf958d6a981286580e0b6c057669287bfeae7e3839b09ec255d4dcc",
+    "verifiedAt": "2026-12-08T14:16:59.274585+00:00",
+    "candidateSha256": "445ff807930ab58610ce08d7308b5abe0518f34e6e8dcfebf3c32069ab7a808b",
     "sourceFiles": {
       "client/user-front/docs-site/content/seed-audio-15.ts": "d23331398997e95559bab1ed04a53db5b04487180f48d96fdfc8ea21200e7d88",
       "client/user-front/src/api/tasks.ts": "1c34dd18de753a87d78de98b51019934b167561f54bdc7b89a620ebd4e33c48d",
@@ -57,6 +57,6 @@
       "server/user/src/main/resources/application.yml": "a50e3f81bd94410da1973b312b28b2eed4a89dc527ca1a6662e96756710549e5"
     },
     "validatorSha256": "b374bec2b7062a2b0601bc6f69901c137aed8a6bcaf7ccf79c197c655d636dbe",
-    "evidenceSha256": "94876378d9921e1c263889d724b035edb42ef6661fe28dff6a08450137399678"
+    "evidenceSha256": "d1bcba34a0e27e009a3c3235f8d6514abeb4ac2c1365181e5ef34287179466a3"
   }
 }
