@@ -93,6 +93,23 @@ def check(event,args):
             raise RuntimeError('Release check blocked a non-GitHub request')
 sys.addaudithook(check)
 ''')
+        # Only the saved synthetic credential receives an in-process account response.
+        # All other non-GitHub requests still reach the audit guard above.
+        with (guard/'sitecustomize.py').open('a', encoding='utf-8') as stream:
+            stream.write("""
+import io, urllib.request
+open_request = urllib.request.OpenerDirector.open
+def fixture_open(opener, request, *args, **kwargs):
+    if (isinstance(request, urllib.request.Request)
+        and request.get_method() == 'GET'
+        and request.full_url == 'https://abgzfc.holycrab.ai/api/user/me'
+        and request.get_header('X-user-token') == 'hc-isolated-release-test-not-a-real-key'):
+        response = io.BytesIO(b'{"data":{"credit":1,"disabled_models":["magi-2"]}}')
+        response.status = 200
+        return response
+    return open_request(opener, request, *args, **kwargs)
+urllib.request.OpenerDirector.open = fixture_open
+""")
         self.guard=guard
 
     def save(self):
@@ -150,10 +167,18 @@ sys.addaudithook(check)
         assert len(replies)==3 and all('error' not in reply for reply in replies)
         assert replies[0]['result']['serverInfo']['version']==VERSION[1:]
         names=[tool['name'] for tool in replies[1]['result']['tools']]
-        assert replies[2]['result']['isError'] and 'holycrab setup' in replies[2]['result']['content'][0]['text']
+        account_result = replies[2]['result']
+        if label == 'fresh':
+            assert account_result['isError'] and 'holycrab setup' in account_result['content'][0]['text']
+        else:
+            assert account_result['isError'] is False
         installed=Path(env['HOLYCRAB_INSTALL_PREFIX'])/'lib/holycrab/references/capabilities.json'
         catalog=json.loads(installed.read_text(encoding='utf-8'))
         models=[row for group in ('videoModels','imageModels','audioModels') for row in catalog[group]]
+        if label == 'upgraded':
+            expected = [row['id'] for row in models if row['id'] != 'magi-2']
+            actual = [row['id'] for row in account_result['structuredContent']['models']]
+            assert sorted(actual) == sorted(expected), 'Installed MCP did not filter the upgrade fixture account'
         tool_count,model_count=verify_inventory(names,models,self.args.source)
         if not getattr(self.args, 'draft_assets', None):
             latest=json.loads(self.cli(label+'-latest',env,'update','--check'))
