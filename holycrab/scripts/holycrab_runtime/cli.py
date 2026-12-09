@@ -118,14 +118,15 @@ def command_clear_key(args: argparse.Namespace) -> int:
 
 
 def command_models_list(args: argparse.Namespace) -> int:
-    models = _capabilities.all_models()
+    snapshot = _capabilities.capability_snapshot()
+    models = snapshot["models"]
     brief = [{"id": item["id"], "label": item.get("label"), "kind": item["kind"]} for item in models]
-    _presentation.print_result(_capabilities.capability_snapshot() if args.json else brief, force_json=args.json, view="models")
+    _presentation.print_result(snapshot if args.json else brief, force_json=args.json, view="models")
     return 0
 
 
 def command_models_show(args: argparse.Namespace) -> int:
-    _presentation.print_result(_capabilities.find_model(args.model))
+    _presentation.print_result(_capabilities.account_model(args.model))
     return 0
 
 

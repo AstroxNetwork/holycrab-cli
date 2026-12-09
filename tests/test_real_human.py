@@ -184,6 +184,7 @@ class RealHumanTests(unittest.TestCase):
         with patch.object(cli.time, "time", return_value=time.time() - 3600), patch.object(cli.time, "monotonic", return_value=10):
             data = self.start()["structuredContent"]
         with patch.object(cli.time, "monotonic", return_value=15):
+            self.send.return_value = ok({"credit": 10, "disabled_models": []})
             result = self.call("capabilities_list")
         self.assertFalse(result["isError"], result)
         self.assertFalse(Path(data["qrPath"]).exists())

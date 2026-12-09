@@ -5,6 +5,7 @@ import json
 import os
 import tempfile
 import unittest
+from tests.account_fixture import connected_account
 from pathlib import Path
 from unittest.mock import patch
 
@@ -111,6 +112,7 @@ class McpProtocolTests(unittest.TestCase):
         send.assert_not_called()
         upload.assert_not_called()
 
+    @connected_account
     def test_capability_get_returns_public_schema_without_api_routes(self) -> None:
         response = holycrab.mcp_dispatch(
             {
@@ -131,6 +133,7 @@ class McpProtocolTests(unittest.TestCase):
         self.assertEqual(content["capabilitySnapshotVersion"], "2026-12-09")
         self.assertIn("1K", content["sizes"])
 
+    @connected_account
     def test_capabilities_list_identifies_the_versioned_snapshot(self) -> None:
         result = holycrab.mcp_tool_call("capabilities_list", {})
         self.assertEqual(result["snapshotVersion"], "2026-12-09")

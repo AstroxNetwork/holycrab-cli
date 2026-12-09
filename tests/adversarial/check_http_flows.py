@@ -163,7 +163,8 @@ class HttpWorkflowTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(json.loads(result.stdout)['id'], canonical)
                 self.assertEqual(self.mcp('capability_get', {'model': old})['id'], canonical)
-                self.assertEqual(self.service.calls, [])
+                self.assertEqual([(c['method'], c['path']) for c in self.service.calls], [('GET', '/api/user/me')] * 2)
+                self.service.calls.clear()
                 request = {'model': alias, 'prompt': 'crab', 'audio': False}
                 normalized = {**WAN_DEFAULTS, **request, 'model': canonical}
                 result = self.cli('generate', 'estimate', '--kind', 'video', '--json', self.request_file(request))
@@ -478,8 +479,8 @@ class HttpWorkflowTests(unittest.TestCase):
         rows = [
             ('cli_status', {}, 'runtimeOk', True, None),
             ('account_get', {}, 'credit', 100, ('GET', '/api/user/me')),
-            ('capabilities_list', {}, 'models', None, None),
-            ('capability_get', {'model': 'berry-1.0'}, 'id', 'wan3-stand', None),
+            ('capabilities_list', {}, 'models', None, ('GET', '/api/user/me')),
+            ('capability_get', {'model': 'berry-1.0'}, 'id', 'wan3-stand', ('GET', '/api/user/me')),
             ('generation_estimate', {'kind': 'video', 'request': request}, 'estimate', {'frozenCredit': 7}, ('POST', '/api/tasks/wan/freeze-credit')),
             ('generation_create', {'kind': 'video', 'request': request, 'confirmed': True, 'attemptId': 'tools'}, 'taskId', 'task1', ('POST', '/api/tasks/wan')),
             ('generation_get', {'taskId': 'task1'}, 'uniqId', 'task1', ('GET', '/api/tasks/task1')),

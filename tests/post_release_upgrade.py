@@ -150,9 +150,11 @@ sys.addaudithook(check)
         assert len(replies)==3 and all('error' not in reply for reply in replies)
         assert replies[0]['result']['serverInfo']['version']==VERSION[1:]
         names=[tool['name'] for tool in replies[1]['result']['tools']]
-        assert replies[2]['result']['isError'] is False
-        caps=replies[2]['result']['structuredContent']
-        tool_count,model_count=verify_inventory(names,caps['models'],self.args.source)
+        assert replies[2]['result']['isError'] and 'holycrab setup' in replies[2]['result']['content'][0]['text']
+        installed=Path(env['HOLYCRAB_INSTALL_PREFIX'])/'lib/holycrab/references/capabilities.json'
+        catalog=json.loads(installed.read_text(encoding='utf-8'))
+        models=[row for group in ('videoModels','imageModels','audioModels') for row in catalog[group]]
+        tool_count,model_count=verify_inventory(names,models,self.args.source)
         if not getattr(self.args, 'draft_assets', None):
             latest=json.loads(self.cli(label+'-latest',env,'update','--check'))
             assert latest['updateAvailable'] is False

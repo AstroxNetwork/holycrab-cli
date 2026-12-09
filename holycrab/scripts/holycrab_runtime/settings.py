@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "0.9.0"
+VERSION = "0.10.0"
 SEED_AUDIO_15_MODEL = "seed-audio-1.5"
 
 
@@ -201,7 +201,7 @@ PRIVATE_FIELD_IN_TEXT = re.compile(
 )
 
 
-PUBLIC_ACCOUNT_FIELDS = ("username", "nickname", "credit", "disabled_models")
+PUBLIC_ACCOUNT_FIELDS = ("username", "nickname", "credit")
 
 
 PUBLIC_TASK_FIELDS = (

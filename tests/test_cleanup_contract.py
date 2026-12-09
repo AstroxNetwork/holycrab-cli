@@ -6,6 +6,7 @@ import json
 import os
 import tempfile
 import unittest
+from tests.account_fixture import connected_account
 from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
@@ -26,6 +27,7 @@ class CleanupContractTests(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
 
+    @connected_account
     def test_command_reads_one_manifest_and_releases_snapshot(self):
         with patch.object(cli._owner("read_json_file"), "read_json_file", wraps=cli.read_json_file) as read, \
                 patch.object(cli._owner("startup_maintenance"), "startup_maintenance"), redirect_stdout(io.StringIO()):
@@ -35,6 +37,7 @@ class CleanupContractTests(unittest.TestCase):
             reads = [c for c in read.call_args_list if c.args[0].name == "capabilities.json"]
             self.assertEqual(len(reads), 2)
 
+    @connected_account
     def test_mcp_reads_one_manifest_per_call(self):
         with patch.object(cli._owner("read_json_file"), "read_json_file", wraps=cli.read_json_file) as read:
             for identifier in (1, 2):

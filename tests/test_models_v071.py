@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import unittest
+from tests.account_fixture import connected_account
 from pathlib import Path
 from unittest.mock import patch
 from tests.test_cli import holycrab as cli
@@ -25,11 +26,12 @@ class MiniMax071Tests(unittest.TestCase):
     def test_release_version_matches_installers_and_runtime_inventory(self):
         root = Path(__file__).resolve().parents[1]
         from holycrab_runtime.settings import VERSION
-        self.assertEqual(VERSION, '0.9.0')
+        self.assertEqual(VERSION, '0.10.0')
         self.assertEqual(json.loads((root/'runtime-files.json').read_text())['version'], VERSION)
         self.assertIn('VERSION=v'+VERSION, (root/'install.sh').read_text())
         self.assertIn('$Version = "v'+VERSION+'"', (root/'install.ps1').read_text())
 
+    @connected_account
     def test_discovery_routes_and_parameter_boundaries(self):
         for model in MODELS:
             with self.subTest(model=model):
@@ -100,7 +102,7 @@ class MiniMax071Tests(unittest.TestCase):
             with patch.object(cli._owner('send'), 'send', return_value=ok({'frozenCredit':7})) as send:
                 self.assertTrue(cli.create_generation('video',r,confirmed=False)['confirmationRequired'])
                 self.assertEqual(send.call_count,1)
-            self.assertEqual(cli.public_account_data({'disabled_models':[model]})['disabled_models'],[model])
+            self.assertNotIn('disabled_models', cli.public_account_data({'disabled_models':[model]}))
             with patch.object(cli._owner('send'), 'send', return_value=(403,{'message':'Model disabled'})) as send:
                 with self.assertRaisesRegex(SystemExit,'Model disabled'): cli.create_generation('video',r,confirmed=True)
                 self.assertEqual(send.call_count,1)

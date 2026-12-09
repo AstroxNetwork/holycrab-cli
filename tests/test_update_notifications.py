@@ -50,7 +50,7 @@ class UpdateNotificationTests(unittest.TestCase):
             "html_url": settings.RELEASE_PAGE_PREFIX + "v" + version,
         })
 
-    def request(self, name="capabilities_list", arguments=None):
+    def request(self, name="generation_attempt_list", arguments=None):
         return {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {
             "name": name, "arguments": arguments or {},
         }}

@@ -166,7 +166,7 @@ class SafeLiveSuiteTests(unittest.TestCase):
         def fake_send(method: str, path: str, **kwargs: object) -> tuple[int, object]:
             calls.append((method, path))
             if path == "/api/user/me":
-                return 200, {"code": 200, "data": {"username": "user1", "credit": 100}}
+                return 200, {"code": 200, "data": {"username": "user1", "credit": 100, "disabled_models": []}}
             if path == "/api/tasks":
                 return 200, {"code": 200, "data": {"records": [], "total": 0}}
             if path == "/api/real-human-groups":

@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import tempfile
 import unittest
+from tests.account_fixture import connected_account
 from unittest.mock import patch
 
 from tests.test_cli import holycrab as cli
@@ -85,18 +86,19 @@ class NewModelsTests(unittest.TestCase):
 
     def test_account_permissions_are_validated_not_assumed(self):
         account = {'credit':10, 'disabled_models':[' MiniMax-H3-Max ', 'MiniMax-H3-Max'], 'isMaxEnabled':True, 'apiKey':'secret'}
-        self.assertEqual(cli.public_account_data(account), {'credit':10, 'disabled_models':['MiniMax-H3-Max']})
-        self.assertEqual(cli.public_account_data({'credit':10, 'disabled_models':[]})['disabled_models'], [])
+        self.assertEqual(cli.public_account_data(account), {'credit':10})
+        self.assertEqual(cli.public_account_data({'credit':10, 'disabled_models':[]}), {'credit':10})
         for bad in (None, False, {}, 'all', [''], ['ok', 5], ['  ']):
             self.assertNotIn('disabled_models', cli.public_account_data({'credit':10, 'disabled_models':bad}))
         self.assertNotIn('disabled_models', cli.public_account_data({'credit':10}))
 
+    @connected_account
     def test_mcp_discovery_and_account_share_cli_projection(self):
         result = cli.mcp_tool_call('capabilities_list', {})
         self.assertEqual(len(result['models']), 29)
         self.assertEqual(cli.mcp_tool_call('capability_get', {'model':MAX['model']})['id'], MAX['model'])
         with patch.object(cli._owner('send'), 'send', return_value=(200, {'code':200, 'data':{'credit':10,'disabled_models':[MAX['model']]}})):
-            self.assertEqual(cli.mcp_tool_call('account_get', {})['disabled_models'], [MAX['model']])
+            self.assertNotIn('disabled_models', cli.mcp_tool_call('account_get', {}))
 
 
 class SubmissionTests(unittest.TestCase):

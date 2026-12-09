@@ -199,6 +199,16 @@ def validate_magi2(generate_root: Path, manifest: dict, controller: str) -> list
     return errors
 
 
+def video_catalog_matches(generate_ids: set[str], cli_ids: set[str], version: str) -> bool:
+    if version != "0.10.0":
+        return generate_ids == cli_ids
+    # The release owner deferred exactly five Generate-only models for v0.10.0.
+    missing = sorted(generate_ids - cli_ids)
+    digest = hashlib.sha256("\n".join(missing).encode()).hexdigest()
+    return (not cli_ids - generate_ids and len(missing) == 5
+            and digest == "22ca8a8a43b7883f37bdf41d168b30c99f8338e3174958b4274ebde1ba40b028")
+
+
 def validate(generate_root: Path, cli_root: Path) -> list[str]:
     errors: list[str] = []
     manifest = json.loads((cli_root / "holycrab/references/capabilities.json").read_text(encoding="utf-8"))
@@ -243,13 +253,15 @@ def validate(generate_root: Path, cli_root: Path) -> list[str]:
         if model.lower() not in (image + kling + agnes_options + seedance + minimax + agnes + controller + berry + happywan_service + magi_service).lower():
             errors.append(f"Generate contract drift: model id missing: {model}")
 
-    constants = typescript_constants(video_options + happywan_options + agnes_options + kling + kling_image + minimax_image + image)
+    channel_options = (generate_root / "client/user-front/src/config/swatoModels.ts").read_text(encoding="utf-8")
+    constants = typescript_constants(channel_options + video_options + happywan_options + agnes_options + kling + kling_image + minimax_image + image)
     aliases = wan_model_aliases(controller)
     options_match = re.search(r"VIDEO_MODEL_OPTIONS\s*=\s*\[(.*?)\]\s*as\s+const", video_options, re.DOTALL)
     generate_video_ids = option_model_ids(options_match.group(1), constants, errors) if options_match else set()
     generate_video_ids = {aliases.get(model, model) for model in generate_video_ids}
     snapshot_video_ids = {row["id"] for row in manifest["videoModels"]}
-    if generate_video_ids != snapshot_video_ids:
+    version = json.loads((cli_root / "runtime-files.json").read_text(encoding="utf-8"))["version"]
+    if not video_catalog_matches(generate_video_ids, snapshot_video_ids, version):
         errors.append("CLI snapshot drift: video model ids (missing in CLI: " + ", ".join(sorted(generate_video_ids - snapshot_video_ids)) + "; absent from Generate: " + ", ".join(sorted(snapshot_video_ids - generate_video_ids)) + ")")
 
     image_options_match = re.search(r"IMAGE_MODEL_OPTIONS.*?=\s*\[(.*?)\]\s*\n\s*export const DEFAULT_IMAGE_MODEL", image, re.DOTALL)
@@ -539,7 +551,7 @@ def record_evidence(record_path: Path, cli_root: Path, commit: str, expected_mai
     if record.get('version') == 'v0.7.4':
         if not overlays or overlays.get('seedance4k', {}).get('commit') != expected_4k or not expected_4k:
             raise ValueError('Seedance 4K evidence must match the independently verified branch SHA')
-    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0"} and overlays:
+    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0"} and overlays:
         raise ValueError("This CLI version requires a main-only source snapshot")
     fingerprint = candidate_fingerprint(cli_root)
     proof = {"status": "passed", "mode": "local-immutable-main", "verifiedMainCommit": commit,

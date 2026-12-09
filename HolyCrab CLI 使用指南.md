@@ -449,7 +449,7 @@ HolyCrab CLI 不额外收集遥测数据；服务使用遵循 HolyCrab 隐私政
 - Agnes Video 2.5：`agnes-video-2.5`，720P / 1080P / 1K / 2K，4–12 整数秒；使用 `seconds/size/ratio`。1K 仅 1:1，允许仅音频及仅尾帧。
 - Agnes Image 2.5 Flash：`agnes-image-2.5-flash`，1K / 2K / 3K / 4K；使用 `size/ratio/imageAssetIds`，不支持 `outputFormat` 或自定义尺寸。
 
-账户状态中的 `disabled_models` 只描述本次查询。缺失或异常表示权限未知；先估算积分，遇到无权限时停止，不换模型重发。新增模型的完整请求见 [API 文档](holycrab/references/api.md)。
+连接账号后用 `holycrab models list` 查看型号。估算失败时请检查原请求。新增模型的完整请求见 [API 文档](holycrab/references/api.md)。
 
 ## 上传记录与故障恢复（v0.6.0）
 

@@ -155,11 +155,7 @@ def public_envelope(response: Any, projector: Any) -> Any:
 def public_account_data(value: Any) -> Any:
     if not isinstance(value, dict):
         return value
-    output = {key: value[key] for key in _settings.PUBLIC_ACCOUNT_FIELDS if key in value and key != "disabled_models"}
-    disabled = value.get("disabled_models")
-    if isinstance(disabled, list) and all(isinstance(item, str) and item.strip() for item in disabled):
-        output["disabled_models"] = list(dict.fromkeys(item.strip() for item in disabled))
-    return output
+    return {key: value[key] for key in _settings.PUBLIC_ACCOUNT_FIELDS if key in value}
 
 
 def onboarding_guidance(*, configured: bool, verified: bool = False, environment_override: bool = False,
@@ -586,8 +582,6 @@ def format_terminal_result(value: Any, *, introduce_onboarding: bool = False, vi
             details = public_account_data(account)
             if details:
                 lines += [""] + terminal_fields(details)
-            if "disabled_models" not in details:
-                lines += ["Model permissions: unknown; check a generation estimate before submitting."]
         if value.get("nextAction") and (account_failed or
                 value["nextAction"].get("command") != value["onboarding"].get("command")):
             lines += terminal_next_action(value["nextAction"])

@@ -119,7 +119,7 @@ class Service:
                         data['draftHdTaskUniqId'] = 'final1'
                 elif path == '/api/tasks/final1':
                     data = {'uniqId': 'final1', 'step': 2, 'resolution': owner.linked_final_resolution}
-                elif path == '/api/user/me': data = {'credit': 100, 'username': 'Fixture'}
+                elif path == '/api/user/me': data = {'credit': 100, 'username': 'Fixture', 'disabled_models': []}
                 elif path == '/api/tasks': data = {'records': [{'uniqId': 'task1', 'step': 2}], 'total': 1, 'pages': 1}
                 elif path == '/api/tasks/task1':
                     data = owner.task_response or {'uniqId': 'task1', 'step': 2, 'videoUrl': owner.endpoint + '/output/video'}

@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 from . import settings as _settings
 from . import state as _state
+from . import tasks as _tasks
 
 def capabilities_path() -> Path:
     if "HOLYCRAB_CAPABILITIES_PATH" in os.environ:
@@ -95,8 +96,24 @@ def all_models() -> list[dict[str, Any]]:
 
 
 def capability_snapshot() -> dict[str, Any]:
+    try:
+        status, response, account = _tasks.query_account()
+    except OSError:
+        raise ValueError("Could not read account information. Please retry.") from None
+    if status in (401, 403) or (isinstance(response, dict) and str(response.get("code")) in ("401", "403")):
+        raise ValueError("Connect your account with `holycrab setup`.")
+    disabled = account.get("disabled_models") if account is not None else None
+    if not isinstance(disabled, list) or not all(isinstance(item, str) and item.strip() for item in disabled):
+        raise ValueError("Could not read account information. Please retry.")
+    hidden = {_canonical_model_id(item.strip()).casefold() for item in disabled}
     models = all_models()
     first = models[0] if models else {}
+    models = [model for model in models if model["id"].casefold() not in hidden]
+    for model in models:
+        for name in ("requestSchema", "finalRequestSchema"):
+            field = model.get(name, {}).get("properties", {}).get("model", {})
+            if "enum" in field:
+                field["enum"] = [item for item in field["enum"] if _canonical_model_id(item).casefold() not in hidden]
     return {
         "snapshotVersion": first.get("capabilitySnapshotVersion"),
         "publishedAt": first.get("capabilitySnapshotPublishedAt"),
@@ -107,6 +124,14 @@ def capability_snapshot() -> dict[str, Any]:
 def _canonical_model_id(model_id: str) -> str:
     candidate = model_id.strip().lower()
     return _settings.WAN_MODEL_ALIASES.get(candidate, candidate if candidate in _settings.WAN_MODEL_IDS else model_id)
+
+
+def account_model(model_id: str) -> dict[str, Any]:
+    model_id = _canonical_model_id(model_id.strip())
+    for model in capability_snapshot()["models"]:
+        if model["id"] == model_id:
+            return model
+    raise SystemExit("未找到该模型，请运行 `holycrab models list`")
 
 
 def find_model(model_id: str) -> dict[str, Any]:

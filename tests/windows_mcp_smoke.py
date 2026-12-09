@@ -64,12 +64,15 @@ def run_smoke(cli_path: str) -> dict:
         rows = exchange([{"jsonrpc": "2.0", "id": i + 50, "method": "tools/call",
                           "params": {"name": name, "arguments": args}}
                          for i, (name, args) in enumerate(local)])
-        for row in rows:
+        for (name, _), row in zip(local, rows):
+            if name in {"capabilities_list", "capability_get"}:
+                assert row["result"]["isError"] and "holycrab setup" in row["result"]["content"][0]["text"], row
+                continue
             assert row["result"]["isError"] is False, row
             assert isinstance(row["result"]["structuredContent"], dict)
             assert row["result"]["content"][0]["type"] == "text"
         return {"handshake": True, "toolCount": len(names), "invalidCalls": len(calls),
-                "successfulLocalCalls": len(rows), "notificationReplies": 0}
+                "successfulLocalCalls": 2, "accountRequiredCalls": 2, "notificationReplies": 0}
 
 
 if __name__ == "__main__":

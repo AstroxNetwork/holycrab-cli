@@ -73,7 +73,7 @@ class CommandMatrixTests(unittest.TestCase):
         if path in {route[1] for route in cli.GENERATION_ROUTES.values()}:
             return ok({"uniqId": "task1"})
         if path == "/api/user/me":
-            return ok({"credit": 20, "username": "Fixture"})
+            return ok({"credit": 20, "username": "Fixture", "disabled_models": []})
         if path == "/api/tasks":
             return ok({"records": [{"uniqId": "task1", "step": 2}], "total": 1, "pages": 1})
         if path == "/api/tasks/task1":

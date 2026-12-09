@@ -9,7 +9,7 @@ Use the installed `holycrab` CLI or its local MCP tools. Treat its versioned cap
 
 ## Creative requests
 
-For any video, image, audio, storyboard or local editing request, select the guidance below before deciding parameters. Users can describe their goal naturally; they do not need to name a Skill. Read only the relevant guide and its linked references. Requires CLI 0.9.0 or later.
+For any video, image, audio, storyboard or local editing request, select the guidance below before deciding parameters. Users can describe their goal naturally; they do not need to name a Skill. Read only the relevant guide and its linked references. Requires CLI 0.10.0 or later.
 
 - Video, ads, explainers, animation, music videos, short drama or multiple shots: [video workflow](references/creative/video.md).
 - Product photos, posters, visual references or image variants: [image workflow](references/creative/image.md).
@@ -75,7 +75,7 @@ These capabilities come from the Generate main snapshot used for this CLI releas
 1. Check the configured API Key with `holycrab auth status`. If missing, ask the user to run `holycrab setup` locally. Never ask them to paste the API Key into chat.
 2. Query `capabilities_list` / `capability_get`, or `holycrab models list|show`, before building a request.
    Seedance video requests default to `generateAudio: true` when the field is omitted. Preserve an explicit `false`. Never add this field to a model whose capability says audio generation is unsupported.
-   The model directory is an offline release snapshot, not account permission. Read `disabled_models` from the current account result when available; missing or invalid metadata means permission is unknown. The estimate and create endpoints enforce actual permission. Never switch models after a permission error.
+   Use `models list` or `capabilities_list` with the connected account before choosing a model. If the lookup fails, reconnect or retry. Never substitute another model after a failed estimate.
    MiniMax H3 and H3 Max use `duration` / `resolution`; Max supports 480P / 768P and 5–15 integer seconds. Both reject audio-only references and do not accept `generateAudio`.
    Agnes Video 2.5 uses `seconds` / `size` / `ratio`, supports 4–12 integer seconds and 720P / 1080P / 1K / 2K (1K requires 1:1). It permits audio-only references and a last frame without a first frame. Agnes Image 2.5 Flash uses `size` / `ratio` / `imageAssetIds` and supports 1K / 2K / 3K / 4K. Agnes accepts neither `generateAudio` nor `outputFormat`, and never receives Seedream `imageUrls`. Use the selected model's schema; do not rename fields or invent aliases.
    Select `seed-audio-1.0` for Seed Audio capability discovery, but omit `model` from the Seed Audio request body as indicated by `modelFieldInRequest: false`.
