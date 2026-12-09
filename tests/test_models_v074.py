@@ -133,7 +133,7 @@ class Release074Tests(unittest.TestCase):
 
     def test_discovery_retains_flash_and_seedream(self):
         models = caps.all_models()
-        self.assertEqual(len(models), 28)
+        self.assertEqual(len(models), 29)
         self.assertEqual({FLASH, IMAGE} & {m['id'] for m in models}, {FLASH, IMAGE})
 
     def test_backend_material_count_rejection_stops_flash_before_creation(self):

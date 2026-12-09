@@ -1,6 +1,16 @@
 # HolyCrab CLI 使用指南
 
 
+## Magi-2 视频
+
+运行 `holycrab models show magi-2` 查看参数。以下命令为一条 5 秒、16:9 的文生视频估价：
+
+```sh
+holycrab generate estimate --kind video --json '{"model":"magi-2","prompt":"海浪轻轻拍岸","duration":5,"aspectRatio":"16:9"}'
+```
+
+图视频混排时用有序 `references`，每项携带 `type`（`image` 或 `video`）与该账号的素材 `assetId`。最多 10 张图片和 5 段视频，每段视频长 2–30 秒、合计最多 30 秒。可以指定 `generateAudio`、`enhancePrompt` 和 `seed`。确认报价后用同一 JSON 执行 `generate create --kind video`，再用 `tasks get`、`tasks wait` 和 `download` 获取结果。
+
 ## HappyWan 视频
 
 用 `holycrab models show happywan` 或 `holycrab models show happywan-prime` 查看参数。两个模型均支持 480P、720P、1080P 和 2–45 秒，可按顺序引用已上传的图像、视频和音频素材。运行 `generate estimate` 查看预扣积分，确认后用同一组参数创建，再用 `tasks wait` 和 `download` 取回成片。智能时长按 45 秒预扣，任务完成后按实际用量结算。

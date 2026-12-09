@@ -90,6 +90,7 @@ WAN_MODEL_IDS = frozenset(WAN_MODEL_ALIASES.values())
 
 
 GENERATION_ROUTES = {
+    "magi2Video": ("/api/tasks/sand-generation/freeze-credit", "/api/tasks/sand-generation"),
     "happyWanVideo": ("/api/tasks/happywan-generation/freeze-credit", "/api/tasks/happywan-generation"),
     "klingVideo": ("/api/tasks/kling-generation/freeze-credit", "/api/tasks/kling-generation"),
     "seedanceVideo": ("/api/tasks/generation/freeze-credit", "/api/tasks/generation"),
@@ -123,6 +124,7 @@ GENERATION_ROUTES = {
 HAPPYWAN_MODEL_IDS = ("happywan", "happywan-prime")
 
 MODEL_GENERATION_ROUTES = {
+    "magi-2": "magi2Video",
     **dict.fromkeys(HAPPYWAN_MODEL_IDS, "happyWanVideo"),
     "kling-4.0": "klingVideo", "kling-4.0-flash": "klingVideo",
     "MiniMax-H3-Image": "imageGeneration", "MiniMax-H3-Image-Highspeed": "imageGeneration",

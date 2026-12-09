@@ -764,6 +764,12 @@ holycrab generate estimate --kind image --json '{"model":"dola-seedream-5-5-2610
 
 The current snapshot uses Generate main for ordinary 4K and draft-to-final 4K. Use the estimate to check runtime availability on the target environment.
 
+## Magi-2 video
+
+Select `magi-2` with `generate estimate --kind video`. The CLI uses `model` to choose the endpoint, then sends the same generation fields for the quote and confirmed creation. A text request can use `{"model":"magi-2","prompt":"A bird takes flight","duration":5,"aspectRatio":"16:9"}`. The CLI defaults to 5 seconds and 16:9. Supply a nonblank prompt up to 15,000 Unicode code points, a positive integer duration and a ratio with two positive integer components of up to five digits each.
+
+For interleaved references, pass `"references":[{"type":"video","assetId":"clipId"},{"type":"image","assetId":"imageId"}]` in the intended order. Use the account’s uploaded asset IDs. Legacy `imageAssetIds` and `videoAssetIds` alone order all images before all videos. When provided alongside `references`, each nonempty legacy list must match the corresponding ordered IDs. Up to 10 images and 5 video clips are supported; each video must be 2–30 seconds with a combined maximum of 30 seconds. Optional fields are `generateAudio`, `enhancePrompt` and an integer `seed` from −1 to 4,294,967,295. Use the returned `frozenCredit` for approval and the created task’s public ID for `tasks get`, `tasks wait` and `download`.
+
 ## HappyWan video
 
 Use `happywan` or `happywan-prime` with `generate estimate --kind video` and the same JSON for create. Example: `{"model":"happywan","prompt":"Waves at sunrise","resolution":"480P","duration":2}`. Ordered `references` take public asset IDs: `{"type":"reference_image","assetId":"..."}`. Text and first/last frames use auto. Reference mode accepts images, videos and audio. Edit and extend take only reference videos and adaptive ratio; edit requires duration -1. A smart or omitted duration freezes up to 45 seconds. The estimate only quotes the reservation. Creating the task reserves credits, and the service settles actual usage on completion. Use tasks get, wait and download for the result.

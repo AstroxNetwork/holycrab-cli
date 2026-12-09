@@ -172,6 +172,23 @@ def _validate_schema_value(name: str, value: Any, rule: dict[str, Any]) -> None:
             raise SystemExit(f"Generation field {name} does not match a supported form")
 
 
+def _magi2_references(payload: dict[str, Any], model: dict[str, Any]) -> list[dict[str, str]]:
+    ordered = payload.get("references")
+    refs = [] if ordered is None else list(ordered)
+    for role, field, limit in (("image", "imageAssetIds", "images"), ("video", "videoAssetIds", "videos")):
+        ids = payload.get(field, [])
+        if ordered is None:
+            refs.extend({"type": role, "assetId": asset_id} for asset_id in ids)
+        selected = [ref["assetId"] for ref in refs if ref["type"] == role]
+        if ids and ids != selected:
+            raise SystemExit(f"Magi-2 {field} must match the ordered references")
+        if len(selected) > model["referenceLimits"][limit]:
+            raise SystemExit(f"Too many Magi-2 {role} references")
+        if any(not asset.strip() or "://" in asset or asset.lstrip().lower().startswith("data:") for asset in selected):
+            raise SystemExit("Magi-2 references require uploaded asset IDs")
+    return refs
+
+
 def _validate_happywan(payload: dict[str, Any], model: dict[str, Any]) -> None:
     references = payload.get("references", [])
     if not references and not payload.get("prompt", "").strip():
@@ -224,6 +241,14 @@ def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estim
         rule = allowed.get(name)
         if isinstance(rule, dict):
             _validate_schema_value(name, value, rule)
+
+    if model["id"] == "magi-2":
+        if not payload["prompt"].strip():
+            raise SystemExit("Magi-2 requires a nonblank prompt")
+        if not re.fullmatch(allowed["aspectRatio"]["pattern"], payload.get("aspectRatio", model["defaults"]["aspectRatio"])):
+            raise SystemExit("Magi-2 aspectRatio must contain two positive integers separated by ':'")
+        _magi2_references(payload, model)
+        return
 
     if model["id"] in _settings.HAPPYWAN_MODEL_IDS:
         _validate_happywan(payload, model)
@@ -443,6 +468,15 @@ def normalize_generation_request(kind: str, payload: dict[str, Any], *, for_esti
         if not isinstance(model_id, str):
             raise SystemExit("Generation request must include model")
         model = find_model(model_id)
+        if model_id == "magi-2":
+            for field, default in model["defaults"].items():
+                normalized.setdefault(field, default)
+            validate_generation_request(kind, normalized, for_estimate=for_estimate)
+            normalized["references"] = _magi2_references(normalized, model)
+            normalized.pop("imageAssetIds", None)
+            normalized.pop("videoAssetIds", None)
+            normalized["prompt"] = normalized["prompt"].strip()
+            return normalized
         if model_id in {"MiniMax-H3-Highspeed", "MiniMax-H3-Lite"}:
             # Match the server's ratio defaults without duplicating material validation.
             frames = any(isinstance(normalized.get(key), str) and normalized[key].strip()

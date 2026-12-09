@@ -37,6 +37,13 @@ def generation_endpoints(kind: str, payload: dict[str, Any]) -> tuple[str, str]:
     return _settings.GENERATION_ROUTES[route]
 
 
+def generation_body(payload: dict[str, Any]) -> dict[str, Any]:
+    # Sand selects its single model through the endpoint. Keep the CLI selector in the approval hash.
+    if payload.get("model") == "magi-2":
+        return {field: value for field, value in payload.items() if field != "model"}
+    return payload
+
+
 def canonical_request_hash(kind: str, payload: dict[str, Any]) -> str:
     if kind == "video" and "sourceDraftTaskUniqId" in payload:
         payload = {k:v for k,v in payload.items() if k != "expectedCredit"}
@@ -133,7 +140,7 @@ def estimate_generation(kind: str, payload: dict[str, Any]) -> dict[str, Any]:
             "existingTaskId": existing["uniqId"], "message": "An existing final is available; no new task is needed."}, canonical_request_hash(kind, normalized))
     normalized.pop("expectedCredit", None)
     freeze_endpoint, _ = generation_endpoints(kind, normalized)
-    status, response = _transport.send("POST", freeze_endpoint, payload=normalized)
+    status, response = _transport.send("POST", freeze_endpoint, payload=generation_body(normalized))
     if not _results.response_ok(status, response):
         _transport.response_data(status, response)
     if not isinstance(response, dict) or type(response.get("code")) is not int or response["code"] not in (0, 200):
@@ -237,7 +244,7 @@ def _create_generation(kind: str, payload: dict[str, Any], *, confirmed: bool, a
     try:
         if progress:
             progress("Submitting exactly one billable task. If interrupted, query its attempt instead of submitting again...")
-        status, response = _transport.send("POST", create_endpoint, payload=payload)
+        status, response = _transport.send("POST", create_endpoint, payload=generation_body(payload))
     except KeyboardInterrupt:
         raise _results.CommandInterrupted(generation_unknown(selected_attempt, note="Submission was interrupted. The online outcome is uncertain; do not resubmit.")) from None
     except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as error:

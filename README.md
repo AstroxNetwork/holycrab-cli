@@ -233,6 +233,10 @@ python3 -m venv /tmp/holycrab-qr-validator
 候选版架构和验证范围见 [v0.6.0 实施记录](docs/v0.6.0-implementation.md)。Release 只允许复用同版本、同提交、同字节的 Draft；公开发布须手动启用 `publish_release`，且仍受当前候选版本验收门禁约束。
 
 
+## Magi-2 视频生成
+
+`holycrab models show magi-2` 列出文生视频和有序图视频参考的参数。CLI 默认生成 5 秒、16:9 的视频。示例与估价命令见 [CLI 使用指南](HolyCrab%20CLI%20使用指南.md#magi-2-视频)。
+
 ## HappyWan 视频生成
 
 标准版使用 `happywan`，较快的 Prime 使用 `happywan-prime`。运行 `holycrab models show happywan` 查看素材和参数限制。例如，下面的命令仅查询 2 秒视频的报价。

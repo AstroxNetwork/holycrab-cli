@@ -59,6 +59,12 @@ KLING_DEFAULTS = {'resultType': 'single', 'n': 1, 'resolution': '2k', 'aspectRat
 VECTORS.append(('image', KLING_IMAGE, '/api/tasks/image-generation', {**KLING_IMAGE, **KLING_DEFAULTS}))
 
 
+MAGI_REFERENCES = [{"type": "video", "assetId": "v1"}, {"type": "image", "assetId": "i1"}]
+VECTORS.append(("video", {"model": "magi-2", "prompt": "Waves", "references": MAGI_REFERENCES},
+                "/api/tasks/sand-generation",
+                {"prompt": "Waves", "references": MAGI_REFERENCES, "duration": 5, "aspectRatio": "16:9"}))
+
+
 class HttpWorkflowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -126,7 +132,7 @@ class HttpWorkflowTests(unittest.TestCase):
         return response['result'].get('structuredContent', {})
 
     def test_all_models_real_http_estimate_create_query_download(self):
-        self.assertEqual(len(VECTORS), 25)
+        self.assertEqual(len(VECTORS), 26)
         for index, (kind, request, route, normalized) in enumerate(VECTORS):
             with self.subTest(model=request.get('model', 'seed-audio-1.0')):
                 self.service.calls.clear()
@@ -500,7 +506,7 @@ class HttpWorkflowTests(unittest.TestCase):
                 self.assertIn(field, value, value)
                 if expected is not None: self.assertEqual(value[field], expected, value)
                 if name == 'generation_attempt_list': self.assertEqual(value[field][0]['attemptId'], 'tools')
-                if name == 'capabilities_list': self.assertEqual(len(value[field]), 28)
+                if name == 'capabilities_list': self.assertEqual(len(value[field]), 29)
                 if name == 'asset_upload_execute':
                     self.assertEqual(value[field][0]['assetUniqId'], 'asset1')
                     self.assertIsNone(value['failedOrUnknown'])

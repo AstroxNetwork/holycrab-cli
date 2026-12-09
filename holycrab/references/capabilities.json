@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": {
     "name": "HolyCrab Public Capability Registry",
-    "version": "2026-12-08",
-    "publishedAt": "2026-12-08"
+    "version": "2026-12-09",
+    "publishedAt": "2026-12-09"
   },
   "requestSchemas": {
     "seedanceVideo": {
@@ -1567,6 +1567,85 @@
               }
             }
           }
+        }
+      }
+    },
+    "magi2Video": {
+      "type": "object",
+      "required": [
+        "model",
+        "prompt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string",
+          "const": "magi-2"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 15000
+        },
+        "duration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "default": 5
+        },
+        "aspectRatio": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,4}:[1-9][0-9]{0,4}$",
+          "default": "16:9"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "assetId"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "image",
+                  "video"
+                ]
+              },
+              "assetId": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "imageAssetIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "videoAssetIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "generateAudio": {
+          "type": "boolean"
+        },
+        "enhancePrompt": {
+          "type": "boolean"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 4294967295
         }
       }
     }
@@ -3601,6 +3680,65 @@
       "rules": {
         "arkReviewRequired": false,
         "voicePreparationManagedByServer": true
+      }
+    },
+    {
+      "id": "magi-2",
+      "label": "Magi-2",
+      "requestSchemaRef": "magi2Video",
+      "defaults": {
+        "duration": 5,
+        "aspectRatio": "16:9"
+      },
+      "generateAudioSupported": true,
+      "referenceLimits": {
+        "images": 10,
+        "videos": 5
+      },
+      "materialRules": {
+        "enforcedBy": "backend",
+        "image": {
+          "formats": [
+            "jpg",
+            "jpeg",
+            "png",
+            "webp",
+            "bmp",
+            "tiff",
+            "gif",
+            "heic",
+            "heif"
+          ],
+          "sizeBytes": {
+            "max": 30000000,
+            "maxInclusive": false
+          },
+          "width": {
+            "min": 16,
+            "max": 10000
+          },
+          "height": {
+            "min": 16,
+            "max": 10000
+          },
+          "maxPixels": 16000000,
+          "maxLongToShortSideRatio": 100
+        },
+        "video": {
+          "formats": [
+            "mp4",
+            "mov"
+          ],
+          "sizeBytes": {
+            "max": 200000000,
+            "maxInclusive": true
+          },
+          "durationSeconds": {
+            "min": 2,
+            "max": 30
+          },
+          "maxTotalDurationSeconds": 30
+        }
       }
     }
   ],

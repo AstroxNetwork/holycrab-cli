@@ -186,6 +186,19 @@ def validate_minimax_v071(generate_root: Path, manifest: dict) -> list[str]:
     return errors
 
 
+def validate_magi2(generate_root: Path, manifest: dict, controller: str) -> list[str]:
+    errors: list[str] = []
+    dto = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/vo/SandGenerationRequest.java").read_text(encoding="utf-8")
+    record = re.search(r"record SandGenerationRequest\(([^)]+)\)", dto)
+    fields = {member.split()[-1] for member in record[1].split(",")} if record else set()
+    properties = manifest["requestSchemas"]["magi2Video"]["properties"]
+    if fields != set(properties) - {"model"}:
+        errors.append("Magi-2: CLI fields differ from the generation DTO")
+    for route in ("/sand-generation", "/sand-generation/freeze-credit"):
+        require(controller, re.escape(f'@PostMapping("{route}")'), f"Magi-2 route {route}", errors)
+    return errors
+
+
 def validate(generate_root: Path, cli_root: Path) -> list[str]:
     errors: list[str] = []
     manifest = json.loads((cli_root / "holycrab/references/capabilities.json").read_text(encoding="utf-8"))
@@ -202,6 +215,7 @@ def validate(generate_root: Path, cli_root: Path) -> list[str]:
     seedance = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/SeedanceGenerationRequestValidator.java").read_text(encoding="utf-8")
     minimax = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/MinimaxGenerationRequestValidator.java").read_text(encoding="utf-8")
     happywan_options = (generate_root / "client/user-front/src/config/happywanModels.ts").read_text(encoding="utf-8")
+    magi_service = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/SandTaskService.java").read_text(encoding="utf-8")
     happywan_service = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/HappyWanTaskService.java").read_text(encoding="utf-8")
     agnes_options = (generate_root / "client/user-front/src/utils/agnesModels.ts").read_text(encoding="utf-8")
     agnes = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/AgnesGenerationRequestValidator.java").read_text(encoding="utf-8")
@@ -226,7 +240,7 @@ def validate(generate_root: Path, cli_root: Path) -> list[str]:
 
     model_ids = {row["id"] for group in ("videoModels", "imageModels", "audioModels") for row in manifest[group]}
     for model in model_ids - {"seed-audio-1.0"}:
-        if model.lower() not in (image + kling + agnes_options + seedance + minimax + agnes + controller + berry + happywan_service).lower():
+        if model.lower() not in (image + kling + agnes_options + seedance + minimax + agnes + controller + berry + happywan_service + magi_service).lower():
             errors.append(f"Generate contract drift: model id missing: {model}")
 
     constants = typescript_constants(video_options + happywan_options + agnes_options + kling + kling_image + minimax_image + image)
@@ -347,6 +361,7 @@ def validate(generate_root: Path, cli_root: Path) -> list[str]:
         require(controller, r'@PostMapping\("/audio-generation/seed-audio-1\.5"\)', "Seed Audio 1.5 create endpoint", errors)
         require(controller, r'@PostMapping\("/audio-generation/freeze-credit"\)', "Seed Audio estimate endpoint", errors)
         require(task_api, r"audioTracks\?:", "Seed Audio 1.5 task tracks", errors)
+    errors.extend(validate_magi2(generate_root, manifest, controller))
     errors.extend(validate_material_contract(generate_root, cli_root, manifest))
     errors.extend(validate_release074(generate_root, manifest))
     errors.extend(validate_wan(cli_root, manifest, controller, task_api, aliases))
