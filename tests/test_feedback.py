@@ -426,7 +426,7 @@ class FeedbackTests(unittest.TestCase):
 
     def test_update_interrupt_before_install_does_not_execute_and_removes_download(self) -> None:
         name = "install.ps1" if os.name == "nt" else "install.sh"
-        release = {"tag_name": "v0.4.5", "assets": [{"name": name, "browser_download_url": f"https://github.com/AstroxNetwork/skills/releases/download/v0.4.5/{name}", "digest": "sha256:" + "0" * 64}]}
+        release = {"tag_name": "v0.4.5", "assets": [{"name": name, "browser_download_url": f"https://github.com/AstroxNetwork/holycrab-cli/releases/download/v0.4.5/{name}", "digest": "sha256:" + "0" * 64}]}
         manifest = {"managedBy": cli.INSTALLATION_MANAGER, "prefix": str(cli.installation_path().parent.parent.parent), "agents": [], "mcp": False}
         with patch.object(cli._owner("load_installation"), "load_installation", return_value=manifest), patch.object(cli._owner("open_download"), "open_download", side_effect=KeyboardInterrupt), \
                 patch.object(cli.subprocess, "run") as run, self.assertRaises(KeyboardInterrupt):
@@ -467,7 +467,7 @@ class FeedbackTests(unittest.TestCase):
         name = "install.ps1" if os.name == "nt" else "install.sh"
         body = (('$Version = "v0.4.5"' if os.name == "nt" else 'VERSION=v0.4.5') + '\n').encode()
         release = {"tag_name": "v0.4.5", "assets": [{"name": name,
-            "browser_download_url": f"https://github.com/AstroxNetwork/skills/releases/download/v0.4.5/{name}",
+            "browser_download_url": f"https://github.com/AstroxNetwork/holycrab-cli/releases/download/v0.4.5/{name}",
             "digest": "sha256:" + cli.hashlib.sha256(body).hexdigest()}]}
         remote = MagicMock()
         remote.__enter__.return_value.read.side_effect = [body, b""]

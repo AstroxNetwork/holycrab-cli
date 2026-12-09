@@ -63,7 +63,7 @@ if ($env:HOLYCRAB_TEST_INSTALL_REF) {
     $env:HOLYCRAB_INSTALL_SOURCE_DIR = $null
     $ref = $env:HOLYCRAB_TEST_INSTALL_REF
     try {
-        $oldRef=$env:HOLYCRAB_INSTALL_REF; try { $env:HOLYCRAB_INSTALL_REF=$ref; & ([scriptblock]::Create((irm "https://raw.githubusercontent.com/AstroxNetwork/skills/$ref/install.ps1"))) } finally { $env:HOLYCRAB_INSTALL_REF=$oldRef }
+        $oldRef=$env:HOLYCRAB_INSTALL_REF; try { $env:HOLYCRAB_INSTALL_REF=$ref; & ([scriptblock]::Create((irm "https://raw.githubusercontent.com/AstroxNetwork/holycrab-cli/$ref/install.ps1"))) } finally { $env:HOLYCRAB_INSTALL_REF=$oldRef }
         if ($env:HOLYCRAB_INSTALL_REF -ne $PreviousRef) { throw "Temporary download ref was not restored" }
         $PinnedVersion = & $Launcher --version
         if ($LASTEXITCODE -ne 0 -or $PinnedVersion -ne "holycrab $ExpectedVersion") { throw "Fixed-commit Windows installation failed" }

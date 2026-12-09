@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.10.0",
+  "version": "0.10.1",
   "files": [
     {
       "source": "holycrab/scripts/holycrab_cli.py",
@@ -98,7 +98,7 @@
       "stage": "holycrab_runtime/lifecycle.py",
       "target": "holycrab_runtime/lifecycle.py",
       "kind": "runtime",
-      "sha256": "6e193f20bdd1a6d2782640e513b1d870bf1a2e421a4bb90105e71ef04d7e6e19"
+      "sha256": "129a0661c5a0469e2a65c581841f4bf68ec508dd70d6925bcdd4b3fa327f10df"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/mcp.py",
@@ -133,7 +133,7 @@
       "stage": "holycrab_runtime/settings.py",
       "target": "holycrab_runtime/settings.py",
       "kind": "runtime",
-      "sha256": "d780e9e2346f19c28ddd64fff48527df3d6d634b6d8b7869372eed8dbecdcf1a"
+      "sha256": "d36495e2d6e6454a89defe8ee710f856db9d17d8a45360e5746e373e15bd6b83"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/state.py",

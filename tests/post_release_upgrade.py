@@ -17,7 +17,7 @@ import traceback
 import urllib.request
 from datetime import datetime, timezone
 
-REPO = 'AstroxNetwork/skills'
+REPO = 'AstroxNetwork/holycrab-cli'
 VERSION = 'v' + json.loads((Path(__file__).resolve().parents[1] / 'runtime-files.json').read_text(encoding='utf-8'))['version']
 
 def baseline_version(value):
@@ -182,7 +182,7 @@ urllib.request.OpenerDirector.open = fixture_open
         tool_count,model_count=verify_inventory(names,models,self.args.source)
         if not getattr(self.args, 'draft_assets', None):
             latest=json.loads(self.cli(label+'-latest',env,'update','--check'))
-            assert latest['updateAvailable'] is False
+            assert latest['latestVersion'] == VERSION[1:] and latest['updateAvailable'] is False
         self.record(label+f' health, immutable runtime, {tool_count} MCP tools and {model_count} models')
 
     def execute(self):
@@ -224,7 +224,13 @@ urllib.request.OpenerDirector.open = fixture_open
         for private_file in watched[:-1]: private_file.chmod(0o600)
         assert json.loads(self.cli('baseline-doctor',old,'doctor','--json'))['ok'] is True
         before={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in watched}
-        if not draft_assets:
+        if self.baseline == 'v0.10.0' and self.args.upgrade_method == 'installer':
+            result = subprocess.run([str(self.launcher(old)), 'update', '--check'], env=old,
+                                    text=True, encoding='utf-8', capture_output=True, timeout=65)
+            assert result.returncode == 1, result.stdout
+            assert json.loads(result.stdout).get('error') == 'Latest GitHub release has an invalid release page', result.stdout
+            self.record('v0.10.0 rejects the renamed public release page before installer migration')
+        elif not draft_assets:
             check=json.loads(self.cli('baseline-detects-latest',old,'update','--check'))
             assert check['updateAvailable'] is True and check['latestVersion']==VERSION[1:]
             assert before=={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in watched}, 'Baseline records changed before update'

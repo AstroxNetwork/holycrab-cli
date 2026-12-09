@@ -67,6 +67,8 @@ Windows 的安装目录不能含 `%` 或 `!`，这是 CMD 启动器的限制；�
 
 ## 覆盖安装、升级和卸载
 
+从 v0.10.0 升级到 v0.10.1 时，请重新运行上方对应系统的一键安装命令一次。旧版更新器无法识别新仓库的发布地址。覆盖安装保留原有 API Key 和任务记录，之后可继续使用 `holycrab update`。
+
 从 `v0.4.1` 起，CLI 启动时会按本地缓存检查 GitHub 最新稳定版，只提示、不静默安装。`v0.6.0` 成功检查后缓存 24 小时，失败后约 1 小时再尝试；同一新版每天最多提醒一次，发现更高版本可重新提醒。MCP 持续运行期间也会在工具调用时按相同周期检查，Agent 在当前会话简短告知一次。自动检查采用短网络超时，失败不会中止原命令。
 
 ```bash
@@ -125,7 +127,7 @@ holycrab auth status
 测试固定提交时，通过 `HOLYCRAB_INSTALL_REF` 指定完整的 40 位提交号；不要替换安装器版本变量，也不要使用可变分支作为下载地址。PowerShell 示例中的 `COMMIT_SHA` 需替换为已验证的测试提交：
 
 ```powershell
-$ref='COMMIT_SHA'; $oldRef=$env:HOLYCRAB_INSTALL_REF; try { $env:HOLYCRAB_INSTALL_REF=$ref; & ([scriptblock]::Create((irm "https://raw.githubusercontent.com/AstroxNetwork/skills/$ref/install.ps1"))) } finally { $env:HOLYCRAB_INSTALL_REF=$oldRef }
+$ref='COMMIT_SHA'; $oldRef=$env:HOLYCRAB_INSTALL_REF; try { $env:HOLYCRAB_INSTALL_REF=$ref; & ([scriptblock]::Create((irm "https://raw.githubusercontent.com/AstroxNetwork/holycrab-cli/$ref/install.ps1"))) } finally { $env:HOLYCRAB_INSTALL_REF=$oldRef }
 ```
 
 此命令面向原生 Windows PowerShell，先确认电脑已有 Python 3.10+。测试安装仍校验 `0.6.0` 版本与文件哈希；正式更新会清除临时下载引用，仅安装通过发布校验的稳定版。

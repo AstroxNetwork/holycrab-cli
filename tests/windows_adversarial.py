@@ -399,7 +399,7 @@ pathlib.Path(proof).write_text(json.dumps({'inheritedPS7ModulePath': inherited,
         code = r"""
 function Invoke-WebRequest {
     param([switch]$UseBasicParsing,[string]$Uri,[string]$OutFile)
-    $expected='https://raw.githubusercontent.com/AstroxNetwork/skills/' + $env:HOLYCRAB_INSTALL_REF + '/'
+    $expected='https://raw.githubusercontent.com/AstroxNetwork/holycrab-cli/' + $env:HOLYCRAB_INSTALL_REF + '/'
     if (-not $Uri.StartsWith($expected)) { throw 'Installer used a mutable/unexpected download reference' }
     $relative=$Uri.Substring($expected.Length)
     Add-Content -LiteralPath $env:HOLYCRAB_TEST_DOWNLOAD_LOG -Value $Uri -Encoding UTF8

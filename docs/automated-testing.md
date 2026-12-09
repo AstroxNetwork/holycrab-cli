@@ -148,7 +148,7 @@ PowerShell 安装中断覆盖 5.1/7 × 独立脚本、流式 IEX、外层脚本�
 已有工作流 `post-release-smoke.yml` 支持从公开正式包执行完整检查：
 
 ```sh
-gh workflow run post-release-smoke.yml --repo AstroxNetwork/skills --ref main -F verify_website=true
+gh workflow run post-release-smoke.yml --repo AstroxNetwork/holycrab-cli --ref main -F verify_website=true
 ```
 
 Linux、macOS、Windows Server 2025 分别全新安装 v0.6.0，再实际安装不可变 v0.5.0 并通过 `holycrab update --yes` 升级。检查真实版本、完整运行文件哈希、22 个 MCP 工具、16 个模型、凭据与恢复记录字节、用户文件和实际卸载完成。旧版夹具先经过自身 doctor 校验，使用有效期和私有权限；不会修改旧版版本号或复用运行时代码计算预期值。Windows 旧版安装使用 PowerShell 5.1 原生模块路径，避免 CI 的 PowerShell 7 路径污染；这是[微软记录的跨版本继承行为](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath?view=powershell-5.1)。

@@ -267,8 +267,8 @@ def release_installer(release: dict[str, Any]) -> tuple[str, str, str]:
     tag = release.get("tag_name")
     version = strict_version(tag)
     expected_tag = f"v{'.'.join(map(str, version))}" if version else None
-    expected_prefix = f"https://github.com/AstroxNetwork/skills/releases/download/{expected_tag}/"
-    if not isinstance(url, str) or expected_tag is None or not url.startswith(expected_prefix):
+    expected_url = f"https://github.com/AstroxNetwork/holycrab-cli/releases/download/{expected_tag}/{name}"
+    if not isinstance(url, str) or expected_tag is None or url != expected_url:
         raise SystemExit("Release installer has an invalid download URL")
     if not isinstance(digest, str) or not re.fullmatch(r"sha256:[0-9a-fA-F]{64}", digest):
         raise SystemExit("Release installer is missing its GitHub SHA-256 digest")

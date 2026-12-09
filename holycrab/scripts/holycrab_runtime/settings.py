@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "0.10.0"
+VERSION = "0.10.1"
 SEED_AUDIO_15_MODEL = "seed-audio-1.5"
 
 
@@ -35,10 +35,10 @@ UPDATE_RETRY_SECONDS = 60 * 60
 UPDATE_CHECK_TIMEOUT = 2.0
 
 
-UPDATE_API_URL = "https://api.github.com/repos/AstroxNetwork/skills/releases/latest"
+UPDATE_API_URL = "https://api.github.com/repos/AstroxNetwork/holycrab-cli/releases/latest"
 
 
-RELEASE_PAGE_PREFIX = "https://github.com/AstroxNetwork/skills/releases/tag/"
+RELEASE_PAGE_PREFIX = "https://github.com/AstroxNetwork/holycrab-cli/releases/tag/"
 
 
 MAX_DOWNLOAD_REDIRECTS = 5
