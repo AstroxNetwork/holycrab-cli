@@ -353,7 +353,7 @@ class V041Tests(unittest.TestCase):
         installer_name = "install.ps1" if os.name == "nt" else "install.sh"
         with self.assertRaisesRegex(SystemExit, "missing its GitHub SHA-256"):
             cli.release_installer({"tag_name": "v0.4.5", "assets": [{"name": installer_name, "browser_download_url":
-                f"https://github.com/AstroxNetwork/skills/releases/download/v0.4.5/{installer_name}", "digest": None}]})
+                f"https://github.com/AstroxNetwork/holycrab-cli/releases/download/v0.4.5/{installer_name}", "digest": None}]})
         older = cli.release_update_info({"tag_name": "v0.4.0", "draft": False, "prerelease": False,
                                          "html_url": cli.RELEASE_PAGE_PREFIX + "v0.4.0"})
         self.assertFalse(older["updateAvailable"])
@@ -392,7 +392,7 @@ class V041Tests(unittest.TestCase):
         marker = '$Version = "v0.4.5"\n' if os.name == "nt" else "VERSION=v0.4.5\n"
         body = marker.encode()
         release = {"tag_name": "v0.4.5", "assets": [{"name": name,
-            "browser_download_url": f"https://github.com/AstroxNetwork/skills/releases/download/v0.4.5/{name}",
+            "browser_download_url": f"https://github.com/AstroxNetwork/holycrab-cli/releases/download/v0.4.5/{name}",
             "digest": "sha256:" + cli.hashlib.sha256(body).hexdigest()}]}
         state = {"release": release}
         args = argparse.Namespace(check=False, yes=False)
@@ -432,7 +432,7 @@ class V041Tests(unittest.TestCase):
         marker = '$Version = "v0.4.5"\n' if os.name == "nt" else "VERSION=v0.4.5\n"
         body = marker.encode()
         release = {"tag_name": "v0.4.5", "assets": [{"name": name,
-            "browser_download_url": f"https://github.com/AstroxNetwork/skills/releases/download/v0.4.5/{name}",
+            "browser_download_url": f"https://github.com/AstroxNetwork/holycrab-cli/releases/download/v0.4.5/{name}",
             "digest": "sha256:" + cli.hashlib.sha256(body).hexdigest()}]}
         remote = MagicMock()
         remote.__enter__.return_value.read.side_effect = [body, b""]

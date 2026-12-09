@@ -52,7 +52,7 @@ class UpdateRecoveryTests(unittest.TestCase):
         name = "install.ps1" if os.name == "nt" else "install.sh"
         body = (('$Version = "v0.4.5"' if os.name == "nt" else 'VERSION=v0.4.5') + '\n').encode()
         release = {"tag_name": "v0.4.5", "assets": [{"name": name,
-            "browser_download_url": f"https://github.com/AstroxNetwork/skills/releases/download/v0.4.5/{name}",
+            "browser_download_url": f"https://github.com/AstroxNetwork/holycrab-cli/releases/download/v0.4.5/{name}",
             "digest": "sha256:" + cli.hashlib.sha256(body).hexdigest()}]}
         remote = MagicMock()
         remote.__enter__.return_value.read.side_effect = [body, b""]

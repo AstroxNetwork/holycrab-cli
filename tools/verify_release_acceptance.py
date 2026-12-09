@@ -12,7 +12,7 @@ from pathlib import Path
 
 LOCAL_EVIDENCE_TAG = "v0.4.4"
 LOCAL_EVIDENCE_TAGS = {LOCAL_EVIDENCE_TAG, "v0.5.0"}
-CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0"}
+CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1"}
 REUSED_CORE_TAG = "v0.5.0"
 REUSED_CORE_HASH = "dde70a8d891d97c6837276e9a3daa32016f7ca987e9cc92adec620e0912da94a"
 V075_BASELINE_VERSION = "v0.7.4"
@@ -156,24 +156,23 @@ def validate_v090_reused_core(flow, root: Path) -> None:
         raise ValueError("Reviewed HappyWan runtime changed; fresh acceptance is required")
 
 
-def validate_v0100_reused_core(flow, root: Path) -> None:
-    """Operator-approved reuse for the reviewed Magi-2 runtime only."""
-    if flow.get("baselineVersion") != "v0.9.0" or flow.get("baselineCommit") != "c0f00ca911ecb6203c4ce40aabc40073e2f7b5e6":
-        raise ValueError("v0.10.0 reuse requires the pinned v0.9.0 release")
+def validate_pinned_runtime(flow, root: Path, *, baseline, commit, record_hash, runtime_hash) -> None:
+    if flow.get("baselineVersion") != baseline or flow.get("baselineCommit") != commit:
+        raise ValueError(f"Reuse requires the pinned {baseline} release")
     if not all(isinstance(flow.get(k), str) and flow[k].strip() for k in ("operator", "notes", "confirmedAt")):
-        raise ValueError("v0.10.0 reuse requires explicit operator confirmation")
-    record = (root / "docs/release-acceptance/v0.9.0.json").read_bytes()
-    if hashlib.sha256(record).hexdigest() != "86ff90404bd04e7df1a4f1c7dfff30395932a022f6d105296c1d09be7f7a4d8b":
-        raise ValueError("Pinned v0.9.0 acceptance record changed")
+        raise ValueError("Reuse requires explicit operator confirmation")
+    record = (root / f"docs/release-acceptance/{baseline}.json").read_bytes()
+    if hashlib.sha256(record).hexdigest() != record_hash:
+        raise ValueError(f"Pinned {baseline} acceptance record changed")
     previous = datetime.fromisoformat(json.loads(record)["realHumanCoreFlow"]["confirmedAt"])
     confirmed = datetime.fromisoformat(flow["confirmedAt"].replace("Z", "+00:00"))
     if confirmed.tzinfo is None or not previous <= confirmed <= datetime.now(timezone.utc) + timedelta(minutes=5):
-        raise ValueError("v0.10.0 reuse requires a valid confirmation time after v0.9.0")
+        raise ValueError(f"Reuse requires a valid confirmation time after {baseline}")
     files = V075_FIXED_CORE_FILES + V075_REVIEWED_SHARED_FILES
     audited = {name for name in files if name.startswith(V075_RUNTIME + "/")}
     actual = {p.relative_to(root).as_posix() for p in (root / V075_RUNTIME).rglob("*.py")}
-    if actual != audited or _file_set_sha256(root, files) != "4c27809857d7a8df6cb3caef2407843f6f49be7a8862c3349591f1ded750c563":
-        raise ValueError("Reviewed Magi-2 runtime changed; fresh acceptance is required")
+    if actual != audited or _file_set_sha256(root, files) != runtime_hash:
+        raise ValueError("Reviewed runtime changed; fresh acceptance is required")
 
 
 CONTRACT_FILES = ("holycrab/scripts/holycrab_cli.py", "holycrab/references/capabilities.json",
@@ -319,7 +318,14 @@ def validate(record, tag, *, root=None, contract_only=False):
         validate_v090_reused_core(flow, Path(root))
         return
     if tag == "v0.10.0" and flow.get("status") == "previously-accepted" and flow.get("retestWaived") is True:
-        validate_v0100_reused_core(flow, Path(root))
+        validate_pinned_runtime(flow, Path(root), baseline="v0.9.0", commit="c0f00ca911ecb6203c4ce40aabc40073e2f7b5e6",
+                                record_hash="86ff90404bd04e7df1a4f1c7dfff30395932a022f6d105296c1d09be7f7a4d8b",
+                                runtime_hash="4c27809857d7a8df6cb3caef2407843f6f49be7a8862c3349591f1ded750c563")
+        return
+    if tag == "v0.10.1" and flow.get("status") == "previously-accepted" and flow.get("retestWaived") is True:
+        validate_pinned_runtime(flow, Path(root), baseline="v0.10.0", commit="dd860878d565ec8f4ff0d0aa61433cb6162d62ba",
+                                record_hash="4a9b6b1320255f55930ea6fbb0326a66edb4578c2cfa038430ebbacb6dd6a3a7",
+                                runtime_hash="830baa348456a4b953d83934e3acb1fa381e831eb6048584a3258c3f145eb29f")
         return
     if flow.get("status") != "passed":
         raise ValueError("Actual real-person authorization and upload acceptance is still pending; do not release")

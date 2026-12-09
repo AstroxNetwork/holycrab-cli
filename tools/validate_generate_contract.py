@@ -200,7 +200,7 @@ def validate_magi2(generate_root: Path, manifest: dict, controller: str) -> list
 
 
 def video_catalog_matches(generate_ids: set[str], cli_ids: set[str], version: str) -> bool:
-    if version != "0.10.0":
+    if version not in {"0.10.0", "0.10.1"}:
         return generate_ids == cli_ids
     # The release owner deferred exactly five Generate-only models for v0.10.0.
     missing = sorted(generate_ids - cli_ids)
@@ -551,7 +551,7 @@ def record_evidence(record_path: Path, cli_root: Path, commit: str, expected_mai
     if record.get('version') == 'v0.7.4':
         if not overlays or overlays.get('seedance4k', {}).get('commit') != expected_4k or not expected_4k:
             raise ValueError('Seedance 4K evidence must match the independently verified branch SHA')
-    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0"} and overlays:
+    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1"} and overlays:
         raise ValueError("This CLI version requires a main-only source snapshot")
     fingerprint = candidate_fingerprint(cli_root)
     proof = {"status": "passed", "mode": "local-immutable-main", "verifiedMainCommit": commit,
