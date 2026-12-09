@@ -66,7 +66,7 @@ def build(output, website=None):
     source = output / "holycrab-cli-local.zip"
     write_zip(source, {"holycrab-cli/" + p: data for p, data in source_files.items()})
     manifest = {"schemaVersion": 1, "version": catalog["version"], "minCliVersion": catalog["minCliVersion"], "packages": packages,
-                "cliBundle": {"download": "/downloads/skills/" + source.name, "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}}
+                "cliBundle": {"download": f"/downloads/skills/{source.name}?v={release['version']}", "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}}
     (output / "catalog.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     if website:
         shutil.copyfile(source, website / "public/downloads/skills" / source.name)

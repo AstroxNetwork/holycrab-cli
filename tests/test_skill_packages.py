@@ -20,6 +20,9 @@ class SkillPackageTests(unittest.TestCase):
             manifest = build(first); other = build(second)
             self.assertEqual(manifest, other)
             self.assertEqual(len(manifest["packages"]), 6)
+            version = json.loads((ROOT / "runtime-files.json").read_text())["version"]
+            self.assertEqual(manifest["cliBundle"]["download"], f"/downloads/skills/holycrab-cli-local.zip?v={version}")
+            self.assertEqual(manifest["cliBundle"]["sha256"], hashlib.sha256((first / "holycrab-cli-local.zip").read_bytes()).hexdigest())
             for row in manifest["packages"]:
                 path = first / Path(row["download"]).name
                 self.assertEqual(path.read_bytes(), (second / path.name).read_bytes())
