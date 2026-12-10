@@ -167,8 +167,8 @@ class CandidateAcceptanceTests(unittest.TestCase):
     def test_new_candidate_requires_fresh_bound_acceptance(self):
         from tests.test_material_contract_evidence import evidence_for
         root = Path(__file__).parents[1]
-        tag = 'v0.10.1'
-        proof = evidence_for(root)
+        tag = 'v0.10.2'
+        proof = evidence_for(root, migrated_audio15_doc=True)
         record = {'version': tag, 'candidateSha256': proof['candidateSha256'],
                   'generateContractCheck': proof, 'realHumanCoreFlow': {
             'status': 'passed', 'operator': 'offline fixture only', 'testedAt': '2026-11-19T00:00:00Z',

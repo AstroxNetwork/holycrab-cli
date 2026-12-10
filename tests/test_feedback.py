@@ -102,6 +102,38 @@ class FeedbackTests(unittest.TestCase):
             cli.command_generation_estimate(argparse.Namespace(kind="image", json=json.dumps(self.request())))
         self.assertIsNone(json.loads(output.getvalue())["nextAction"]["command"])
 
+    def test_terminal_balance_displays_general_and_model_specific_credits(self) -> None:
+        data = {
+            "credit": 100, "targetedCredit": 20, "modelTargetedCredit": 30,
+            "couponBalances": [{"grantId": "credit-batch-1", "modelIds": ["model-a"],
+                                "remainingCredit": 30, "expiresAt": "2027-01-01T00:00:00Z"}],
+        }
+        with patch.object(cli._owner("send"), "send", return_value=ok(data)), \
+                redirect_stdout(TerminalBuffer()) as output:
+            self.assertEqual(cli.command_credits_balance(argparse.Namespace()), 0)
+        self.assertEqual(output.getvalue().splitlines(), [
+            "Credit balance", "", "General balance: 100", "Model-specific balance: 30",
+        ])
+
+    def test_estimate_reports_cost_and_model_balance_separately(self) -> None:
+        args = argparse.Namespace(kind="image", json=json.dumps(self.request()))
+        for quote in ({"frozenCredit": 80}, {"frozenCredit": 80, "modelAvailableCredit": 0},
+                      {"modelAvailableCredit": 130, "frozenCredit": 80}):
+            with self.subTest(quote=quote), patch.object(cli._owner("send"), "send", return_value=ok(quote)) as send:
+                with redirect_stdout(TerminalBuffer()) as terminal:
+                    self.assertEqual(cli.command_generation_estimate(args), 0)
+                with redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(cli.command_generation_estimate(args), 0)
+                self.assertEqual([call.args[:2] for call in send.call_args_list],
+                                 [("POST", "/api/tasks/image-generation/freeze-credit")] * 2)
+                self.assertEqual(json.loads(output.getvalue())["estimate"], quote)
+                self.assertIn("Estimated cost: 80", terminal.getvalue())
+                if "modelAvailableCredit" in quote:
+                    model_balance = f"Available for this model: {quote['modelAvailableCredit']}"
+                    self.assertIn("Estimated cost: 80\n" + model_balance, terminal.getvalue())
+                else:
+                    self.assertNotIn("Available for this model", terminal.getvalue())
+
     def test_noninteractive_command_has_no_progress_noise(self) -> None:
         with patch.object(cli._owner("send"), "send", return_value=ok({"credit": 10})):
             code, output, errors = self.invoke(["credits", "balance"], terminal=False)

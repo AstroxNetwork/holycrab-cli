@@ -488,6 +488,37 @@ class PublicProjectionTests(unittest.TestCase):
         data = json.loads(output.getvalue())["response"]["data"]
         self.assertEqual(data, {"username": "student", "nickname": "Student", "credit": 100})
 
+    def test_account_output_includes_coupon_balances_without_double_counting(self) -> None:
+        general_coupon = {
+            "grantId": "credit-batch-1", "modelIds": [], "remainingCredit": 20,
+            "expiresAt": "2027-01-01T00:00:00Z",
+        }
+        model_coupon = {
+            "grantId": "credit-batch-2", "modelIds": ["model-a", "model-b"], "remainingCredit": 30,
+            "expiresAt": "2027-01-02T00:00:00Z",
+        }
+        data = {
+            "credit": 100, "targetedCredit": 20, "modelTargetedCredit": 30,
+            "couponBalances": [
+                general_coupon,
+                {**model_coupon, "internalBatchId": 42},
+                {"modelIds": [{"privateField": "ignored"}]},
+            ],
+        }
+        response = {"code": 200, "data": data}
+        with patch.object(holycrab._owner("send"), "send", return_value=(200, response)) as send, \
+                redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(holycrab.command_credits_balance(argparse.Namespace()), 0)
+        send.assert_called_once_with("GET", "/api/user/me")
+        self.assertEqual(json.loads(output.getvalue())["response"]["data"], {
+            "credit": 100, "targetedCredit": 20, "modelTargetedCredit": 30,
+            "couponBalances": [general_coupon, model_coupon],
+        })
+
+    def test_account_output_preserves_zero_model_balance_and_empty_coupon_list(self) -> None:
+        account = {"credit": 100, "targetedCredit": 0, "modelTargetedCredit": 0, "couponBalances": []}
+        self.assertEqual(holycrab.public_account_data(account), account)
+
 
 class AssetUploadTests(unittest.TestCase):
     def setUp(self) -> None:

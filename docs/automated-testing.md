@@ -133,6 +133,8 @@ python3 tools/validate_generate_contract.py /absolute/path/to/Generate \
 
 CI 的 Recorded Generate contract (offline) 检查证据的通过状态、完整输入清单、后端提交、验证器哈希、候选源码/测试/安装器指纹和内容摘要；证据有效期为 7 天，不允许超过 5 分钟的未来时间。缺失、被修改或过期时失败。它验证的是被记录的不可变主干合同，不会实时读取私有仓库；后端 main 更新后需重新核对并生成证据。内容摘要用于识别意外改动，并非独立签名或对执行过程的远程证明。
 
+对于 v0.10.2，另从官网仓库已核对的 main 提交读取迁移后的 Seed Audio 1.5 文档。运行上述命令时一并传入 `--website-root /absolute/path/to/website --website-main-sha VERIFIED_WEBSITE_MAIN_SHA`。证据分别记录 Generate 提交及官网文档的提交、路径和摘要。
+
 契约证据不批准真人验收或正式发布。真实业务门禁保持独立，旧版本豁免不适用于 v0.6.0 改动后的核心。
 
 素材规则另外绑定已审计的四个后端规则源文件与全部模型说明摘要；源码或说明任一变化都要求重新核对并显式更新审计基线，不能仅重签一份通过记录。此方式保守地拒绝未审计变化，不在 Python 中再实现一份后端素材判定。

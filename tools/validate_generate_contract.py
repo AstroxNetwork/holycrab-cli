@@ -21,6 +21,9 @@ try:
 except ModuleNotFoundError:
     from material_contract import SOURCE_FILES, validate_material_contract, wan_model_aliases
 
+MIGRATED_AUDIO15_DOC_TAGS = {"v0.10.2"}
+WEBSITE_AUDIO15_DOC = "api-reference/docs-site/content/seed-audio-15.ts"
+
 # Only Seedance 4K implementation is overlaid on the independently pinned main.
 # No other branch capabilities or frontend-only changes become CLI features.
 SEEDANCE_4K_FILES = (
@@ -200,16 +203,16 @@ def validate_magi2(generate_root: Path, manifest: dict, controller: str) -> list
 
 
 def video_catalog_matches(generate_ids: set[str], cli_ids: set[str], version: str) -> bool:
-    if version not in {"0.10.0", "0.10.1"}:
+    if version not in {"0.10.0", "0.10.1", "0.10.2"}:
         return generate_ids == cli_ids
-    # The release owner deferred exactly five Generate-only models for v0.10.0.
+    # These versions keep the five-model scope deferred in v0.10.0.
     missing = sorted(generate_ids - cli_ids)
     digest = hashlib.sha256("\n".join(missing).encode()).hexdigest()
     return (not cli_ids - generate_ids and len(missing) == 5
             and digest == "22ca8a8a43b7883f37bdf41d168b30c99f8338e3174958b4274ebde1ba40b028")
 
 
-def validate(generate_root: Path, cli_root: Path) -> list[str]:
+def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None = None) -> list[str]:
     errors: list[str] = []
     manifest = json.loads((cli_root / "holycrab/references/capabilities.json").read_text(encoding="utf-8"))
     errors.extend(validate_new_model_snapshot(manifest))
@@ -359,7 +362,9 @@ def validate(generate_root: Path, cli_root: Path) -> list[str]:
     require(controller, r'@PostMapping\("/agnes-generation/freeze-credit"\)', "Agnes estimate route", errors)
     if "seedAudio15" in manifest["requestSchemas"]:
         audio15 = (generate_root / "client/user-front/src/utils/seedAudio15.ts").read_text(encoding="utf-8")
-        audio15_docs = (generate_root / "client/user-front/docs-site/content/seed-audio-15.ts").read_text(encoding="utf-8")
+        audio15_docs = website_audio15
+        if audio15_docs is None:
+            audio15_docs = (generate_root / "client/user-front/docs-site/content/seed-audio-15.ts").read_text(encoding="utf-8")
         properties = manifest["requestSchemas"]["seedAudio15"]["properties"]
         operations = set(properties["operation"]["enum"])
         languages = set(properties["dubbingConfig"]["properties"]["targetLanguage"]["enum"])
@@ -490,12 +495,14 @@ def validate_release074(root: Path, manifest: dict) -> list[str]:
     return errors
 
 
-def source_paths() -> tuple[str, ...]:
+def source_paths(*, migrated_audio15_doc: bool = False) -> tuple[str, ...]:
     tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
     paths = {node.right.value for node in ast.walk(tree)
              if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)
              and isinstance(node.left, ast.Name) and node.left.id == "generate_root"
              and isinstance(node.right, ast.Constant) and isinstance(node.right.value, str)}
+    if migrated_audio15_doc:
+        paths.remove("client/user-front/docs-site/content/seed-audio-15.ts")
     return tuple(sorted(paths | set(SOURCE_FILES) | set(SEEDANCE_4K_FILES)))
 
 
@@ -516,7 +523,7 @@ def immutable_sources(repository: Path, main_ref: str, seedance_4k_ref: str):
 
 
 @contextmanager
-def immutable_source(repository: Path, ref: str):
+def immutable_source(repository: Path, ref: str, *, migrated_audio15_doc: bool = False):
     """Read committed blobs only; never switch refs or read dirty source files."""
     commit = subprocess.check_output(["git", "-C", str(repository), "rev-parse", "--verify", ref + "^{commit}"], text=True).strip()
     if re.fullmatch(r"[0-9a-f]{40}", commit) is None:
@@ -524,7 +531,7 @@ def immutable_source(repository: Path, ref: str):
     with tempfile.TemporaryDirectory(prefix="holycrab-generate-contract-") as temp:
         root = Path(temp)
         inputs = {}
-        for name in source_paths():
+        for name in source_paths(migrated_audio15_doc=migrated_audio15_doc):
             result = subprocess.run(["git", "-C", str(repository), "show", commit + ":" + name], capture_output=True)
             if result.returncode and name.endswith("/assetUploadValidation.ts"):
                 continue  # Historical optional frontend rules moved to the backend.
@@ -538,7 +545,8 @@ def immutable_source(repository: Path, ref: str):
 
 
 def record_evidence(record_path: Path, cli_root: Path, commit: str, expected_main: str, inputs: dict,
-                    *, overlays: dict | None = None, expected_4k: str | None = None) -> None:
+                    *, overlays: dict | None = None, expected_4k: str | None = None,
+                    website_audio15: dict | None = None) -> None:
     try:
         from tools.verify_release_acceptance import CANDIDATE_CONTRACT_TAGS, candidate_fingerprint, evidence_digest
     except ModuleNotFoundError:
@@ -551,14 +559,18 @@ def record_evidence(record_path: Path, cli_root: Path, commit: str, expected_mai
     if record.get('version') == 'v0.7.4':
         if not overlays or overlays.get('seedance4k', {}).get('commit') != expected_4k or not expected_4k:
             raise ValueError('Seedance 4K evidence must match the independently verified branch SHA')
-    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1"} and overlays:
+    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2"} and overlays:
         raise ValueError("This CLI version requires a main-only source snapshot")
+    if record["version"] in MIGRATED_AUDIO15_DOC_TAGS and website_audio15 is None:
+        raise ValueError("Candidate evidence requires the migrated public Audio 1.5 documentation")
     fingerprint = candidate_fingerprint(cli_root)
     proof = {"status": "passed", "mode": "local-immutable-main", "verifiedMainCommit": commit,
              "verifiedAt": datetime.now(timezone.utc).isoformat(), "candidateSha256": fingerprint,
              "sourceFiles": inputs, "validatorSha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     if overlays:
         proof.update(mode='local-immutable-main-with-seedance-4k', overlays=overlays)
+    if website_audio15 is not None:
+        proof["websiteAudio15"] = website_audio15
     proof["evidenceSha256"] = evidence_digest(proof)
     record["candidateSha256"] = fingerprint
     record["generateContractCheck"] = proof
@@ -576,13 +588,33 @@ def main() -> int:
     parser.add_argument("--expected-main-sha", help="Remote main SHA independently verified before recording evidence")
     parser.add_argument('--seedance-4k-ref', help='Overlay only the audited Seedance 4K source files from this ref')
     parser.add_argument('--expected-4k-sha', help='Independently verified remote 2.5-4k SHA for recording evidence')
+    parser.add_argument("--website-root", type=Path, help="Website Git checkout for the migrated public Audio 1.5 document")
+    parser.add_argument("--website-main-sha", help="Independently verified remote website main SHA")
     args = parser.parse_args()
     if args.write_evidence and (not args.ref or not args.expected_main_sha):
         parser.error("--write-evidence requires --ref and --expected-main-sha")
     if args.seedance_4k_ref and not args.ref:
         parser.error('--seedance-4k-ref requires --ref')
     cli_root = Path(__file__).resolve().parents[1]
+    website_audio15 = None
+    website_proof = None
+    if args.website_main_sha and not args.website_root:
+        parser.error("--website-main-sha requires --website-root")
+    if args.website_root and args.write_evidence and not args.website_main_sha:
+        parser.error("Recording evidence requires the verified website main SHA")
+    if args.website_root and args.seedance_4k_ref:
+        parser.error("The historical 4K overlay does not use the migrated website document")
     try:
+        if args.website_main_sha:
+            if re.fullmatch(r"[0-9a-f]{40}", args.website_main_sha) is None:
+                raise ValueError("Expected a full website main commit")
+            data = subprocess.check_output(["git", "-C", str(args.website_root), "show",
+                                            f"{args.website_main_sha}:{WEBSITE_AUDIO15_DOC}"])
+            website_audio15 = data.decode("utf-8")
+            website_proof = {"commit": args.website_main_sha, "path": WEBSITE_AUDIO15_DOC,
+                             "sha256": hashlib.sha256(data).hexdigest()}
+        elif args.website_root:
+            website_audio15 = (args.website_root / WEBSITE_AUDIO15_DOC).read_text(encoding="utf-8")
         if args.seedance_4k_ref:
             with immutable_sources(args.generate_root.resolve(), args.ref, args.seedance_4k_ref) as (root, commit, inputs, overlays):
                 errors = validate(root, cli_root)
@@ -591,13 +623,15 @@ def main() -> int:
                                     overlays=overlays, expected_4k=args.expected_4k_sha)
                 print('Validated Generate main: ' + commit + '; Seedance 4K overlay: ' + overlays['seedance4k']['commit'])
         elif args.ref:
-            with immutable_source(args.generate_root.resolve(), args.ref) as (root, commit, inputs):
-                errors = validate(root, cli_root)
+            with immutable_source(args.generate_root.resolve(), args.ref,
+                                  migrated_audio15_doc=website_audio15 is not None) as (root, commit, inputs):
+                errors = validate(root, cli_root, website_audio15=website_audio15)
                 if not errors and args.write_evidence:
-                    record_evidence(args.write_evidence, cli_root, commit, args.expected_main_sha, inputs)
+                    record_evidence(args.write_evidence, cli_root, commit, args.expected_main_sha, inputs,
+                                    website_audio15=website_proof)
                 print("Validated Generate commit: " + commit)
         else:
-            errors = validate(args.generate_root.resolve(), cli_root)
+            errors = validate(args.generate_root.resolve(), cli_root, website_audio15=website_audio15)
     except (OSError, KeyError, ValueError, subprocess.SubprocessError) as error:
         print(f"ERROR: Could not verify the Generate source contract: {error}", file=sys.stderr)
         return 1

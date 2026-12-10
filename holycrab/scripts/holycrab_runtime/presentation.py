@@ -155,7 +155,21 @@ def public_envelope(response: Any, projector: Any) -> Any:
 def public_account_data(value: Any) -> Any:
     if not isinstance(value, dict):
         return value
-    return {key: value[key] for key in _settings.PUBLIC_ACCOUNT_FIELDS if key in value}
+    account = public_fields(value, _settings.PUBLIC_ACCOUNT_FIELDS)
+    coupons = value.get("couponBalances")
+    if isinstance(coupons, list):
+        balances = []
+        for coupon in coupons:
+            if not isinstance(coupon, dict):
+                continue
+            model_ids = coupon.get("modelIds")
+            if not isinstance(model_ids, list) or not all(isinstance(model_id, str) for model_id in model_ids):
+                continue
+            balance = public_fields(coupon, ("grantId", "remainingCredit", "expiresAt"))
+            balance["modelIds"] = model_ids
+            balances.append(balance)
+        account["couponBalances"] = balances
+    return account
 
 
 def onboarding_guidance(*, configured: bool, verified: bool = False, environment_override: bool = False,
@@ -287,6 +301,8 @@ def terminal_label(key: str) -> str:
     labels = {"uniqId": "ID", "taskId": "Task ID", "attemptId": "Attempt ID",
               "authorizationId": "Authorization ID", "groupUniqId": "Person group ID",
               "assetUniqId": "Material ID", "frozenCredit": "Credits", "textResult": "Text",
+              "credit": "General balance", "modelTargetedCredit": "Model-specific balance",
+              "modelAvailableCredit": "Available for this model",
               "size": "Size", "bytes": "Bytes", "path": "Path", "step": "Status",
               "id": "ID", "output": "Path", "file": "Path", "h5Link": "Private link",
               "qrPath": "QR image", "taskType": "Type", "assetType": "Type"}
@@ -334,6 +350,10 @@ def terminal_fields(value: Any, *, indent: str = "") -> list[str]:
                 lines += terminal_paragraph(text, indent=indent).splitlines()
     lines += [indent + line if line else "" for line in terminal_next_action(value.get("nextAction"))]
     return lines
+
+
+def terminal_account_fields(account: dict[str, Any]) -> list[str]:
+    return terminal_fields(public_fields(account, ("username", "nickname", "credit", "modelTargetedCredit")))
 
 
 def terminal_status(value: Any) -> str:
@@ -556,6 +576,8 @@ def format_terminal_result(value: Any, *, introduce_onboarding: bool = False, vi
             return f"Request failed (HTTP {value['httpStatus']})\n" + "\n".join(terminal_fields(response))
         value = response.get("data", response) if isinstance(response, dict) else response
         return format_terminal_result(value, view=view)
+    if view == "Credit balance":
+        return "\n".join([view, "", *terminal_account_fields(value)])
     if "checks" in value and "ok" in value:
         lines = ["Local checks passed" if value["ok"] else "Local checks need attention",
                  f"Version: {value.get('version', _settings.VERSION)}"]
@@ -579,9 +601,9 @@ def format_terminal_result(value: Any, *, introduce_onboarding: bool = False, vi
                  [format_onboarding(value["onboarding"], introduce=introduce_onboarding)])
         account = value.get("account", value)
         if isinstance(account, dict):
-            details = public_account_data(account)
+            details = terminal_account_fields(account)
             if details:
-                lines += [""] + terminal_fields(details)
+                lines += [""] + details
         if value.get("nextAction") and (account_failed or
                 value["nextAction"].get("command") != value["onboarding"].get("command")):
             lines += terminal_next_action(value["nextAction"])
@@ -648,8 +670,12 @@ def format_terminal_result(value: Any, *, introduce_onboarding: bool = False, vi
             lines += terminal_paragraph("Error: " + value["message"]).splitlines()
         return "\n".join(lines + terminal_api_errors(value) + terminal_next_action(value.get("nextAction")))
     if "kind" in value and "estimate" in value:
-        return "\n".join(["Credit estimate (no task created)", *terminal_fields({"kind": value["kind"]}),
-                          *terminal_fields(value["estimate"]), *terminal_next_action(value.get("nextAction"))])
+        estimate = value["estimate"]
+        details = {key: item for key, item in estimate.items() if key != "frozenCredit"}
+        lines = ["Credit estimate (no task created)", *terminal_fields({"kind": value["kind"]})]
+        if "frozenCredit" in estimate:
+            lines.append("Estimated cost: " + terminal_scalar(estimate["frozenCredit"]))
+        return "\n".join(lines + terminal_fields(details) + terminal_next_action(value.get("nextAction")))
     if "uniqId" in value and "step" in value:
         lines = ["Material status" if "ready" in value else "Task status"]
         details = {key: value[key] for key in

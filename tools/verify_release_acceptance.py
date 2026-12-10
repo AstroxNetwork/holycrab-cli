@@ -12,7 +12,7 @@ from pathlib import Path
 
 LOCAL_EVIDENCE_TAG = "v0.4.4"
 LOCAL_EVIDENCE_TAGS = {LOCAL_EVIDENCE_TAG, "v0.5.0"}
-CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1"}
+CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2"}
 REUSED_CORE_TAG = "v0.5.0"
 REUSED_CORE_HASH = "dde70a8d891d97c6837276e9a3daa32016f7ca987e9cc92adec620e0912da94a"
 V075_BASELINE_VERSION = "v0.7.4"
@@ -226,12 +226,20 @@ def validate_candidate_contract(record, root):
         raise ValueError("Generate validator changed since the recorded check")
     # Import only for the v0.6.0 contract path; legacy evidence keeps its historical rules.
     try:
-        from tools.validate_generate_contract import source_paths
+        from tools.validate_generate_contract import MIGRATED_AUDIO15_DOC_TAGS, WEBSITE_AUDIO15_DOC, source_paths
     except ModuleNotFoundError:
-        from validate_generate_contract import source_paths
+        from validate_generate_contract import MIGRATED_AUDIO15_DOC_TAGS, WEBSITE_AUDIO15_DOC, source_paths
+    migrated_audio15_doc = record.get("version") in MIGRATED_AUDIO15_DOC_TAGS
+    if migrated_audio15_doc:
+        website = proof.get("websiteAudio15")
+        if (not isinstance(website, dict) or website.get("path") != WEBSITE_AUDIO15_DOC
+                or re.fullmatch(r"[0-9a-f]{40}", str(website.get("commit", ""))) is None
+                or re.fullmatch(r"[0-9a-f]{64}", str(website.get("sha256", ""))) is None):
+            raise ValueError("Generate evidence requires the migrated public Audio 1.5 documentation")
     files = proof.get("sourceFiles")
-    required = set(source_paths()) - {"client/user-front/src/utils/assetUploadValidation.ts"}
-    if not isinstance(files, dict) or not required <= set(files) or set(files) - set(source_paths()):
+    sources = set(source_paths(migrated_audio15_doc=migrated_audio15_doc))
+    required = sources - {"client/user-front/src/utils/assetUploadValidation.ts"}
+    if not isinstance(files, dict) or not required <= set(files) or set(files) - sources:
         raise ValueError("Generate evidence must identify every validated backend source")
     if any(not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None for value in files.values()):
         raise ValueError("Generate evidence has invalid source hashes")
@@ -326,6 +334,11 @@ def validate(record, tag, *, root=None, contract_only=False):
         validate_pinned_runtime(flow, Path(root), baseline="v0.10.0", commit="dd860878d565ec8f4ff0d0aa61433cb6162d62ba",
                                 record_hash="4a9b6b1320255f55930ea6fbb0326a66edb4578c2cfa038430ebbacb6dd6a3a7",
                                 runtime_hash="830baa348456a4b953d83934e3acb1fa381e831eb6048584a3258c3f145eb29f")
+        return
+    if tag == "v0.10.2" and flow.get("status") == "previously-accepted" and flow.get("retestWaived") is True:
+        validate_pinned_runtime(flow, Path(root), baseline="v0.10.1", commit="2c0ea0a21b826f422f76b1c756658ef261870432",
+                                record_hash="20defd9fa7cc15cac4afba631ed9fb401f8f362fcc8c7fcbd14208c9f9c03584",
+                                runtime_hash="028175afa10cfb7351f205501ddb50f1541ba4a76146047c30a34cc7698c6de9")
         return
     if flow.get("status") != "passed":
         raise ValueError("Actual real-person authorization and upload acceptance is still pending; do not release")

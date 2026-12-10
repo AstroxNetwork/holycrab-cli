@@ -170,7 +170,7 @@ class ReadableGuidanceTests(unittest.TestCase):
         with patch.object(cli._owner("send"), "send") as transport:
             guidance = cli.local_health_report()["onboarding"]
         text = cli.format_onboarding(guidance, installed=True)
-        self.assertIn("HolyCrab 0.10.1 installed", text)
+        self.assertIn("HolyCrab 0.10.2 installed", text)
         self.assertIn("Next: verify your account", text)
         self.assertIn("holycrab auth status", text)
         self.assertNotIn("account connected", text)
@@ -264,7 +264,7 @@ class ReadableGuidanceTests(unittest.TestCase):
             with self.subTest(configured=configured):
                 guidance = cli.onboarding_guidance(configured=configured)
                 text = cli.format_onboarding(guidance, installed=True)
-                self.assertIn("HolyCrab 0.10.1 installed", text)
+                self.assertIn("HolyCrab 0.10.2 installed", text)
                 self.assertIn(guidance["command"], text)
                 self.assertIn("Create product listing images", text)
                 self.assertNotIn("For Agents", text)
@@ -400,7 +400,7 @@ class ReadableGuidanceTests(unittest.TestCase):
                 patch.object(cli._owner("read_confirmation"), "read_confirmation", return_value="n") as confirm:
             code, output, errors = self.invoke(["generate", "create", "--kind", "image", "--json", json.dumps(payload)])
         self.assertEqual(code, 2)
-        for fragment in (payload["model"], payload["prompt"], payload["size"], "Credits: 5"):
+        for fragment in (payload["model"], payload["prompt"], payload["size"], "Estimated cost: 5"):
             self.assertIn(fragment, output)
         self.assertNotIn('"estimate"', output)
         self.assertIn("Cancelled", errors)
@@ -425,7 +425,7 @@ class ReadableGuidanceTests(unittest.TestCase):
 
     def test_upgrade_summary_does_not_repeat_first_use_introduction(self):
         output = cli.format_onboarding(cli.onboarding_guidance(configured=True), installed=True, upgrading=True)
-        self.assertIn("HolyCrab 0.10.1 installed", output)
+        self.assertIn("HolyCrab 0.10.2 installed", output)
         self.assertIn("holycrab auth status", output)
         self.assertNotIn("Create product listing images", output)
         self.assertNotIn("What would you like", output)

@@ -9,17 +9,20 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.validate_generate_contract import immutable_source, source_paths, record_evidence
+from tools.validate_generate_contract import WEBSITE_AUDIO15_DOC, immutable_source, source_paths, record_evidence
 from tools.verify_release_acceptance import candidate_fingerprint, evidence_digest, validate_candidate_contract, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def evidence_for(root=ROOT):
+def evidence_for(root=ROOT, *, migrated_audio15_doc=False):
     proof = {"status": "passed", "mode": "local-immutable-main", "verifiedMainCommit": "a" * 40,
              "verifiedAt": datetime.now(timezone.utc).isoformat(), "candidateSha256": candidate_fingerprint(root),
              "validatorSha256": hashlib.sha256((root / "tools/validate_generate_contract.py").read_bytes()).hexdigest(),
-             "sourceFiles": {name: "b" * 64 for name in source_paths() if not name.endswith("/assetUploadValidation.ts")}}
+             "sourceFiles": {name: "b" * 64 for name in source_paths(migrated_audio15_doc=migrated_audio15_doc)
+                             if not name.endswith("/assetUploadValidation.ts")}}
+    if migrated_audio15_doc:
+        proof["websiteAudio15"] = {"commit": "c" * 40, "path": WEBSITE_AUDIO15_DOC, "sha256": "d" * 64}
     proof["evidenceSha256"] = evidence_digest(proof)
     return proof
 
@@ -34,6 +37,15 @@ class EvidenceTests(unittest.TestCase):
         validate(self.record, "v0.7.3", root=ROOT, contract_only=True)
         with self.assertRaisesRegex(ValueError, "Candidate version|real-person"):
             validate(self.record, "v0.7.3", root=ROOT)
+
+    def test_migrated_document_must_have_bound_website_evidence(self):
+        proof = evidence_for(migrated_audio15_doc=True)
+        record = {"version": "v0.10.2", "candidateSha256": proof["candidateSha256"], "generateContractCheck": proof}
+        validate_candidate_contract(record, ROOT)
+        del proof["websiteAudio15"]
+        proof["evidenceSha256"] = evidence_digest(proof)
+        with self.assertRaisesRegex(ValueError, "migrated public Audio"):
+            validate_candidate_contract(record, ROOT)
 
     def test_tampered_status_hashes_and_commit_fail(self):
         for field, value in (("status", "failed"), ("verifiedMainCommit", "z" * 40),
