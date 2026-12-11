@@ -1,0 +1,109 @@
+{
+  "version": "v0.10.3",
+  "candidateSha256": "5d7cacb42108356d451c96075ca58e86ad697631ef9ead5c58b5ecf904ccaf40",
+  "generateContractCheck": {
+    "status": "passed",
+    "mode": "local-immutable-main",
+    "verifiedMainCommit": "6269ae3a840c9e011878238f1cedeb0d40f7b01b",
+    "verifiedAt": "2026-12-11T12:22:12.367532+00:00",
+    "candidateSha256": "5d7cacb42108356d451c96075ca58e86ad697631ef9ead5c58b5ecf904ccaf40",
+    "sourceFiles": {
+      "client/user-front/src/api/tasks.ts": "e05820f8094e2b2d3e9eccf2b0b898938acd4a1478eced8149be86dd52ad53a3",
+      "client/user-front/src/config/happywanModels.ts": "92cf956824edd1020dcf2c76d662c0cfdcf580ed263822f7baa2f7c14ef44254",
+      "client/user-front/src/config/klingModels.ts": "ff171a456c113239320c877f3b28bb00cd67f9b445d26f2b01ff0c7863df2900",
+      "client/user-front/src/config/swatoModels.ts": "bfae746fb01c6fbb14194938fd4c8d3341ef1b1a3e52c2b8ddd2023b546348fe",
+      "client/user-front/src/config/wan3Models.ts": "b716e019d398f759a79edb6cba3ebff3c16ab5e03b64b047dfd82163818f375c",
+      "client/user-front/src/features/create-task/creationGenerationPreparation.ts": "8dd5c4a7d9f2243b3f0fd9458d6faa9bad9b7bbd0e8875f267be2ac66f0852a0",
+      "client/user-front/src/utils/agnesModels.ts": "16a84634fc4bc1a9b2c93318516840e618ee29dddf9eb7ae6b79456d95984509",
+      "client/user-front/src/utils/assetUploadLimits.ts": "c0f4c29317ec53e2b099e882218dd8c4ec314661ad1e63603810fe5d4caea95f",
+      "client/user-front/src/utils/generationOptions.ts": "bcceb2e04eb5cbdc37983d26f2512fb7e3aae12c4a24d364f01697879d238084",
+      "client/user-front/src/utils/imageGenerationParams.ts": "b3c456b8407ef8012314524fe19f2d37b01bc8949bd3f66f86f05267c14953d7",
+      "client/user-front/src/utils/klingImage.ts": "d45076e17b87445036771c79496885ad9e485283e0b0c196686b3457556c1d0f",
+      "client/user-front/src/utils/minimaxImage.ts": "e31215fd9e6de0dc7b6403c77a6ea17b8c3fecb47c14ff564c20a22f6e6fc2a0",
+      "client/user-front/src/utils/seedAudio15.ts": "15a467292ef4d56bb95926507c8c767508b5c7d91bbc79956672ea9c5f42fb9f",
+      "client/user-front/src/utils/seedAudioRules.ts": "b48e8bcce144496b032837124152a20fe40cf564a24e26bb5a93c8fc49e0a0ed",
+      "server/common/src/main/java/com/astrox/seedance/common/integration/ark/SeedanceService.java": "632e3ddd12fba8543e332df5d25883f0f276fd25fad69cbca5ebf587b58ab8c4",
+      "server/common/src/main/java/com/astrox/seedance/common/integration/moonrouter/MoonRouterService.java": "6265e1ab30393d1f759019a042efe01d1fde3873637ab94c7b26533bf0e38e5f",
+      "server/user/src/main/java/com/astrox/seedance/user/api/ApiResult.java": "df005905953bde4a9cb59e560c4eb8f4f5a4db48243daeb01721226adebeae82",
+      "server/user/src/main/java/com/astrox/seedance/user/api/AssetValidationError.java": "21f43810dc145342834dd85bb655e4edf0f53ad3cf30c4b1e791bc5933506acd",
+      "server/user/src/main/java/com/astrox/seedance/user/api/GlobalExceptionHandler.java": "8f7e436e52f05b2d81c2d988d93de8d43bfcfc107c6796d650fc3432b657abd8",
+      "server/user/src/main/java/com/astrox/seedance/user/config/SeedanceCreditProperties.java": "ce97a226c1f44f7bf03114f85633df06b2f1fdee77546fc25418b16b1bcc7e60",
+      "server/user/src/main/java/com/astrox/seedance/user/controller/UserAssetController.java": "6094506a1d53c4d65403f75f9a518701aca8fd23a868894a85577ffdcbf35cac",
+      "server/user/src/main/java/com/astrox/seedance/user/controller/UserTaskController.java": "ec816edd71573708a94ed9d2ec5e0f3c11279a1e2e86afcc1a09d550d9dfe904",
+      "server/user/src/main/java/com/astrox/seedance/user/serialization/AssetSerializer.java": "08db5dade9b44e91e0ef1e7af1e6ff2276ea6d58ea7bf13d33b10b6d85af13a3",
+      "server/user/src/main/java/com/astrox/seedance/user/serialization/TaskSerializer.java": "22f2ab02563d7b5164372c5ad99b9cc3e8a5757b4be75b5f1353491b73d0b805",
+      "server/user/src/main/java/com/astrox/seedance/user/service/AgnesGenerationRequestValidator.java": "bae266c7162eb7bf8483eacb03e4b86194fb68f2e193e3d5d06cb2cdda9d4202",
+      "server/user/src/main/java/com/astrox/seedance/user/service/AssetRuleValidator.java": "7d44d4e8be33ea663f65240dadcaf61ba88f9565837603a937f6cd5c6ba65178",
+      "server/user/src/main/java/com/astrox/seedance/user/service/BananaImageTaskService.java": "b75e562ffba822a00c6209b3ca68353e4f5a7c182d36e7d81427444573119926",
+      "server/user/src/main/java/com/astrox/seedance/user/service/DraftFinalGenerationService.java": "9c39b4c32ed0e12e777abe6eb7b2b88693025f58f48163e6845fd50be8d70974",
+      "server/user/src/main/java/com/astrox/seedance/user/service/HappyWanTaskService.java": "33084b525b99304ce829f817fd8f18cca053abeb932ae8897d280edb6414d66b",
+      "server/user/src/main/java/com/astrox/seedance/user/service/KlingAssetValidator.java": "94186c786ba9b03d27b5107c7d38a6e5b4f012b75e32f947f7f36f956a227c3f",
+      "server/user/src/main/java/com/astrox/seedance/user/service/KlingGenerationRequestValidator.java": "4ebcfce89a4b191d8b0d5096f4d416917be718d8797c4b47644ee3f51b85c983",
+      "server/user/src/main/java/com/astrox/seedance/user/service/KlingImageRequestValidator.java": "480ac04f700ea8ec3e20922b50e2a68bdaed9afc5975723dd68fb6e69a999f8b",
+      "server/user/src/main/java/com/astrox/seedance/user/service/KlingImageTaskService.java": "4c7f4dd2d26c7573ed11983f261f97b834cfac60d5c8662ae962fd4cfa4b99a9",
+      "server/user/src/main/java/com/astrox/seedance/user/service/MinimaxGenerationRequestValidator.java": "210d8330a685f70eb0b8f1e0b43ae7b43a03e2a61bd63497f960f7b0952398c2",
+      "server/user/src/main/java/com/astrox/seedance/user/service/MinimaxImageRequestValidator.java": "01b1c6baf83ba28cedd65951cf2d83d2a62395cb4126502498208cb851901015",
+      "server/user/src/main/java/com/astrox/seedance/user/service/MulerouterGenerationRequestValidator.java": "6d5ff7041475ce6461e70c203621c3f694a924f0d70e475a3bd9d99820f3eeaa",
+      "server/user/src/main/java/com/astrox/seedance/user/service/SandGenerationRequestValidator.java": "659ba48821677c97988577f3b6ce3fff54af973b305a89b7a1169159014ec695",
+      "server/user/src/main/java/com/astrox/seedance/user/service/SandTaskService.java": "ed26f9af7f56aaad5ef5e78adce305a0d4e051068b62046c557cd87707c9f23a",
+      "server/user/src/main/java/com/astrox/seedance/user/service/SeedanceGenerationRequestValidator.java": "e352f09b8d37a4d2e56272c5cc6db89e97a7d3e502c2030633e150add00f60fe",
+      "server/user/src/main/java/com/astrox/seedance/user/service/TaskAssetParameterValidator.java": "3279339e5acc017b1a929f8ac632b5b329e171bb533b13ccd0491a23c3eff46b",
+      "server/user/src/main/java/com/astrox/seedance/user/service/TaskAssetResolver.java": "aa2dae89c8423bd54c412493478afad65422ca6d0b297ed716bb7f3a849a0853",
+      "server/user/src/main/java/com/astrox/seedance/user/service/TaskAssetValidator.java": "5ac63dbb83d8d4ed647dc2ea1dfa629787c001669e3bb7d1a053505c1ac3dcef",
+      "server/user/src/main/java/com/astrox/seedance/user/service/UserAssetService.java": "a70d9dc5afa666fb79898a581a590b262fd70a2a1c34a7a50df228f4cec1a9ca",
+      "server/user/src/main/java/com/astrox/seedance/user/service/UserTaskService.java": "f325a6ee7f7798721234b147a9edbb05c93bd2dad0ee8c4f36300200c3145838",
+      "server/user/src/main/java/com/astrox/seedance/user/vo/AssetVO.java": "7e21fa78b9d37017dafd0d4e8ede16f0b15d09cc6aee42be39d3453f4da0b75e",
+      "server/user/src/main/java/com/astrox/seedance/user/vo/HappyWanGenerationRequest.java": "040e9b1b1d238aeb6330d3527e95638b6a716495bf4cb6f1e305a638e0da10d1",
+      "server/user/src/main/java/com/astrox/seedance/user/vo/KlingImageRequest.java": "06ab4f68f1eac2aefb4eb0ba5c91b62c7aee6373ab50832defc948340d8ccce2",
+      "server/user/src/main/java/com/astrox/seedance/user/vo/MulerouterGenerationRequest.java": "fd955fddfedd88f08ae138c397ecb183817ffdac808af3fc3b12da005d7755da",
+      "server/user/src/main/java/com/astrox/seedance/user/vo/SandGenerationReference.java": "5ad6fd0278b39dc7c5fa2b6eca64a2d996ffef6174722f74a8228c4530446499",
+      "server/user/src/main/java/com/astrox/seedance/user/vo/SandGenerationRequest.java": "ae16f7c566f49dab90dbaa663697342aa7588e4c54ac801b7b261c8529fd5659",
+      "server/user/src/main/resources/application.yml": "dc3caec3dd1e92e3e4befb23a077d53f14f80f1ee9ceb08541c45c6443e7cbe6"
+    },
+    "validatorSha256": "8d92f9e2595434583ccf3851670e7ca8726afd7817560c23ab90a447e24cc6a8",
+    "websiteAudio15": {
+      "commit": "a706618d41e9067e5265ce6fc664d52f897601c4",
+      "path": "api-reference/docs-site/content/seed-audio-15.ts",
+      "sha256": "291fe346467e11f9b52c22a424112ebbefbc598e6d50fd3e80dc0c6925a12ef3"
+    },
+    "evidenceSha256": "7074f9f4546dbdb5eeee9d3f13b5ca72d56a1633bac471eeec2496fe1b9751fe"
+  },
+  "banana3DevSmoke": {
+    "status": "passed",
+    "apiOrigin": "https://falenx.holycrab.ai",
+    "creditsEstimated": 8,
+    "cases": [
+      {
+        "mode": "reference",
+        "taskId": "5482ea36d7d14818b517889c40289c82",
+        "downloaded": "JPEG 1152 × 864"
+      },
+      {
+        "mode": "cutout",
+        "taskId": "df324cc3de5e48e0b9e48b3108996977",
+        "downloaded": "PNG 864 × 1152 with transparency"
+      },
+      {
+        "mode": "upscale",
+        "taskId": "dd937399849541b2b94ec1a415e96ea9",
+        "input": "PNG 2048 × 2048",
+        "downloaded": "JPEG 8192 × 8192"
+      },
+      {
+        "mode": "layers_png",
+        "taskId": "c27dbfe7da6c45b190cbb408ea989092",
+        "downloaded": "Two PNG files in order: opaque background, transparent foreground"
+      }
+    ],
+    "notes": "Candidate CLI runtime connected to Dev through a process-local origin override. No release transport changes. The first reference download had a transient TLS EOF; reading the same task and retrying its download succeeded."
+  },
+  "realHumanCoreFlow": {
+    "status": "previously-accepted",
+    "retestWaived": true,
+    "operator": "Ken",
+    "confirmedAt": "2026-12-11T12:22:11.777485+00:00",
+    "baselineVersion": "v0.10.2",
+    "baselineCommit": "3964636f747d2a3e1ff52a4a279b5ff433b8bcc2",
+    "notes": "Ken approved reusing the real-person authorization and upload acceptance for v0.10.3. The authorization, uploads, authentication and API transport are unchanged. Reviewed shared runtime edits are limited to Banana 3 support, image result metadata and the version."
+  }
+}

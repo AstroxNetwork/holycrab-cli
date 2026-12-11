@@ -92,9 +92,28 @@ def parse_audio_tracks(value: Any) -> list[dict[str, str]]:
     return tracks
 
 
+def parse_image_files(value: Any) -> list[dict[str, Any]]:
+    if not isinstance(value, list):
+        return []
+    files = []
+    for item in value:
+        if not isinstance(item, dict):
+            continue
+        url, index = item.get("url"), item.get("index")
+        if not isinstance(url, str) or not url.strip().startswith("https://") or type(index) is not int or index < 0:
+            continue
+        files.append({"url": url.strip(), "index": index, **{
+            field: item[field] for field in ("mimeType", "role") if isinstance(item.get(field), str)
+        }})
+    return sorted(files, key=lambda item: item["index"])
+
+
 def task_output_urls(data: Any) -> list[str]:
     if not isinstance(data, dict):
         return []
+    files = parse_image_files(data.get("imageFiles"))
+    if files:
+        return [item["url"] for item in files]
     tracks = parse_audio_tracks(data.get("audioTracks"))
     if tracks:
         return [track["url"] for track in tracks]

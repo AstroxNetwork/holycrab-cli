@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": {
     "name": "HolyCrab Public Capability Registry",
-    "version": "2026-12-09",
-    "publishedAt": "2026-12-09"
+    "version": "2026-12-11",
+    "publishedAt": "2026-12-11"
   },
   "requestSchemas": {
     "seedanceVideo": {
@@ -1166,6 +1166,74 @@
           "items": {
             "type": "string"
           }
+        }
+      }
+    },
+    "banana3Image": {
+      "type": "object",
+      "required": [
+        "model"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string",
+          "const": "gemini-nano-banana-3"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "reference",
+            "cutout",
+            "upscale",
+            "layers_png"
+          ],
+          "default": "reference"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "resolution": {
+          "type": "string",
+          "enum": [
+            "1K",
+            "2K",
+            "4K",
+            "8K"
+          ]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "21:9",
+            "16:9",
+            "3:2",
+            "4:3",
+            "1:1",
+            "3:4",
+            "2:3",
+            "9:16"
+          ]
+        },
+        "imageAssetIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "imageUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1
+          }
+        },
+        "layerFormat": {
+          "type": "string",
+          "const": "png"
         }
       }
     },
@@ -3743,6 +3811,80 @@
     }
   ],
   "imageModels": [
+    {
+      "id": "gemini-nano-banana-3",
+      "label": "Nano Banana 3",
+      "requestSchemaRef": "banana3Image",
+      "sizes": [
+        "1K",
+        "2K",
+        "4K",
+        "8K"
+      ],
+      "ratios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "3:2",
+        "4:3",
+        "1:1",
+        "3:4",
+        "2:3",
+        "9:16"
+      ],
+      "modes": {
+        "reference": {
+          "resolutions": [
+            "1K",
+            "2K"
+          ],
+          "minImages": 0,
+          "maxImages": 14,
+          "prompt": "required"
+        },
+        "cutout": {
+          "resolutions": [
+            "1K",
+            "2K"
+          ],
+          "minImages": 1,
+          "maxImages": 1,
+          "prompt": "required",
+          "outputFormat": "png"
+        },
+        "upscale": {
+          "resolutions": [
+            "4K",
+            "8K"
+          ],
+          "minImages": 1,
+          "maxImages": 1,
+          "prompt": "unsupported"
+        },
+        "layers_png": {
+          "resolutions": [
+            "1K",
+            "2K"
+          ],
+          "minImages": 1,
+          "maxImages": 1,
+          "prompt": "optional",
+          "outputFormat": "png"
+        }
+      },
+      "referenceLimits": {
+        "images": 14,
+        "maxBytesEach": 20971520
+      },
+      "referenceFormats": [
+        "jpg",
+        "jpeg",
+        "png",
+        "webp"
+      ],
+      "referenceSelectionPriority": "imageAssetIds or imageUrls, never both",
+      "outputFormatSupported": false
+    },
     {
       "id": "dola-seedream-5-5-261028",
       "label": "Seedream 5.5",

@@ -20,3 +20,10 @@ Use `kling-image-4.0` with `resultType: "single"` and `n` from 1 to 9 for indepe
 ## Seedream 5.5 (CLI 0.7.4)
 
 Choose `dola-seedream-5-5-261028` for 1K/1.5K/2K, PNG by default or JPEG, one image per request. Custom output spans 921,600–4,624,220 pixels, ratio 1:16–16:1, no multiple-of-16 requirement. Use at most 10 reference images via IDs OR URLs; never mix them. Check capabilities and the service quote before executing. Other Seedream models keep their own defaults and limits.
+
+For Nano Banana 3 in CLI 0.10.3 or later, inspect
+`gemini-nano-banana-3` and choose the mode before estimating. Use
+`reference` for generation and reference-based edits, `cutout` for transparent
+backgrounds, `upscale` for one source at a time, and `layers_png` for PNG layers.
+See [request examples](../api.md#nano-banana-3). Use the returned file order and MIME
+types when downloading layers.

@@ -473,3 +473,10 @@ holycrab assets uploads get PLAN_ID
 图片请求可使用 `imageAssetIds`，同时存在非空 ID 和 `imageUrls` 时以 ID 为准。Seed Audio 1.0 的音频参考支持 `{assetId,type:"audio"}`、`{assetId,type:"image"}`、`audio_url` 或 `image_url`；旧 Base64/speaker 写法先显式上传，再改用 ID 或 URL。音频估算会发送完整请求，提前获取后端错误。
 
 WAN 3.0 Stand / Prime 支持 480p、720p、1080p，Stand Pro / Prime Pro 支持 1080p、2k、4k。时长为 2–30 整数秒，默认 5 秒、1080p、adaptive，输出音频开启。先用 `holycrab models show wan3-stand` 获取参数，再估算和确认生成。
+
+### Nano Banana 3
+
+从 CLI 0.10.3 起，可用 `holycrab models show gemini-nano-banana-3` 查看四种模式。
+全能参考用 1K / 2K，可带最多 14 张图。抠图提交一张原图和提示词。
+超分一次一张，选 4K / 8K。拆层提交一张原图，输出 PNG。
+[查看四种模式的请求示例](holycrab/references/api.md#nano-banana-3)。

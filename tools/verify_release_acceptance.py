@@ -12,7 +12,7 @@ from pathlib import Path
 
 LOCAL_EVIDENCE_TAG = "v0.4.4"
 LOCAL_EVIDENCE_TAGS = {LOCAL_EVIDENCE_TAG, "v0.5.0"}
-CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2"}
+CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3"}
 REUSED_CORE_TAG = "v0.5.0"
 REUSED_CORE_HASH = "dde70a8d891d97c6837276e9a3daa32016f7ca987e9cc92adec620e0912da94a"
 V075_BASELINE_VERSION = "v0.7.4"
@@ -237,7 +237,7 @@ def validate_candidate_contract(record, root):
                 or re.fullmatch(r"[0-9a-f]{64}", str(website.get("sha256", ""))) is None):
             raise ValueError("Generate evidence requires the migrated public Audio 1.5 documentation")
     files = proof.get("sourceFiles")
-    sources = set(source_paths(migrated_audio15_doc=migrated_audio15_doc))
+    sources = set(source_paths(migrated_audio15_doc=migrated_audio15_doc, banana3=record.get("version") == "v0.10.3"))
     required = sources - {"client/user-front/src/utils/assetUploadValidation.ts"}
     if not isinstance(files, dict) or not required <= set(files) or set(files) - sources:
         raise ValueError("Generate evidence must identify every validated backend source")
@@ -339,6 +339,11 @@ def validate(record, tag, *, root=None, contract_only=False):
         validate_pinned_runtime(flow, Path(root), baseline="v0.10.1", commit="2c0ea0a21b826f422f76b1c756658ef261870432",
                                 record_hash="20defd9fa7cc15cac4afba631ed9fb401f8f362fcc8c7fcbd14208c9f9c03584",
                                 runtime_hash="028175afa10cfb7351f205501ddb50f1541ba4a76146047c30a34cc7698c6de9")
+        return
+    if tag == "v0.10.3" and flow.get("status") == "previously-accepted" and flow.get("retestWaived") is True:
+        validate_pinned_runtime(flow, Path(root), baseline="v0.10.2", commit="3964636f747d2a3e1ff52a4a279b5ff433b8bcc2",
+                                record_hash="09339c400420f22962bc077d9b42fe03e7544d06c2b4bc1fe4c83a0970661c97",
+                                runtime_hash="a6f07cfd023b67243b4db3d1fe5de38f88212ae85bb4ddba89cb255e7915858a")
         return
     if flow.get("status") != "passed":
         raise ValueError("Actual real-person authorization and upload acceptance is still pending; do not release")

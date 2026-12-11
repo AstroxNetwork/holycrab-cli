@@ -773,3 +773,42 @@ For interleaved references, pass `"references":[{"type":"video","assetId":"clipI
 ## HappyWan video
 
 Use `happywan` or `happywan-prime` with `generate estimate --kind video` and the same JSON for create. Example: `{"model":"happywan","prompt":"Waves at sunrise","resolution":"480P","duration":2}`. Ordered `references` take public asset IDs: `{"type":"reference_image","assetId":"..."}`. Text and first/last frames use auto. Reference mode accepts images, videos and audio. Edit and extend take only reference videos and adaptive ratio; edit requires duration -1. A smart or omitted duration freezes up to 45 seconds. The estimate only quotes the reservation. Creating the task reserves credits, and the service settles actual usage on completion. Use tasks get, wait and download for the result.
+
+### Nano Banana 3
+
+Use `gemini-nano-banana-3` with the standard image estimate and create commands.
+Choose `imageAssetIds` or HTTPS `imageUrls`, and keep them in prompt order.
+Input images use PNG, JPEG or WebP, up to 20 MiB each. Use a 2048 × 2048 source
+for a square 8K upscale. Source metadata, file validation and other 8K eligibility
+rules are handled by the service and upstream.
+
+| Mode | Source images | Prompt | Resolution / output |
+| --- | --- | --- | --- |
+| `reference` (default) | 0–14 | Required | 1K default, 2K optional. `aspectRatio` defaults to `auto`. |
+| `cutout` | 1 | Describe what to keep | 1K default, 2K optional. Transparent PNG. |
+| `upscale` | 1 | Omit | 4K default, 8K optional. Uses the source aspect ratio. |
+| `layers_png` | 1 | Optional | 1K default, 2K optional. PNG layers, `layerFormat: "png"`. |
+
+Example JSON requests for `holycrab generate estimate --kind image --json @request.json`:
+
+```json
+{"model":"gemini-nano-banana-3","mode":"reference","prompt":"A ceramic mug on a cream tabletop.","resolution":"1K"}
+```
+
+```json
+{"model":"gemini-nano-banana-3","mode":"cutout","prompt":"Keep only the mug.","imageAssetIds":["IMAGE_ASSET_ID"]}
+```
+
+```json
+{"model":"gemini-nano-banana-3","mode":"upscale","resolution":"8K","imageAssetIds":["IMAGE_ASSET_ID"]}
+```
+
+```json
+{"model":"gemini-nano-banana-3","mode":"layers_png","prompt":"Separate the mug and its background into two layers.","imageAssetIds":["IMAGE_ASSET_ID"]}
+```
+
+Use the same JSON for creation after reviewing the estimate. Task results expose
+`imageFiles` in output order with `url`, `index`, `mimeType` and `role`.
+Use its MIME type to select the filename extension and
+`holycrab download TASK_ID --index 0 --output layer_0.png` to save one file.
+Older results can still provide `imageUrls`.
