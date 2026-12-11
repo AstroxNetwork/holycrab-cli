@@ -17,8 +17,11 @@ def ok(data):
 
 class Banana3Tests(TestCase):
     def setUp(self):
-        temp = self.enterContext(TemporaryDirectory())
-        self.enterContext(patch.dict("os.environ", {"HOLYCRAB_CONFIG_DIR": temp}))
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        environment = patch.dict("os.environ", {"HOLYCRAB_CONFIG_DIR": temp.name})
+        environment.start()
+        self.addCleanup(environment.stop)
 
     def test_routes_and_payloads_match_for_estimate_and_create(self):
         cases = (

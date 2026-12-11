@@ -1,12 +1,12 @@
 {
   "version": "v0.10.3",
-  "candidateSha256": "2a1606167ae895730c198e596869310ebce650a8fb875a656a86cede003fab69",
+  "candidateSha256": "5d7cacb42108356d451c96075ca58e86ad697631ef9ead5c58b5ecf904ccaf40",
   "generateContractCheck": {
     "status": "passed",
     "mode": "local-immutable-main",
     "verifiedMainCommit": "6269ae3a840c9e011878238f1cedeb0d40f7b01b",
-    "verifiedAt": "2026-12-11T12:11:31.559174+00:00",
-    "candidateSha256": "2a1606167ae895730c198e596869310ebce650a8fb875a656a86cede003fab69",
+    "verifiedAt": "2026-12-11T12:22:12.367532+00:00",
+    "candidateSha256": "5d7cacb42108356d451c96075ca58e86ad697631ef9ead5c58b5ecf904ccaf40",
     "sourceFiles": {
       "client/user-front/src/api/tasks.ts": "e05820f8094e2b2d3e9eccf2b0b898938acd4a1478eced8149be86dd52ad53a3",
       "client/user-front/src/config/happywanModels.ts": "92cf956824edd1020dcf2c76d662c0cfdcf580ed263822f7baa2f7c14ef44254",
@@ -66,7 +66,7 @@
       "path": "api-reference/docs-site/content/seed-audio-15.ts",
       "sha256": "291fe346467e11f9b52c22a424112ebbefbc598e6d50fd3e80dc0c6925a12ef3"
     },
-    "evidenceSha256": "1a5bebb870b6bef709cdc2dab60a6e66c2fb3c37b6ee0f25fca115e63791a21e"
+    "evidenceSha256": "7074f9f4546dbdb5eeee9d3f13b5ca72d56a1633bac471eeec2496fe1b9751fe"
   },
   "banana3DevSmoke": {
     "status": "passed",
@@ -98,7 +98,12 @@
     "notes": "Candidate CLI runtime connected to Dev through a process-local origin override. No release transport changes. The first reference download had a transient TLS EOF; reading the same task and retrying its download succeeded."
   },
   "realHumanCoreFlow": {
-    "status": "pending",
-    "notes": "Fresh authorization and approved upload were deferred with public release."
+    "status": "previously-accepted",
+    "retestWaived": true,
+    "operator": "Ken",
+    "confirmedAt": "2026-12-11T12:22:11.777485+00:00",
+    "baselineVersion": "v0.10.2",
+    "baselineCommit": "3964636f747d2a3e1ff52a4a279b5ff433b8bcc2",
+    "notes": "Ken approved reusing the real-person authorization and upload acceptance for v0.10.3. The authorization, uploads, authentication and API transport are unchanged. Reviewed shared runtime edits are limited to Banana 3 support, image result metadata and the version."
   }
 }
