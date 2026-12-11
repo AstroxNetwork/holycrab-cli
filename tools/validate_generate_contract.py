@@ -26,7 +26,7 @@ BANANA3_FILES = (
     "server/common/src/main/java/com/astrox/seedance/common/integration/moonrouter/MoonRouterService.java",
     "client/user-front/src/features/create-task/creationGenerationPreparation.ts",
 )
-MIGRATED_AUDIO15_DOC_TAGS = {"v0.10.2", "v0.10.3"}
+MIGRATED_AUDIO15_DOC_TAGS = {"v0.10.2", "v0.10.3", "v0.10.4"}
 WEBSITE_AUDIO15_DOC = "api-reference/docs-site/content/seed-audio-15.ts"
 
 # Only Seedance 4K implementation is overlaid on the independently pinned main.
@@ -221,10 +221,17 @@ def validate_banana3(generate_root: Path, manifest: dict, controller: str) -> li
             or java_string_set(service, "MODES") != set(fields["mode"]["enum"])
             or set(model["modes"]) != set(fields["mode"]["enum"])):
         errors.append("CLI snapshot drift: Nano Banana 3 request fields or modes")
+    resolution_groups = {}
+    for cases, sizes in re.findall(r'case ("[^"]+"(?:, "[^"]+")*) -> Set\.of\(([^)]*)\)\.contains\(size\)', upstream):
+        for mode in re.findall(r'"([^"]+)"', cases):
+            resolution_groups[mode] = set(re.findall(r'"([^"]+)"', sizes))
+    if resolution_groups != {mode: set(rules["resolutions"]) for mode, rules in model["modes"].items()}:
+        errors.append("Generate contract drift: Banana 3 resolution groups")
     for text, pattern, label in (
         (controller, r'@PostMapping\("/image-generation"\).*?BananaImageTaskService.MODEL.*?bananaImageTaskService.submit', "Banana 3 submission"),
         (controller, r'@PostMapping\("/image-generation/freeze-credit"\).*?BananaImageTaskService.MODEL.*?bananaImageTaskService.quote', "Banana 3 quote"),
-        (service, r'!Set.of\("4K", "8K"\).*?!Set.of\("1K", "2K"\)', "Banana 3 resolution groups"),
+        (service, r'MoonRouterService\.supportsImageResolution\(mode, resolution\)', "Banana 3 task resolution validation"),
+        (upstream, r'!supportsImageResolution\(mode, size\)', "Banana 3 upstream resolution validation"),
         (service, r'!ids.isEmpty\(\) && !urls.isEmpty\(\)', "Banana 3 source exclusivity"),
         (service, r'urls.size\(\) > 14', "Banana 3 reference count"),
         (web, r"mode === 'reference' \? NANO_BANANA_3_MODEL.capabilities.maxReferenceImages : 1", "Banana 3 one source for non-reference operations"),
@@ -242,7 +249,7 @@ def runtime_version(cli_root: Path) -> str:
 
 
 def video_catalog_matches(generate_ids: set[str], cli_ids: set[str], version: str) -> bool:
-    if version not in {"0.10.0", "0.10.1", "0.10.2", "0.10.3"}:
+    if version not in {"0.10.0", "0.10.1", "0.10.2", "0.10.3", "0.10.4"}:
         return generate_ids == cli_ids
     # These versions keep the five-model scope deferred in v0.10.0.
     missing = sorted(generate_ids - cli_ids)
@@ -303,7 +310,7 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
     generate_video_ids = {aliases.get(model, model) for model in generate_video_ids}
     snapshot_video_ids = {row["id"] for row in manifest["videoModels"]}
     version = runtime_version(cli_root)
-    if version == "0.10.3":
+    if version in {"0.10.3", "0.10.4"}:
         errors.extend(validate_banana3(generate_root, manifest, controller))
     if not video_catalog_matches(generate_video_ids, snapshot_video_ids, version):
         errors.append("CLI snapshot drift: video model ids (missing in CLI: " + ", ".join(sorted(generate_video_ids - snapshot_video_ids)) + "; absent from Generate: " + ", ".join(sorted(snapshot_video_ids - generate_video_ids)) + ")")
@@ -605,7 +612,7 @@ def record_evidence(record_path: Path, cli_root: Path, commit: str, expected_mai
     if record.get('version') == 'v0.7.4':
         if not overlays or overlays.get('seedance4k', {}).get('commit') != expected_4k or not expected_4k:
             raise ValueError('Seedance 4K evidence must match the independently verified branch SHA')
-    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3"} and overlays:
+    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3", "v0.10.4"} and overlays:
         raise ValueError("This CLI version requires a main-only source snapshot")
     if record["version"] in MIGRATED_AUDIO15_DOC_TAGS and website_audio15 is None:
         raise ValueError("Candidate evidence requires the migrated public Audio 1.5 documentation")
@@ -671,7 +678,7 @@ def main() -> int:
         elif args.ref:
             with immutable_source(args.generate_root.resolve(), args.ref,
                                   migrated_audio15_doc=website_audio15 is not None,
-                                  banana3=runtime_version(cli_root) == "0.10.3") as (root, commit, inputs):
+                                  banana3=runtime_version(cli_root) in {"0.10.3", "0.10.4"}) as (root, commit, inputs):
                 errors = validate(root, cli_root, website_audio15=website_audio15)
                 if not errors and args.write_evidence:
                     record_evidence(args.write_evidence, cli_root, commit, args.expected_main_sha, inputs,

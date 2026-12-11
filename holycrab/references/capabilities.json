@@ -3836,7 +3836,8 @@
         "reference": {
           "resolutions": [
             "1K",
-            "2K"
+            "2K",
+            "4K"
           ],
           "minImages": 0,
           "maxImages": 14,

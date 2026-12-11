@@ -167,7 +167,7 @@ class CandidateAcceptanceTests(unittest.TestCase):
     def test_new_candidate_requires_fresh_bound_acceptance(self):
         from tests.test_material_contract_evidence import evidence_for
         root = Path(__file__).parents[1]
-        tag = 'v0.10.3'
+        tag = 'v0.10.4'
         proof = evidence_for(root, migrated_audio15_doc=True, banana3=True)
         record = {'version': tag, 'candidateSha256': proof['candidateSha256'],
                   'generateContractCheck': proof, 'realHumanCoreFlow': {
@@ -182,7 +182,7 @@ class CandidateAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact candidate'):
             validate(record, tag, root=root)
 
-    def test_v0103_reused_acceptance_is_bound_to_the_reviewed_runtime(self):
+    def test_v0104_reused_acceptance_is_bound_to_the_reviewed_runtime(self):
         from tests.test_material_contract_evidence import evidence_for
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "candidate"
@@ -190,23 +190,23 @@ class CandidateAcceptanceTests(unittest.TestCase):
                             ignore=shutil.ignore_patterns(".git", "build", "__pycache__"))
             proof = evidence_for(root, migrated_audio15_doc=True, banana3=True)
             record = {
-                "version": "v0.10.3",
+                "version": "v0.10.4",
                 "candidateSha256": proof["candidateSha256"],
                 "generateContractCheck": proof,
                 "realHumanCoreFlow": {
                     "status": "previously-accepted", "retestWaived": True,
                     "operator": "offline fixture only", "notes": "Test the pinned runtime check.",
-                    "confirmedAt": "2026-12-11T12:21:23+00:00",
-                    "baselineVersion": "v0.10.2", "baselineCommit": "3964636f747d2a3e1ff52a4a279b5ff433b8bcc2",
+                    "confirmedAt": "2026-12-11T12:22:12+00:00",
+                    "baselineVersion": "v0.10.3", "baselineCommit": "ab0d65fe445acedb28a1e315d0b0c77189d5a80c",
                 },
             }
-            validate(record, "v0.10.3", root=root)
+            validate(record, "v0.10.4", root=root)
             source = root / "holycrab/scripts/holycrab_runtime/real_human.py"
             source.write_text(source.read_text() + "\n# Simulated change to the approved runtime.\n")
             proof = evidence_for(root, migrated_audio15_doc=True, banana3=True)
             record.update(candidateSha256=proof["candidateSha256"], generateContractCheck=proof)
             with self.assertRaisesRegex(ValueError, "Reviewed runtime changed"):
-                validate(record, "v0.10.3", root=root)
+                validate(record, "v0.10.4", root=root)
 
     def test_module_change_invalidates_candidate_fingerprint(self):
         from tools.verify_release_acceptance import candidate_fingerprint

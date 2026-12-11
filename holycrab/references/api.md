@@ -784,7 +784,7 @@ rules are handled by the service and upstream.
 
 | Mode | Source images | Prompt | Resolution / output |
 | --- | --- | --- | --- |
-| `reference` (default) | 0–14 | Required | 1K default, 2K optional. `aspectRatio` defaults to `auto`. |
+| `reference` (default) | 0–14 | Required | 1K by default in the CLI, with 2K and 4K available. Direct HTTP requests default to 2K. `aspectRatio` defaults to `auto`. |
 | `cutout` | 1 | Describe what to keep | 1K default, 2K optional. Transparent PNG. |
 | `upscale` | 1 | Omit | 4K default, 8K optional. Uses the source aspect ratio. |
 | `layers_png` | 1 | Optional | 1K default, 2K optional. PNG layers, `layerFormat: "png"`. |
@@ -792,7 +792,7 @@ rules are handled by the service and upstream.
 Example JSON requests for `holycrab generate estimate --kind image --json @request.json`:
 
 ```json
-{"model":"gemini-nano-banana-3","mode":"reference","prompt":"A ceramic mug on a cream tabletop.","resolution":"1K"}
+{"model":"gemini-nano-banana-3","mode":"reference","prompt":"A ceramic mug on a cream tabletop.","resolution":"4K","aspectRatio":"1:1"}
 ```
 
 ```json
