@@ -27,6 +27,10 @@ class Banana3Tests(TestCase):
         cases = (
             ({"prompt": " A mug ", "imageAssetIds": ["second", "first"]},
              {"mode": "reference", "prompt": "A mug", "imageAssetIds": ["second", "first"], "resolution": "1K"}),
+            ({"prompt": "A mug", "resolution": "4k"},
+             {"mode": "reference", "prompt": "A mug", "resolution": "4K"}),
+            ({"prompt": "A mug", "resolution": "4K", "imageAssetIds": ["a", "b"]},
+             {"mode": "reference", "prompt": "A mug", "resolution": "4K", "imageAssetIds": ["a", "b"]}),
             ({"mode": "cutout", "prompt": "Keep the mug", "imageAssetIds": ["a"]},
              {"mode": "cutout", "prompt": "Keep the mug", "imageAssetIds": ["a"], "resolution": "1K"}),
             ({"mode": "upscale", "resolution": "8k", "aspectRatio": "auto", "imageUrls": ["https://cdn.example/a.png"]},
@@ -47,7 +51,9 @@ class Banana3Tests(TestCase):
 
     def test_invalid_inputs_are_rejected_before_http(self):
         invalid = [
-            {"mode": "reference", "prompt": "x", "resolution": "4K"},
+            {"mode": "reference", "prompt": "x", "resolution": "8K"},
+            {"mode": "cutout", "prompt": "x", "resolution": "4K", "imageAssetIds": ["a"]},
+            {"mode": "layers_png", "resolution": "4K", "imageAssetIds": ["a"]},
             {"mode": "reference", "prompt": "x", "imageAssetIds": ["a"] * 15},
             {"mode": "upscale", "imageAssetIds": ["a", "b"]},
             {"mode": "upscale", "imageAssetIds": ["a"], "resolution": "2K"},
@@ -63,6 +69,18 @@ class Banana3Tests(TestCase):
                 with self.subTest(request=request), self.assertRaises(SystemExit):
                     generation.estimate_generation("image", {"model": MODEL, **request})
             send.assert_not_called()
+
+    def test_mcp_reference_4k_estimate_and_create(self):
+        request = {"model": MODEL, "mode": "reference", "prompt": "A mug", "resolution": "4K"}
+        arguments = {"kind": "image", "request": request}
+        quote = ok({"frozenCredit": 8})
+        with patch.object(transport, "send", side_effect=[quote, quote, ok({"uniqId": "mug4k"})]) as send:
+            estimate = mcp.mcp_tool_call("generation_estimate", arguments)
+            self.assertEqual(estimate["estimate"]["frozenCredit"], 8)
+            result = mcp.mcp_tool_call("generation_create", {**arguments, "confirmed": True, "attemptId": "reference-4k"})
+            self.assertEqual(result["taskId"], "mug4k")
+            self.assertEqual([call.args[1] for call in send.call_args_list], [ESTIMATE, ESTIMATE, CREATE])
+            self.assertTrue(all(call.kwargs["payload"] == request for call in send.call_args_list))
 
     def test_mcp_catalog_visibility_and_quote_change(self):
         with patch.object(capabilities._tasks, "query_account", return_value=(200, {}, {"disabled_models": [MODEL]})):

@@ -23,7 +23,7 @@ Choose `dola-seedream-5-5-261028` for 1K/1.5K/2K, PNG by default or JPEG, one im
 
 For Nano Banana 3 in CLI 0.10.3 or later, inspect
 `gemini-nano-banana-3` and choose the mode before estimating. Use
-`reference` for generation and reference-based edits, `cutout` for transparent
+`reference` for generation and edits with 0–14 sources (1K by default, optional 2K, or 4K from CLI 0.10.4), `cutout` for transparent
 backgrounds, `upscale` for one source at a time, and `layers_png` for PNG layers.
 See [request examples](../api.md#nano-banana-3). Use the returned file order and MIME
 types when downloading layers.

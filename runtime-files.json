@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.10.3",
+  "version": "0.10.4",
   "files": [
     {
       "source": "holycrab/scripts/holycrab_cli.py",
@@ -16,7 +16,7 @@
       "target": "references/capabilities.json",
       "kind": "runtime",
       "legacyVariable": "CAPABILITIES",
-      "sha256": "b3bcbf96d96dced7639174353c627fb86fea536967dc6d820b46527e12653033"
+      "sha256": "d5acdb432489df668e4023980220fd13e44c052e473563ff21c2ce0f5f8da5c2"
     },
     {
       "source": "bin/holycrab",
@@ -133,7 +133,7 @@
       "stage": "holycrab_runtime/settings.py",
       "target": "holycrab_runtime/settings.py",
       "kind": "runtime",
-      "sha256": "d2d736201e6115c423dd1252d4e552bdbd0856274576439affd9f6d5cf7518c4"
+      "sha256": "8e482f9a78c44d6347668513d2a41e74335cb8a9a652a06b73c6c94d371c137d"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/state.py",
@@ -252,7 +252,7 @@
       "stage": "references/creative/image.md",
       "target": "references/creative/image.md",
       "kind": "runtime",
-      "sha256": "50f8d75fed0003cedd79340f03096701a4a6442b1eb1c6fd9c43bedd31062371"
+      "sha256": "2da5366c4284f4c3b182b7c7fafc58c12a3edd6dcc546d70a8d1d7a8973a529b"
     },
     {
       "source": "holycrab/references/creative/seedance.md",

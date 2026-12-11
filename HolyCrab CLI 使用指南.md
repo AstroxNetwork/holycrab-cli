@@ -477,6 +477,6 @@ WAN 3.0 Stand / Prime 支持 480p、720p、1080p，Stand Pro / Prime Pro 支持 
 ### Nano Banana 3
 
 从 CLI 0.10.3 起，可用 `holycrab models show gemini-nano-banana-3` 查看四种模式。
-全能参考用 1K / 2K，可带最多 14 张图。抠图提交一张原图和提示词。
+全能参考默认 1K，可选 2K；v0.10.4 起也支持 4K。直接写提示词即可生图，也可按顺序添加最多 14 张参考图。抠图提交一张原图和提示词。
 超分一次一张，选 4K / 8K。拆层提交一张原图，输出 PNG。
 [查看四种模式的请求示例](holycrab/references/api.md#nano-banana-3)。
