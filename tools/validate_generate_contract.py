@@ -21,7 +21,12 @@ try:
 except ModuleNotFoundError:
     from material_contract import SOURCE_FILES, validate_material_contract, wan_model_aliases
 
-MIGRATED_AUDIO15_DOC_TAGS = {"v0.10.2"}
+BANANA3_FILES = (
+    "server/user/src/main/java/com/astrox/seedance/user/service/BananaImageTaskService.java",
+    "server/common/src/main/java/com/astrox/seedance/common/integration/moonrouter/MoonRouterService.java",
+    "client/user-front/src/features/create-task/creationGenerationPreparation.ts",
+)
+MIGRATED_AUDIO15_DOC_TAGS = {"v0.10.2", "v0.10.3"}
 WEBSITE_AUDIO15_DOC = "api-reference/docs-site/content/seed-audio-15.ts"
 
 # Only Seedance 4K implementation is overlaid on the independently pinned main.
@@ -202,8 +207,42 @@ def validate_magi2(generate_root: Path, manifest: dict, controller: str) -> list
     return errors
 
 
+def validate_banana3(generate_root: Path, manifest: dict, controller: str) -> list[str]:
+    service = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/BananaImageTaskService.java").read_text(encoding="utf-8")
+    upstream = (generate_root / "server/common/src/main/java/com/astrox/seedance/common/integration/moonrouter/MoonRouterService.java").read_text(encoding="utf-8")
+    serializer = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/serialization/TaskSerializer.java").read_text(encoding="utf-8")
+    web = (generate_root / "client/user-front/src/features/create-task/creationGenerationPreparation.ts").read_text(encoding="utf-8")
+    errors = []
+    schema = manifest["requestSchemas"]["banana3Image"]
+    fields = schema["properties"]
+    model = next(row for row in manifest["imageModels"] if row["id"] == fields["model"]["const"])
+    required_fields = {"model", "mode", "prompt", "resolution", "aspectRatio", "layerFormat", "imageAssetIds", "imageUrls"}
+    if (set(fields) != required_fields or schema["additionalProperties"] is not False
+            or java_string_set(service, "MODES") != set(fields["mode"]["enum"])
+            or set(model["modes"]) != set(fields["mode"]["enum"])):
+        errors.append("CLI snapshot drift: Nano Banana 3 request fields or modes")
+    for text, pattern, label in (
+        (controller, r'@PostMapping\("/image-generation"\).*?BananaImageTaskService.MODEL.*?bananaImageTaskService.submit', "Banana 3 submission"),
+        (controller, r'@PostMapping\("/image-generation/freeze-credit"\).*?BananaImageTaskService.MODEL.*?bananaImageTaskService.quote', "Banana 3 quote"),
+        (service, r'!Set.of\("4K", "8K"\).*?!Set.of\("1K", "2K"\)', "Banana 3 resolution groups"),
+        (service, r'!ids.isEmpty\(\) && !urls.isEmpty\(\)', "Banana 3 source exclusivity"),
+        (service, r'urls.size\(\) > 14', "Banana 3 reference count"),
+        (web, r"mode === 'reference' \? NANO_BANANA_3_MODEL.capabilities.maxReferenceImages : 1", "Banana 3 one source for non-reference operations"),
+        (upstream, r'"upscale".equals\(mode\).*?format.put\("task", "UPSCALE"\)', "Banana 3 native upscale"),
+        (upstream, r'"cutout".equals\(mode\).*?format.put\("background", "transparent"\)', "Banana 3 transparency"),
+        (upstream, r'"layers_png".equals\(mode\).*?put\("mimeType", "image/png"\)', "Banana 3 layer format"),
+        (serializer, r'vo.setImageUrls.*?vo.setImageFiles\(files\)', "Banana 3 image result fields"),
+    ):
+        require(text, pattern, label, errors)
+    return errors
+
+
+def runtime_version(cli_root: Path) -> str:
+    return json.loads((cli_root / "runtime-files.json").read_text(encoding="utf-8"))["version"]
+
+
 def video_catalog_matches(generate_ids: set[str], cli_ids: set[str], version: str) -> bool:
-    if version not in {"0.10.0", "0.10.1", "0.10.2"}:
+    if version not in {"0.10.0", "0.10.1", "0.10.2", "0.10.3"}:
         return generate_ids == cli_ids
     # These versions keep the five-model scope deferred in v0.10.0.
     missing = sorted(generate_ids - cli_ids)
@@ -263,12 +302,18 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
     generate_video_ids = option_model_ids(options_match.group(1), constants, errors) if options_match else set()
     generate_video_ids = {aliases.get(model, model) for model in generate_video_ids}
     snapshot_video_ids = {row["id"] for row in manifest["videoModels"]}
-    version = json.loads((cli_root / "runtime-files.json").read_text(encoding="utf-8"))["version"]
+    version = runtime_version(cli_root)
+    if version == "0.10.3":
+        errors.extend(validate_banana3(generate_root, manifest, controller))
     if not video_catalog_matches(generate_video_ids, snapshot_video_ids, version):
         errors.append("CLI snapshot drift: video model ids (missing in CLI: " + ", ".join(sorted(generate_video_ids - snapshot_video_ids)) + "; absent from Generate: " + ", ".join(sorted(snapshot_video_ids - generate_video_ids)) + ")")
 
     image_options_match = re.search(r"IMAGE_MODEL_OPTIONS.*?=\s*\[(.*?)\]\s*\n\s*export const DEFAULT_IMAGE_MODEL", image, re.DOTALL)
     generate_image_ids = option_model_ids(image_options_match.group(1), constants, errors) if image_options_match else set()
+    if image_options_match and re.search(r"\bNANO_BANANA_3_MODEL\b", image_options_match.group(1)):
+        inline = re.search(r"NANO_BANANA_3_MODEL: ImageModelOption\s*=\s*\{([^}]+)", image)
+        if inline:
+            generate_image_ids.update(option_model_ids(inline.group(1), constants, errors))
     generate_image_ids.update(typescript_array(minimax_image, "MINIMAX_IMAGE_MODELS"))
     snapshot_image_ids = {row["id"] for row in manifest["imageModels"]}
     if generate_image_ids != snapshot_image_ids:
@@ -279,7 +324,7 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
     require(task_api, r"'wav'\s*\|\s*'mp3'\s*\|\s*'pcm'\s*\|\s*'ogg_opus'", "Seed Audio formats", errors)
     require(task_api, r"startDate\?:\s*string[\s\S]*endDate\?:\s*string[\s\S]*taskType\?:\s*TaskType", "task list filters", errors)
     require(task_api, r"audioIds\?:\s*string", "string audioIds response", errors)
-    require(task_api, r"interface ImageGenerationParams[\s\S]*prompt:\s*string[\s\S]*model:\s*string[\s\S]*size:\s*string[\s\S]*aspectRatio:\s*string[\s\S]*resolution:\s*string[\s\S]*outputFormat:\s*string[\s\S]*imageUrls\?:\s*string\[\]", "image request fields", errors)
+    require(task_api, r"interface ImageGenerationParams[\s\S]*prompt:\s*string[\s\S]*model:\s*string[\s\S]*size:\s*string[\s\S]*aspectRatio:\s*string[\s\S]*resolution:\s*string[\s\S]*outputFormat\??:\s*string[\s\S]*imageUrls\?:\s*string\[\]", "image request fields", errors)
     require(minimax, r"ratio\s*=\s*references\s*\?\s*\"adaptive\"\s*:\s*null", "H3 reference ratio default", errors)
     require(minimax, r"!frames\s*&&\s*\(!references\s*\|\|\s*lite\)\s*&&\s*\"adaptive\"", "H3 text-only ratio restriction", errors)
     if not centralized:
@@ -442,7 +487,7 @@ def validate_kling_image(generate_root: Path, manifest: dict, controller: str) -
         errors.append("CLI snapshot drift: Kling Image request defaults")
     for route, handler in (("image-generation", "create"), ("image-generation/freeze-credit", "preview")):
         require(controller, rf'@PostMapping\("/{route}"\)\s*public [^{{]+'
-                rf'\{{\s*if \(isKlingImage\(body\)\).*?klingImageTaskService\.{handler}\(',
+                rf'\{{[^{{}}]*\bif \(isKlingImage\(body\)\).*?klingImageTaskService\.{handler}\(',
                 "Kling Image " + handler + " route", errors)
     return errors
 
@@ -495,7 +540,7 @@ def validate_release074(root: Path, manifest: dict) -> list[str]:
     return errors
 
 
-def source_paths(*, migrated_audio15_doc: bool = False) -> tuple[str, ...]:
+def source_paths(*, migrated_audio15_doc: bool = False, banana3: bool = False) -> tuple[str, ...]:
     tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
     paths = {node.right.value for node in ast.walk(tree)
              if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)
@@ -503,7 +548,8 @@ def source_paths(*, migrated_audio15_doc: bool = False) -> tuple[str, ...]:
              and isinstance(node.right, ast.Constant) and isinstance(node.right.value, str)}
     if migrated_audio15_doc:
         paths.remove("client/user-front/docs-site/content/seed-audio-15.ts")
-    return tuple(sorted(paths | set(SOURCE_FILES) | set(SEEDANCE_4K_FILES)))
+    sources = paths | set(SOURCE_FILES) | set(SEEDANCE_4K_FILES)
+    return tuple(sorted(sources if banana3 else sources - set(BANANA3_FILES)))
 
 
 @contextmanager
@@ -523,7 +569,7 @@ def immutable_sources(repository: Path, main_ref: str, seedance_4k_ref: str):
 
 
 @contextmanager
-def immutable_source(repository: Path, ref: str, *, migrated_audio15_doc: bool = False):
+def immutable_source(repository: Path, ref: str, *, migrated_audio15_doc: bool = False, banana3: bool = False):
     """Read committed blobs only; never switch refs or read dirty source files."""
     commit = subprocess.check_output(["git", "-C", str(repository), "rev-parse", "--verify", ref + "^{commit}"], text=True).strip()
     if re.fullmatch(r"[0-9a-f]{40}", commit) is None:
@@ -531,7 +577,7 @@ def immutable_source(repository: Path, ref: str, *, migrated_audio15_doc: bool =
     with tempfile.TemporaryDirectory(prefix="holycrab-generate-contract-") as temp:
         root = Path(temp)
         inputs = {}
-        for name in source_paths(migrated_audio15_doc=migrated_audio15_doc):
+        for name in source_paths(migrated_audio15_doc=migrated_audio15_doc, banana3=banana3):
             result = subprocess.run(["git", "-C", str(repository), "show", commit + ":" + name], capture_output=True)
             if result.returncode and name.endswith("/assetUploadValidation.ts"):
                 continue  # Historical optional frontend rules moved to the backend.
@@ -559,7 +605,7 @@ def record_evidence(record_path: Path, cli_root: Path, commit: str, expected_mai
     if record.get('version') == 'v0.7.4':
         if not overlays or overlays.get('seedance4k', {}).get('commit') != expected_4k or not expected_4k:
             raise ValueError('Seedance 4K evidence must match the independently verified branch SHA')
-    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2"} and overlays:
+    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3"} and overlays:
         raise ValueError("This CLI version requires a main-only source snapshot")
     if record["version"] in MIGRATED_AUDIO15_DOC_TAGS and website_audio15 is None:
         raise ValueError("Candidate evidence requires the migrated public Audio 1.5 documentation")
@@ -624,7 +670,8 @@ def main() -> int:
                 print('Validated Generate main: ' + commit + '; Seedance 4K overlay: ' + overlays['seedance4k']['commit'])
         elif args.ref:
             with immutable_source(args.generate_root.resolve(), args.ref,
-                                  migrated_audio15_doc=website_audio15 is not None) as (root, commit, inputs):
+                                  migrated_audio15_doc=website_audio15 is not None,
+                                  banana3=runtime_version(cli_root) == "0.10.3") as (root, commit, inputs):
                 errors = validate(root, cli_root, website_audio15=website_audio15)
                 if not errors and args.write_evidence:
                     record_evidence(args.write_evidence, cli_root, commit, args.expected_main_sha, inputs,

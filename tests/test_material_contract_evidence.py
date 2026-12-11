@@ -15,11 +15,11 @@ from tools.verify_release_acceptance import candidate_fingerprint, evidence_dige
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def evidence_for(root=ROOT, *, migrated_audio15_doc=False):
+def evidence_for(root=ROOT, *, migrated_audio15_doc=False, banana3=False):
     proof = {"status": "passed", "mode": "local-immutable-main", "verifiedMainCommit": "a" * 40,
              "verifiedAt": datetime.now(timezone.utc).isoformat(), "candidateSha256": candidate_fingerprint(root),
              "validatorSha256": hashlib.sha256((root / "tools/validate_generate_contract.py").read_bytes()).hexdigest(),
-             "sourceFiles": {name: "b" * 64 for name in source_paths(migrated_audio15_doc=migrated_audio15_doc)
+             "sourceFiles": {name: "b" * 64 for name in source_paths(migrated_audio15_doc=migrated_audio15_doc, banana3=banana3)
                              if not name.endswith("/assetUploadValidation.ts")}}
     if migrated_audio15_doc:
         proof["websiteAudio15"] = {"commit": "c" * 40, "path": WEBSITE_AUDIO15_DOC, "sha256": "d" * 64}

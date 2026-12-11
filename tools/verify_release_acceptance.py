@@ -12,7 +12,7 @@ from pathlib import Path
 
 LOCAL_EVIDENCE_TAG = "v0.4.4"
 LOCAL_EVIDENCE_TAGS = {LOCAL_EVIDENCE_TAG, "v0.5.0"}
-CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2"}
+CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3"}
 REUSED_CORE_TAG = "v0.5.0"
 REUSED_CORE_HASH = "dde70a8d891d97c6837276e9a3daa32016f7ca987e9cc92adec620e0912da94a"
 V075_BASELINE_VERSION = "v0.7.4"
@@ -237,7 +237,7 @@ def validate_candidate_contract(record, root):
                 or re.fullmatch(r"[0-9a-f]{64}", str(website.get("sha256", ""))) is None):
             raise ValueError("Generate evidence requires the migrated public Audio 1.5 documentation")
     files = proof.get("sourceFiles")
-    sources = set(source_paths(migrated_audio15_doc=migrated_audio15_doc))
+    sources = set(source_paths(migrated_audio15_doc=migrated_audio15_doc, banana3=record.get("version") == "v0.10.3"))
     required = sources - {"client/user-front/src/utils/assetUploadValidation.ts"}
     if not isinstance(files, dict) or not required <= set(files) or set(files) - sources:
         raise ValueError("Generate evidence must identify every validated backend source")

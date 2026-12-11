@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "0.10.2"
+VERSION = "0.10.3"
 SEED_AUDIO_15_MODEL = "seed-audio-1.5"
 
 
@@ -123,7 +123,10 @@ GENERATION_ROUTES = {
 
 HAPPYWAN_MODEL_IDS = ("happywan", "happywan-prime")
 
+BANANA3_IMAGE_MODEL = "gemini-nano-banana-3"
+
 MODEL_GENERATION_ROUTES = {
+    BANANA3_IMAGE_MODEL: "imageGeneration",
     "magi-2": "magi2Video",
     **dict.fromkeys(HAPPYWAN_MODEL_IDS, "happyWanVideo"),
     "kling-4.0": "klingVideo", "kling-4.0-flash": "klingVideo",

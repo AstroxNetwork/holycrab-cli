@@ -257,6 +257,8 @@ def public_task_data(value: Any) -> Any:
         output["records"] = [public_task_data(item) for item in value["records"]]
         return output
     output = {key: value[key] for key in _settings.PUBLIC_TASK_FIELDS if key in value}
+    if "imageFiles" in value:
+        output["imageFiles"] = _results.parse_image_files(value["imageFiles"])
     output["audioUrls"] = _results.parse_audio_urls(value.get("audioIds"))
     if "audioTracks" in value:
         output["audioTracks"] = _results.parse_audio_tracks(value["audioTracks"])

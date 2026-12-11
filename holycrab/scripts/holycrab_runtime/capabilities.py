@@ -237,6 +237,31 @@ def _validate_happywan(payload: dict[str, Any], model: dict[str, Any]) -> None:
             raise SystemExit("HappyWan edit requires duration -1")
 
 
+def _validate_banana3_image(payload: dict[str, Any], model: dict[str, Any]) -> None:
+    mode = payload.get("mode", "reference")
+    rules = model["modes"][mode]
+    resolution = payload.get("resolution", rules["resolutions"][0])
+    if resolution not in rules["resolutions"]:
+        raise SystemExit(f"Nano Banana 3 {mode} supports only {', '.join(rules['resolutions'])}")
+    ids = payload.get("imageAssetIds", [])
+    urls = payload.get("imageUrls", [])
+    if ids and urls:
+        raise SystemExit("Use imageAssetIds or imageUrls, not both")
+    if any(not value.strip() for value in (ids or urls)):
+        raise SystemExit("Reference images require nonblank asset IDs or URLs")
+    if not rules["minImages"] <= len(ids or urls) <= rules["maxImages"]:
+        raise SystemExit(f"Nano Banana 3 {mode} requires {rules['minImages']} to {rules['maxImages']} source images")
+    prompt = payload.get("prompt", "").strip()
+    if rules["prompt"] == "required" and not prompt:
+        raise SystemExit(f"Nano Banana 3 {mode} requires a nonblank prompt")
+    if rules["prompt"] == "unsupported" and prompt:
+        raise SystemExit("Omit the prompt for Nano Banana 3 upscale")
+    if mode != "reference" and payload.get("aspectRatio", "auto") != "auto":
+        raise SystemExit("A custom aspectRatio is only available in Nano Banana 3 reference mode")
+    if mode != "layers_png" and "layerFormat" in payload:
+        raise SystemExit("layerFormat is only available in Nano Banana 3 layers_png mode")
+
+
 def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estimate: bool = False) -> None:
     if kind == "video" and "sourceDraftTaskUniqId" in payload:
         _validate_schema_value("request", payload, load_capabilities()["requestSchemas"]["seedanceDraftFinal"])
@@ -294,6 +319,9 @@ def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estim
                 raise SystemExit("Use type only with an audio reference assetId")
 
     model_id = model["id"]
+    if model_id == _settings.BANANA3_IMAGE_MODEL:
+        _validate_banana3_image(payload, model)
+        return
     if kling_image:
         prompt = payload.get("prompt", "").strip()
         ascii_count = sum(ord(character) < 128 for character in prompt)
@@ -441,6 +469,21 @@ def normalize_generation_request(kind: str, payload: dict[str, Any], *, for_esti
         del normalized["model"]
     if kind == "video" and "sourceDraftTaskUniqId" in normalized:
         validate_generation_request(kind, normalized)
+        return normalized
+    if kind == "image" and normalized.get("model") == _settings.BANANA3_IMAGE_MODEL:
+        mode = normalized.setdefault("mode", "reference")
+        if isinstance(normalized.get("resolution"), str):
+            normalized["resolution"] = normalized["resolution"].strip().upper()
+        if isinstance(normalized.get("prompt"), str):
+            normalized["prompt"] = normalized["prompt"].strip()
+        validate_generation_request(kind, normalized, for_estimate=for_estimate)
+        rules = find_model(_settings.BANANA3_IMAGE_MODEL)["modes"][mode]
+        normalized.setdefault("resolution", rules["resolutions"][0])
+        if mode == "upscale":
+            normalized.pop("prompt", None)
+            normalized.pop("aspectRatio", None)
+        elif mode == "layers_png":
+            normalized.setdefault("layerFormat", "png")
         return normalized
     if kind == "image" and normalized.get("model") == "dola-seedream-5-5-261028":
         if isinstance(normalized.get("size"), str):
