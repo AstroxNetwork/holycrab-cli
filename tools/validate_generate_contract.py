@@ -26,7 +26,7 @@ BANANA3_FILES = (
     "server/common/src/main/java/com/astrox/seedance/common/integration/moonrouter/MoonRouterService.java",
     "client/user-front/src/features/create-task/creationGenerationPreparation.ts",
 )
-MIGRATED_AUDIO15_DOC_TAGS = {"v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5"}
+MIGRATED_AUDIO15_DOC_TAGS = {"v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0"}
 WEBSITE_AUDIO15_DOC = "api-reference/docs-site/content/seed-audio-15.ts"
 
 # Only Seedance 4K implementation is overlaid on the independently pinned main.
@@ -268,6 +268,10 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
     kling_image = (generate_root / "client/user-front/src/utils/klingImage.ts").read_text(encoding="utf-8")
     minimax_image = (generate_root / "client/user-front/src/utils/minimaxImage.ts").read_text(encoding="utf-8")
     image += "\n" + minimax_image
+    qwen = (generate_root / "client/user-front/src/config/qwenImageModels.ts").read_text(encoding="utf-8")
+    image += "\n" + qwen
+    public_models = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/serialization/PublicTaskModel.java").read_text(encoding="utf-8")
+    wan_options = (generate_root / "client/user-front/src/config/wan3Models.ts").read_text(encoding="utf-8")
     video_options = (generate_root / "client/user-front/src/utils/generationOptions.ts").read_text(encoding="utf-8")
     task_api = (generate_root / "client/user-front/src/api/tasks.ts").read_text(encoding="utf-8")
     seed_audio = (generate_root / "client/user-front/src/utils/seedAudioRules.ts").read_text(encoding="utf-8")
@@ -299,18 +303,19 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
 
     model_ids = {row["id"] for group in ("videoModels", "imageModels", "audioModels") for row in manifest[group]}
     for model in model_ids - {"seed-audio-1.0"}:
-        if model.lower() not in (image + kling + agnes_options + seedance + minimax + agnes + controller + berry + happywan_service + magi_service).lower():
+        if model.lower() not in (image + kling + agnes_options + seedance + minimax + agnes + controller + berry + public_models + happywan_service + magi_service).lower():
             errors.append(f"Generate contract drift: model id missing: {model}")
 
     channel_options = (generate_root / "client/user-front/src/config/swatoModels.ts").read_text(encoding="utf-8")
     constants = typescript_constants(channel_options + video_options + happywan_options + agnes_options + kling + kling_image + minimax_image + image)
-    aliases = wan_model_aliases(controller)
+    aliases = wan_model_aliases(public_models)
+    require(controller, r'body.setModel\(PublicTaskModel.internalId\(body.getModel\(\)\)\)', "WAN ID translation", errors)
     options_match = re.search(r"VIDEO_MODEL_OPTIONS\s*=\s*\[(.*?)\]\s*as\s+const", video_options, re.DOTALL)
     generate_video_ids = option_model_ids(options_match.group(1), constants, errors) if options_match else set()
     generate_video_ids = {aliases.get(model, model) for model in generate_video_ids}
     snapshot_video_ids = {row["id"] for row in manifest["videoModels"]}
     version = runtime_version(cli_root)
-    if version in {"0.10.3", "0.10.4", "0.10.5"}:
+    if version in {"0.10.3", "0.10.4", "0.10.5", "0.11.0"}:
         errors.extend(validate_banana3(generate_root, manifest, controller))
     if not video_catalog_matches(generate_video_ids, snapshot_video_ids, version):
         errors.append("CLI snapshot drift: video model ids (missing in CLI: " + ", ".join(sorted(generate_video_ids - snapshot_video_ids)) + "; absent from Generate: " + ", ".join(sorted(snapshot_video_ids - generate_video_ids)) + ")")
@@ -322,6 +327,27 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
         if inline:
             generate_image_ids.update(option_model_ids(inline.group(1), constants, errors))
     generate_image_ids.update(typescript_array(minimax_image, "MINIMAX_IMAGE_MODELS"))
+    if image_options_match and "QWEN_IMAGE_MODELS.map" in image_options_match.group(1):
+        generate_image_ids.update(typescript_array(qwen, "QWEN_IMAGE_MODELS"))
+    fields = manifest["requestSchemas"]["qwenImage"]["properties"]
+    if (set(fields["model"]["enum"]) != set(typescript_array(qwen, "QWEN_IMAGE_MODELS"))
+            or (fields["n"]["minimum"], fields["n"]["maximum"]) != (1, 6)
+            or fields["imageAssetIds"]["maxItems"] != 3):
+        errors.append("CLI snapshot drift: Qwen Image models, count or references")
+    for preview in ("true", "false"):
+        require(controller, rf'MioRouterGenerationRequest.image\(body, {preview}\)', "Qwen Image request", errors)
+    service = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/MioRouterTaskService.java").read_text(encoding="utf-8")
+    image_branch = service.partition("private Prepared prepareImage(")[2].partition("\n    }")[0]
+    formats = re.search(r'!"READY".equals\(a.getMetadataStatus\(\)\) \|\| !Set.of\(([^)]+)\).contains\(format\)', image_branch)
+    for model in manifest["imageModels"]:
+        if model["id"] in fields["model"]["enum"]:
+            rules = model["materialRules"]
+            if (not formats or set(rules["image"]["formats"]) != set(re.findall(r'"([^"]+)"', formats[1]))
+                    or rules["unknownMetadataBlocksGeneration"] is not True):
+                errors.append("CLI snapshot drift: Qwen Image reference formats and metadata")
+    pricing = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/SeedAudio15Pricing.java").read_text()
+    hold = next(item["reservationSeconds"] for item in manifest["audioModels"] if item["id"] == "seed-audio-1.5")
+    require(pricing, rf'HOLD_DURATION_MS\s*=\s*{hold}_000;', "Seed Audio 1.5 hold", errors)
     snapshot_image_ids = {row["id"] for row in manifest["imageModels"]}
     if generate_image_ids != snapshot_image_ids:
         errors.append("CLI snapshot drift: image model ids")
@@ -433,12 +459,12 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
     errors.extend(validate_magi2(generate_root, manifest, controller))
     errors.extend(validate_material_contract(generate_root, cli_root, manifest))
     errors.extend(validate_release074(generate_root, manifest))
-    errors.extend(validate_wan(cli_root, manifest, controller, task_api, aliases))
+    errors.extend(validate_wan(cli_root, manifest, controller, wan_options, aliases))
     errors.extend(validate_kling_image(generate_root, manifest, controller))
     return errors
 
 
-def validate_wan(cli_root: Path, manifest: dict, controller: str, task_api: str,
+def validate_wan(cli_root: Path, manifest: dict, controller: str, wan_options: str,
                  aliases: dict[str, str]) -> list[str]:
     errors: list[str] = []
     settings = ast.parse((cli_root / "holycrab/scripts/holycrab_runtime/settings.py").read_text(encoding="utf-8"))
@@ -446,10 +472,9 @@ def validate_wan(cli_root: Path, manifest: dict, controller: str, task_api: str,
                    for target in node.targets if isinstance(target, ast.Name)}
     cli_aliases = ast.literal_eval(assignments["WAN_MODEL_ALIASES"])
     cli_routes = ast.literal_eval(assignments["GENERATION_ROUTES"])
-    frontend_mapping = re.search(r'const WAN3_API_MODEL_IDS\s*=\s*\{([^}]+)\}', task_api)
-    frontend_aliases = dict(re.findall(r"'([^']+)':\s*'([^']+)'", frontend_mapping[1])) if frontend_mapping else {}
+    frontend_ids = set(re.findall(r"'(wan3-[^']+)':\s*\[", wan_options))
     wan_schema = manifest["requestSchemas"].get("wanVideo", {}).get("properties", {})
-    if (len(aliases) != 4 or aliases != frontend_aliases or aliases != cli_aliases
+    if (len(aliases) != 4 or set(aliases.values()) != frontend_ids or aliases != cli_aliases
             or set(aliases.values()) != set(wan_schema.get("model", {}).get("enum", []))):
         errors.append("Generate contract drift: WAN public model mapping")
     if cli_routes.get("wanVideo") != ("/api/tasks/wan/freeze-credit", "/api/tasks/wan"):
@@ -494,7 +519,7 @@ def validate_kling_image(generate_root: Path, manifest: dict, controller: str) -
         errors.append("CLI snapshot drift: Kling Image request defaults")
     for route, handler in (("image-generation", "create"), ("image-generation/freeze-credit", "preview")):
         require(controller, rf'@PostMapping\("/{route}"\)\s*public [^{{]+'
-                rf'\{{[^{{}}]*\bif \(isKlingImage\(body\)\).*?klingImageTaskService\.{handler}\(',
+                rf'\{{(?:(?!@PostMapping).)*?\bif \(isKlingImage\(body\)\).*?klingImageTaskService\.{handler}\(',
                 "Kling Image " + handler + " route", errors)
     return errors
 
@@ -612,7 +637,7 @@ def record_evidence(record_path: Path, cli_root: Path, commit: str, expected_mai
     if record.get('version') == 'v0.7.4':
         if not overlays or overlays.get('seedance4k', {}).get('commit') != expected_4k or not expected_4k:
             raise ValueError('Seedance 4K evidence must match the independently verified branch SHA')
-    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5"} and overlays:
+    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0"} and overlays:
         raise ValueError("This CLI version requires a main-only source snapshot")
     if record["version"] in MIGRATED_AUDIO15_DOC_TAGS and website_audio15 is None:
         raise ValueError("Candidate evidence requires the migrated public Audio 1.5 documentation")
@@ -678,7 +703,7 @@ def main() -> int:
         elif args.ref:
             with immutable_source(args.generate_root.resolve(), args.ref,
                                   migrated_audio15_doc=website_audio15 is not None,
-                                  banana3=runtime_version(cli_root) in {"0.10.3", "0.10.4", "0.10.5"}) as (root, commit, inputs):
+                                  banana3=runtime_version(cli_root) in {"0.10.3", "0.10.4", "0.10.5", "0.11.0"}) as (root, commit, inputs):
                 errors = validate(root, cli_root, website_audio15=website_audio15)
                 if not errors and args.write_evidence:
                     record_evidence(args.write_evidence, cli_root, commit, args.expected_main_sha, inputs,

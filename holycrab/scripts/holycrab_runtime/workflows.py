@@ -298,11 +298,27 @@ def _reconcile(value):
                     if conflict:
                         row.update(state="failed", result={"state": "created", **conflict})
                         continue
-                row["state"] = "succeeded" if stage == 2 else "failed" if stage == 3 else "submitted"
-                if stage == 2:
+                blocker = results.video_blocker(task)
+                if stage == 3 or blocker == "expired":
+                    row["state"] = "failed"
+                elif stage == 2 and not blocker:
+                    row["state"] = "succeeded"
                     row["outputs"] = {"taskId": row["taskId"]}
+                else:
+                    row["state"] = "submitted"
             elif row["state"] == "running":
                 row["state"] = "unknown"
+        elif step["kind"] == "download" and row["state"] == "processing":
+            bind_account(value)
+            task_id = presentation.public_id(row["taskId"], "taskId")
+            task = transport.response_data(*transport.send("GET", "/api/tasks/" + task_id))
+            row["task"] = presentation.public_task_data(task)
+            blocker = results.video_blocker(task)
+            if blocker == "expired" or task.get("step") == 3:
+                row.update(state="failed", error="Video expired" if blocker else task.get("error"))
+            elif not blocker and task.get("step") == 2:
+                # Refresh is read-only: require another approved step before writing a file.
+                row["state"] = "pending"
         elif step["kind"] == "upload":
             bind_account(value)
             if row.get("uploadPlanId"):
@@ -414,6 +430,8 @@ def run_next(workflow_id, *, approval_id, confirmed, progress=None):
             else:
                 outcome = media.compose(request, confirmed=True, approval_hash=item["editPreview"]["approvalHash"])
                 row.update(state="succeeded", outputs={"output": outcome["output"], "files": [outcome["output"]]}, result=outcome)
+        except results.VideoTransferPending:
+            row.update(state="processing", taskId=request["taskId"])
         except (ValueError, OSError, SystemExit, KeyboardInterrupt, results.CommandInterrupted) as error:
             # Even pre-submit failures are explicit stops; a new approved revision is required.
             row["state"] = "unknown" if kind == "upload" or (row.get("attemptId") and state.attempt_exists(row["attemptId"])) else "failed"

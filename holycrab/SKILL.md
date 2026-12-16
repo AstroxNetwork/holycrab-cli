@@ -9,6 +9,8 @@ Use the installed `holycrab` CLI or its local MCP tools. Treat its versioned cap
 
 ## Creative requests
 
+CLI 0.11.0 adds Qwen Image 3.0 and Pro. Check the current account catalog for access. Use `modelAvailableCredit` from the quote, not the account total, to assess affordability. For videos, continue polling the same task during `videoTransferPending`, download before `videoExpiresAt` and stop on `VIDEO_EXPIRED`. Never regenerate automatically.
+
 For any video, image, audio, storyboard or local editing request, select the guidance below before deciding parameters. Users can describe their goal naturally; they do not need to name a Skill. Read only the relevant guide and its linked references. Requires CLI 0.10.0 or later.
 
 - Video, ads, explainers, animation, music videos, short drama or multiple shots: [video workflow](references/creative/video.md).

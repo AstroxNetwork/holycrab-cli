@@ -193,6 +193,7 @@ def command_task_get(args: argparse.Namespace) -> int:
 
 def command_task_list(args: argparse.Namespace) -> int:
     query = _tasks.task_list_query(args.page, args.page_size, args.start_date, args.end_date, args.type,
+                                   time_zone=getattr(args, "time_zone", None),
                                    tag_id=getattr(args, "tag_id", None), untagged=getattr(args, "untagged", False),
                                    folder_id=getattr(args, "folder_id", None))
     _presentation.command_progress("Checking tasks for your HolyCrab account...")
@@ -206,6 +207,9 @@ def command_poll_task(args: argparse.Namespace) -> int:
     _tasks.validate_wait_limits(args.timeout, args.interval)
     _presentation.command_progress(f"Waiting for task {args.uniq_id}, up to {args.timeout:g} seconds. Ctrl+C stops only this local wait...")
     code, latest = _tasks.poll_task(args.uniq_id, args.timeout, args.interval, emit=True)
+    if code == 1 and isinstance(latest, dict) and _results.video_blocker(latest.get("data", latest)) == "expired":
+        args.video_expired = True
+        return code
     if code == 2:
         _presentation.print_result({"timedOut": True, "taskId": args.uniq_id,
                     "nextAction": _results.next_action("CONTINUE_QUERYING", "The local wait timed out; the task was not resubmitted. Query this same task again.", f"holycrab tasks get {args.uniq_id}")})
@@ -516,6 +520,7 @@ def build_parser() -> argparse.ArgumentParser:
     task_list.add_argument("--page-size", type=int, default=20)
     task_list.add_argument("--start-date", help="Inclusive start date in YYYY-MM-DD; requires --end-date")
     task_list.add_argument("--end-date", help="Inclusive end date in YYYY-MM-DD; requires --start-date")
+    task_list.add_argument("--time-zone", help="Interpret the inclusive dates in this IANA zone (e.g. America/New_York)")
     task_list.add_argument("--type", choices=["IMAGE", "VIDEO", "AUDIO", "TEXT"], help="Filter by task type")
     task_list.set_defaults(func=command_task_list)
     task_wait = tasks_sub.add_parser("wait")
@@ -653,6 +658,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def command_failure_feedback(args: argparse.Namespace) -> None:
+    if getattr(args, "video_expired", False):
+        return
     if args.func in {command_set_key, command_auth_status, command_credits_balance}:
         _presentation.command_progress("Check your connection and whether the API Key is enabled.\nNext:\n  holycrab setup\nDo not share your API Key in chat.")
     elif args.func in {command_task_get, command_poll_task, command_download}:
@@ -701,6 +708,7 @@ def main() -> int:
             _library.request(args.action, _library.cli_args(args))
         if args.func == command_task_list:
             _tasks.task_list_query(args.page, args.page_size, args.start_date, args.end_date, args.type,
+                                   time_zone=args.time_zone,
                                    tag_id=getattr(args, "tag_id", None), untagged=getattr(args, "untagged", False),
                                    folder_id=getattr(args, "folder_id", None))
         if args.func in {command_real_human_groups, command_real_human_assets}:
@@ -726,7 +734,8 @@ def main() -> int:
         if isinstance(error.code, int):
             return error.code
         print(f"Error: {_presentation.sanitize_text_for_output(str(error))}", file=sys.stderr)
-        command_failure_feedback(args)
+        if not isinstance(error, (_results.VideoExpired, _results.VideoTransferPending)):
+            command_failure_feedback(args)
         return 1
     except json.JSONDecodeError as error:
         print(f"Invalid JSON: {error}", file=sys.stderr)

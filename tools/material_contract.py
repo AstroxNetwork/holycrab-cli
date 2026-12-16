@@ -33,20 +33,33 @@ AUDITED_RULE_SOURCES.update({
     SERVER + "vo/SandGenerationReference.java": "5ad6fd0278b39dc7c5fa2b6eca64a2d996ffef6174722f74a8228c4530446499",
 })
 
-# d635f55b: exclusive image sources, model quotes, Banana results and HappyWan frames/TOS.
-AUDITED_RULE_SOURCES[SERVER + "controller/UserTaskController.java"] = "ec0e0df34aba1ff451fae95b810961649098cd4d3ca351e8122603c23d561141"
-AUDITED_RULE_SOURCES[SERVER + "serialization/TaskSerializer.java"] = "8bf31b4bc331d83df8e10f97fee705e0084e27ec97b0d04df2059084d01efc16"
-AUDITED_RULE_SOURCES[SERVER + "service/HappyWanTaskService.java"] = "63ed8c33c6bdd2e61f92e96618b11ab4c9e81cf455efa7ee9c418de8bc237447"
+# fdf4e11c: model routing, asset IDs, transfer state and duration-based settlement.
+AUDITED_RULE_SOURCES.update({
+    SERVER + "config/SeedanceCreditProperties.java": "7334021abf021ad2ac1b3a59c47ec02d9ffde14fb0019275fde8f13a00bbe5d3",
+    SERVER + "controller/UserTaskController.java": "77eec173f2160fdfb30c6600e53de41e7e2fec56981bf8914586815303dcb6d6",
+    SERVER + "service/DraftFinalGenerationService.java": "cea7594c378d193fe51a62ebb2445753610782c2f8363e6491ef9faf1baaa6a1",
+    SERVER + "service/UserTaskService.java": "c259811a9ce71504a5381622177f13ae2b00eb3b4f6b2de660b9ad00007cb7ec",
+    "server/user/src/main/resources/application.yml": "c470d8441efb9749c8252b1ac7df87d33cedcb43b6a7a95d9f533fec11e10dbb",
+    SERVER + "service/KlingImageTaskService.java": "255720fc98285358e7976c5fec4fa9794a8075eb36d60415a42b6abefb066f39",
+    SERVER + "serialization/TaskSerializer.java": "d4da7e07b6be9ac13fcfb9e1c0f5f1a80575cffdd9a5359f86cc192a7ba6a071",
+    SERVER + "service/HappyWanTaskService.java": "2c74a7b1e65f725cc7fd321b41e097b6bfa0c5d75bceb8362e3e316954e937c9",
+    SERVER + "service/SandTaskService.java": "74edbd42e535111499789c19520b8435499d7144f731c637fb10f60718015e0b",
+    SERVER + "service/MioRouterTaskService.java": "f89e28f577807c2607768249625252515dd63b541ad66b45a4e185aa6c75f12c",
+    SERVER + "vo/MioRouterGenerationRequest.java": "b9f8d69b0857dfbc01e97535dae155b238a7cfe868c4857879ad6b587074e007",
+    SERVER + "serialization/PublicTaskModel.java": "607c801e2237fd17c12882d3c7e50d430ad1b8fec08407ddf3b6344813105afe",
+    SERVER + "support/TaskTimeQuery.java": "15cb6ce52752932d8b0dc4870043e6700a9d6872269a82b93d93a30093b1104c",
+    SERVER + "service/SeedAudio15Pricing.java": "c3cb79b0c8a4a6534e31beca0b8e3323632097a9b58950dffd0cfd9c27a0e8f6",
+})
 
-AUDITED_DESCRIPTION_SHA256 = "ef5cef8a2c8867f9b1c9035121af7dfff1de78b027eac21b003a20aba37916c3"
+AUDITED_DESCRIPTION_SHA256 = "d19a754ee7fa2c8c9503abcb27fd963fdf097a8b263e675afd72a225a1db3054"
 
 
 SOURCE_FILES = tuple(dict.fromkeys(SOURCE_FILES + tuple(AUDITED_RULE_SOURCES)))
 
 
-def wan_model_aliases(controller: str) -> dict[str, str]:
-    mapping = re.search(r'private static void translateWanModel\([^)]*\)\s*\{.*?switch\s*\(body.getModel\(\)\)\s*\{([^}]*)\}', controller, re.S)
-    return {legacy: public for public, legacy in re.findall(r'case\s+"([^"]+)"\s*->\s*"([^"]+)"', mapping[1])} if mapping else {}
+def wan_model_aliases(source: str) -> dict[str, str]:
+    mapping = re.search(r'WAN_IDS\s*=\s*Map\.of\(([^;]+)\);', source)
+    return dict(re.findall(r'"([^"]+)",\s*"([^"]+)"', mapping[1])) if mapping else {}
 
 
 def validate_audited_material_pair(root: Path, manifest: dict) -> list[str]:
@@ -112,7 +125,7 @@ def validate_material_contract(root: Path, cli_root: Path, manifest: dict) -> li
         (r'videoSeconds.add\(BigDecimal.valueOf\(context.outputDuration\(\)\)\),\s*30', "Berry combined video/output duration"),
     ): require(server("service/TaskAssetValidator.java"), pattern, label)
     cli_models = {row["id"]: row for row in manifest["videoModels"]}
-    for model_id in wan_model_aliases(server("controller/UserTaskController.java")).values():
+    for model_id in wan_model_aliases(server("serialization/PublicTaskModel.java")).values():
         model = cli_models.get(model_id, {})
         resolutions = {"1080p", "2k", "4k"} if "-pro" in model_id else {"480p", "720p", "1080p"}
         if set(model.get("resolutions", [])) != resolutions or model.get("durationSeconds") != {"min": 2, "max": 30}:
@@ -131,6 +144,9 @@ def validate_material_contract(root: Path, cli_root: Path, manifest: dict) -> li
             if path == ".happyWanVideo.properties.references":
                 if value.get("maxItems") != 70 or "uniqueItems" in value:
                     errors.append("Material contract drift: HappyWan ordered reference limit")
+            elif path == ".qwenImage.properties.imageAssetIds":
+                if value.get("maxItems") != 3 or "uniqueItems" in value:
+                    errors.append("Material contract drift: Qwen Image reference limit")
             elif any(name in path for name in ("AssetIds", "references", "imageUrls")) and {"maxItems", "uniqueItems"} & set(value):
                 errors.append("Material contract drift: local material limit " + path)
             for key, child in value.items(): material_schema(child, path + "." + key)

@@ -280,8 +280,9 @@ def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estim
     if schema.get("additionalProperties") is False and unknown:
         raise SystemExit(f"Unsupported generation field: {sorted(unknown)[0]}")
     kling_image = model["id"] == "kling-image-4.0"
+    qwen = model["id"] in _settings.QWEN_IMAGE_MODELS
     missing = [name for name in schema.get("required", []) if name not in payload
-               and not (kling_image and for_estimate and name == "prompt")]
+               and not ((kling_image or qwen) and for_estimate and name == "prompt")]
     if missing:
         raise SystemExit(f"Missing required generation field: {missing[0]}")
     if kind == "audio" and isinstance(payload.get("references"), list):
@@ -374,6 +375,16 @@ def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estim
         if payload.get("imageAssetIds") and payload.get("imageUrls"): raise SystemExit("Use imageAssetIds or imageUrls, not both")
         if payload.get("disablePromptEnhanced") and (edit_mode or (not fixed and payload.get("aspectRatio","auto")=="auto")): raise SystemExit("Disabling enhancement requires text-to-image with concrete dimensions or ratio")
         return
+    if qwen:
+        if "prompt" in payload and not payload["prompt"].strip():
+            raise SystemExit("Qwen Image requires a nonblank prompt")
+        ids = payload.get("imageAssetIds", [])
+        if len(ids) > model["referenceLimits"]["images"] or any(not item.strip() for item in ids):
+            raise SystemExit("Use at most three nonblank imageAssetIds for Qwen Image")
+        if "size" in payload and "resolution" in payload:
+            raise SystemExit("Specify either size or resolution")
+        if "size" in payload and not re.fullmatch(allowed["size"]["pattern"], payload["size"]):
+            raise SystemExit("Qwen Image size must be 1K, 2K or WIDTHxHEIGHT")
     if kind == "image":
         if payload.get("imageAssetIds") and payload.get("imageUrls"):
             raise SystemExit("Use imageAssetIds or imageUrls, not both")
@@ -389,8 +400,9 @@ def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estim
                 pixels = width * height
                 if pixels < custom.get("minPixels", 1) or pixels > custom.get("maxPixels", 0):
                     raise SystemExit("Image custom size pixel count is outside the selected model limit")
-                if width <= 0 or height <= 0 or not 1 / 16 <= width / height <= 16:
-                    raise SystemExit("Image custom size aspect ratio must be between 1:16 and 16:1")
+                limit = 8 if qwen else 16
+                if width <= 0 or height <= 0 or max(width, height) > limit * min(width, height):
+                    raise SystemExit(f"Image custom size aspect ratio must be between 1:{limit} and {limit}:1")
                 multiple = custom.get("dimensionMultiple")
                 if type(multiple) is int and multiple > 1 and (width % multiple or height % multiple):
                     raise SystemExit(f"Image width and height must be multiples of {multiple}")
@@ -465,6 +477,13 @@ def normalize_generation_request(kind: str, payload: dict[str, Any], *, for_esti
     if not isinstance(payload, dict):
         raise SystemExit("Generation request must be an object")
     normalized = dict(payload)
+    if kind == "image" and normalized.get("model") in _settings.QWEN_IMAGE_MODELS:
+        if "resolution" in normalized and "size" not in normalized:
+            normalized["size"] = normalized.pop("resolution")
+        size = normalized.setdefault("size", "1K")
+        if isinstance(size, str):
+            normalized["size"] = size.strip().upper().replace("*", "x").replace("X", "x")
+        normalized.setdefault("n", 1)
     if kind == "audio" and normalized.get("model") == "seed-audio-1.0":
         del normalized["model"]
     if kind == "video" and "sourceDraftTaskUniqId" in normalized:

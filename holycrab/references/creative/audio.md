@@ -1,4 +1,6 @@
 # Audio creation
+
+All Seed Audio 1.5 modes reserve 30 billable seconds at submission. Show the live `frozenCredit` quote, not a fixed price. Final cost follows actual billable duration (combined output tracks for separation) and can differ from the reservation.
 Use for narration, reference-guided audio, video dubbing, video translation and stem separation. Read execution.md first.
 
 Preserve the approved wording, language, pronunciations and explicit voice/performance preferences. If the user asks you to write the script, keep factual claims grounded in their materials. Read long numbers and product names in a spoken form only when it preserves meaning. Estimate pacing against the available time; do not promise exact word-level alignment.

@@ -1,5 +1,7 @@
 # HolyCrab Agent Tools
 
+`v0.11.0` 支持 Qwen Image 3.0 和 Pro、视频转存等待与过期提示、按用户时区筛选任务。参见 [发布说明](.github/releases/v0.11.0.md)。
+
 这个仓库提供一套运行在用户电脑上的 HolyCrab 工具：
 
 - `holycrab` CLI：配置 API Key、查模型、估积分、发起真人授权、上传素材、创建和查询任务。

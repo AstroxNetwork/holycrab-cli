@@ -1,4 +1,6 @@
 # Video production
+
+At step 2, `videoTransferPending: true` means the video is still being copied. Poll the same task. Download before `videoExpiresAt` and stop on expiry. A returned `lastFrameUrl` can be downloaded separately with `--last-frame`; it is not the video.
 Use for product ads, social clips, image animation, scripts and multi-shot videos. Read execution.md before any API call and workflows.md for multiple tasks.
 
 Understand the user's result: product/message, audience, placement, length, aspect ratio, materials, sound and budget if supplied. Ask only for missing decisions that change the result. Preserve explicit choices, including model, silence, identity and only-planning requests. Do not ask the user to write prompts.

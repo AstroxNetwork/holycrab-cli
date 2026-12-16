@@ -55,6 +55,9 @@ VECTORS.append(('image', {'model':'dola-seedream-5-5-261028','prompt':'中文 �
 
 
 KLING_IMAGE = {'model': 'kling-image-4.0', 'prompt': '中文 🦀'}
+for model in ('qwen-image-3.0', 'qwen-image-3.0-pro'):
+    request = {'model': model, 'prompt': 'boat', 'imageAssetIds': ['a', 'b'], 'n': 2, 'size': '2k'}
+    VECTORS.append(('image', request, '/api/tasks/image-generation', {**request, 'size': '2K'}))
 KLING_DEFAULTS = {'resultType': 'single', 'n': 1, 'resolution': '2k', 'aspectRatio': 'auto'}
 VECTORS.append(('image', KLING_IMAGE, '/api/tasks/image-generation', {**KLING_IMAGE, **KLING_DEFAULTS}))
 
@@ -132,7 +135,7 @@ class HttpWorkflowTests(unittest.TestCase):
         return response['result'].get('structuredContent', {})
 
     def test_all_models_real_http_estimate_create_query_download(self):
-        self.assertEqual(len(VECTORS), 26)
+        self.assertEqual(len(VECTORS), 28)
         for index, (kind, request, route, normalized) in enumerate(VECTORS):
             with self.subTest(model=request.get('model', 'seed-audio-1.0')):
                 self.service.calls.clear()
@@ -507,7 +510,7 @@ class HttpWorkflowTests(unittest.TestCase):
                 self.assertIn(field, value, value)
                 if expected is not None: self.assertEqual(value[field], expected, value)
                 if name == 'generation_attempt_list': self.assertEqual(value[field][0]['attemptId'], 'tools')
-                if name == 'capabilities_list': self.assertEqual(len(value[field]), 30)
+                if name == 'capabilities_list': self.assertEqual(len(value[field]), 32)
                 if name == 'asset_upload_execute':
                     self.assertEqual(value[field][0]['assetUniqId'], 'asset1')
                     self.assertIsNone(value['failedOrUnknown'])

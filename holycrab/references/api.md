@@ -814,6 +814,14 @@ Use its MIME type to select the filename extension and
 `holycrab download TASK_ID --index 0 --output layer_0.png` to save one file.
 Older results can still provide `imageUrls`.
 
+## Qwen Image and task delivery (v0.11.0)
+
+Estimate with `POST /api/tasks/image-generation/freeze-credit`, then create once with `POST /api/tasks/image-generation` after approval. Example: `{"model":"qwen-image-3.0-pro","prompt":"A blue ceramic boat","size":"1536x1024","n":2,"imageAssetIds":["IMAGE_ID"]}`. Standard model: `qwen-image-3.0`. Omit references for text only. Use 0–3 owned IDs, no URLs. Set `n` to 1–6. `size` defaults to `1K`; `2K` or 262144–4194304 pixels with ratio 1:8–8:1 are supported. Save each result via `download TASK_ID --index 0 --output first.jpg`, then index 1, etc.
+
+`tasks list --start-date 2026-12-01 --end-date 2026-12-02 --time-zone America/New_York` uses inclusive local dates (MCP: `timeZone`). Install Python `tzdata` if IANA data is absent. Without the zone the original date query remains unchanged. When `videoTransferPending` is true, wait on the original task even at step 2. Download before `videoExpiresAt`; do not retry expired videos.
+
+For all Seed Audio 1.5 modes the reservation covers 30 billable seconds; settlement uses actual duration. Compare `frozenCredit` with `modelAvailableCredit` if returned, not total account credits.
+
 ## Library and output controls (v0.10.5)
 
 `asset_list` supports name, status, assetType, tags, page, pageSize and one of root, all or folderId. `tag_list` and `folder_list` accept kind asset or task. `generation_list` accepts folderId and either tagId or untagged and returns taskTags. Use decimal strings for folder and tag IDs. `generation_download` accepts lastFrame=true without index for a HappyWan last frame. account_get includes totalCredit when known. A model quote determines spendable credits.

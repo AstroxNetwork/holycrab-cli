@@ -23,6 +23,11 @@ def download_task(task_id: str, output: str, *, index: int | None = None, last_f
             raise SystemExit("No last frame is available for this task")
         urls = [frame]
     else:
+        blocker = _results.video_blocker(data)
+        if blocker == "expired":
+            raise _results.VideoExpired("Video expired; the video is no longer available for download")
+        if blocker == "transferring":
+            raise _results.VideoTransferPending(f"Video transfer in progress. Run holycrab tasks wait {task_id}; do not resubmit")
         urls = _results.task_output_urls(data)
     if not urls:
         raise SystemExit("This task has no downloadable URL yet")

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": {
     "name": "HolyCrab Public Capability Registry",
-    "version": "2026-12-11",
-    "publishedAt": "2026-12-11"
+    "version": "2026-12-17",
+    "publishedAt": "2026-12-17"
   },
   "requestSchemas": {
     "seedanceVideo": {
@@ -1102,6 +1102,19 @@
           "type": "integer",
           "minimum": 0
         }
+      }
+    },
+    "qwenImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "prompt"],
+      "properties": {
+        "model": {"type": "string", "enum": ["qwen-image-3.0", "qwen-image-3.0-pro"]},
+        "prompt": {"type": "string", "minLength": 1},
+        "size": {"type": "string", "default": "1K", "pattern": "^(?:[12]K|[0-9]{3,4}x[0-9]{3,4})$"},
+        "resolution": {"type": "string", "enum": ["1K", "2K"], "description": "Alias for size; omit when using size."},
+        "n": {"type": "integer", "minimum": 1, "maximum": 6, "default": 1},
+        "imageAssetIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 3}
       }
     },
     "seedream55Image": {
@@ -3887,6 +3900,34 @@
       "outputFormatSupported": false
     },
     {
+      "id": "qwen-image-3.0",
+      "label": "Qwen Image 3.0",
+      "requestSchemaRef": "qwenImage",
+      "sizes": ["1K", "2K"],
+      "customSize": {"minPixels": 262144, "maxPixels": 4194304, "minAspectRatio": "1:8", "maxAspectRatio": "8:1"},
+      "referenceLimits": {"images": 3},
+      "materialRules": {
+        "enforcedBy": "backend", "unknownMetadataBlocksGeneration": true,
+        "image": {
+          "formats": ["jpg", "jpeg", "png", "bmp", "webp", "tiff", "gif"]
+        }
+      }
+    },
+    {
+      "id": "qwen-image-3.0-pro",
+      "label": "Qwen Image 3.0 Pro",
+      "requestSchemaRef": "qwenImage",
+      "sizes": ["1K", "2K"],
+      "customSize": {"minPixels": 262144, "maxPixels": 4194304, "minAspectRatio": "1:8", "maxAspectRatio": "8:1"},
+      "referenceLimits": {"images": 3},
+      "materialRules": {
+        "enforcedBy": "backend", "unknownMetadataBlocksGeneration": true,
+        "image": {
+          "formats": ["jpg", "jpeg", "png", "bmp", "webp", "tiff", "gif"]
+        }
+      }
+    },
+    {
       "id": "dola-seedream-5-5-261028",
       "label": "Seedream 5.5",
       "requestSchemaRef": "seedream55Image",
@@ -4444,6 +4485,8 @@
     },
     {
       "id": "seed-audio-1.5",
+      "reservationSeconds": 30,
+      "settlement": "Actual billable duration; use the server quote for every operation.",
       "label": "Seed Audio 1.5",
       "requestSchemaRef": "seedAudio15",
       "modelFieldInRequest": true,

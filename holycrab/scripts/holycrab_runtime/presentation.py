@@ -265,6 +265,9 @@ def public_task_data(value: Any) -> Any:
         output["records"] = [public_task_data(item) for item in value["records"]]
         return output
     output = {key: value[key] for key in _settings.PUBLIC_TASK_FIELDS if key in value}
+    if _results.video_blocker(value):
+        output.pop("videoUrl", None)
+        output.pop("cdnUrl", None)
     if isinstance(value.get("lastFrameUrl"), str) and value["lastFrameUrl"].strip():
         output["lastFrameUrl"] = value["lastFrameUrl"]
     if isinstance(value.get("taskTags"), list):
@@ -374,6 +377,13 @@ def terminal_account_fields(account: dict[str, Any]) -> list[str]:
                                                   "rechargeCredit", "giftCredit", "targetedCredit", "modelTargetedCredit")))
 
 
+def terminal_task_status(item: dict[str, Any]) -> str:
+    blocker = _results.video_blocker(item)
+    if blocker:
+        return "Expired" if blocker == "expired" else "Transferring"
+    return terminal_status(item.get("state", item.get("step", item.get("status"))))
+
+
 def terminal_status(value: Any) -> str:
     statuses = {0: "Queued", 1: "Processing", 2: "Completed", 3: "Failed",
                 "UPLOADED": "Processing", "UPLOADING_TO_ARK": "Processing",
@@ -412,7 +422,7 @@ def terminal_record_list(value: dict[str, Any], view: str) -> list[str]:
     else:
         lines = terminal_table(title, ("ID", "Status", "Type" if view != "attempts" else "Task ID"), [
             [item.get("attemptId") or item.get("uniqId") or item.get("taskId"),
-             terminal_status(item.get("state", item.get("step", item.get("status")))),
+             terminal_task_status(item),
              item.get("taskId") if view == "attempts" else item.get("taskType", item.get("assetType"))]
             for item in records])
     if view == "tasks":
@@ -707,10 +717,11 @@ def format_terminal_result(value: Any, *, introduce_onboarding: bool = False, vi
         details = {key: value[key] for key in
                    ("uniqId", "name", "taskType", "assetType", "model", "progress", "duration", "resolution",
                     "draft", "draftExpiresAt", "sourceDraftTaskUniqId", "draftHdTaskUniqId",
+                    "videoTransferPending", "videoExpiresAt",
                     "ratio", "generateAudio", "frozenCredit", "textResult", "error", "durationSeconds",
                     "mediaFormat", "width", "height", "sizeBytes", "frameRate", "videoCodec", "audioCodec",
                     "metadataStatus", "metadataErrorCode", "metadataUpdatedAt") if key in value}
-        details["step"] = terminal_status(value["step"])
+        details["step"] = terminal_task_status(value)
         lines += terminal_fields(details)
         if "ready" not in value:
             # Public task tracks are already ordered and filtered. Their URLs

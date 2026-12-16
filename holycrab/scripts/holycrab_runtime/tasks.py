@@ -7,8 +7,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from . import library as _library
 from . import presentation as _presentation
 from . import results as _results
@@ -23,11 +24,14 @@ def validate_wait_limits(timeout: float, interval: float) -> None:
 
 def task_list_query(page: int, page_size: int, start: str | None, end: str | None,
                     task_type: str | None = None, *, tag_id: str | None = None,
-                    untagged: bool = False, folder_id: str | None = None) -> list[tuple[str, str]]:
+                    untagged: bool = False, folder_id: str | None = None,
+                    time_zone: str | None = None) -> list[tuple[str, str]]:
     if type(page) is not int or page < 1 or type(page_size) is not int or not 1 <= page_size <= 100:
         raise _results.CommandUsageError("page must be positive and pageSize must be between 1 and 100")
     if bool(start) != bool(end):
         raise _results.CommandUsageError("--start-date and --end-date must be supplied together")
+    if time_zone is not None and not (start and end and isinstance(time_zone, str) and time_zone.strip()):
+        raise _results.CommandUsageError("--time-zone requires an IANA zone and both dates")
     if start and end:
         for value in (start, end):
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
@@ -39,7 +43,19 @@ def task_list_query(page: int, page_size: int, start: str | None, end: str | Non
         if start > end:
             raise _results.CommandUsageError("start date must not be after end date")
     query = [("page", str(page)), ("pageSize", str(page_size))]
-    if start and end:
+    if start and end and time_zone is not None:
+        # The API stores Shanghai wall times. Convert the two midnights separately across DST.
+        try:
+            zone = timezone.utc if time_zone == "UTC" else ZoneInfo(time_zone)
+            shanghai = timezone(timedelta(hours=8)) if time_zone == "UTC" else ZoneInfo("Asia/Shanghai")
+            first = datetime.fromisoformat(start).replace(tzinfo=zone)
+            after = datetime.fromisoformat(end).replace(tzinfo=zone) + timedelta(days=1)
+            for key, boundary in (("startTime", first), ("endTime", after)):
+                query.append((key, boundary.astimezone(shanghai).replace(tzinfo=None).isoformat()))
+            query.append(("timeZone", time_zone))
+        except (ValueError, OverflowError, ZoneInfoNotFoundError) as error:
+            raise _results.CommandUsageError("Invalid date range or IANA time zone; install tzdata if zone data is missing") from error
+    elif start and end:
         query.extend((("startDate", start), ("endDate", end)))
     if task_type:
         if task_type not in {"IMAGE", "VIDEO", "AUDIO", "TEXT"}:
@@ -83,13 +99,16 @@ def poll_task(uniq_id: str, timeout: float, interval: float, *, emit: bool = Fal
         status, latest = _transport.send("GET", f"/api/tasks/{urllib.parse.quote(uniq_id, safe='')}")
         data = _transport.response_data(status, latest) if _results.response_ok(status, latest) else None
         step = data.get("step") if isinstance(data, dict) else None
-        state = (status, step)
+        blocker = _results.video_blocker(data)
+        state = (status, step, blocker)
         if emit and state != previous_state:
             _presentation.print_response(status, _presentation.public_task_response(latest))
             previous_state = state
         if not _results.response_ok(status, latest):
             return 1, latest
-        if step == 2:
+        if blocker == "expired":
+            return 1, latest
+        if step == 2 and not blocker:
             return 0, latest
         if step == 3:
             return 1, latest

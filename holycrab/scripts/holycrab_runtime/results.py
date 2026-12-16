@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import json
 import os
+from datetime import datetime, timezone
 from typing import Any
 
 
@@ -24,6 +25,14 @@ class ApiError(SystemExit):
 
 class CommandUsageError(ValueError):
     """A locally rejected argument, before any operation was attempted."""
+
+
+class VideoTransferPending(SystemExit):
+    """No file was opened; the original task can be queried again."""
+
+
+class VideoExpired(SystemExit):
+    """The original video can no longer be downloaded."""
 
 
 class OperationResult(dict):
@@ -108,8 +117,24 @@ def parse_image_files(value: Any) -> list[dict[str, Any]]:
     return sorted(files, key=lambda item: item["index"])
 
 
+def video_blocker(data: Any) -> str | None:
+    if not isinstance(data, dict) or data.get("step", 2) != 2:
+        return None
+    expires = data.get("videoExpiresAt")
+    if isinstance(expires, str):
+        try:
+            deadline = datetime.fromisoformat(expires.replace("Z", "+00:00"))
+            if deadline.tzinfo and deadline <= datetime.now(timezone.utc):
+                return "expired"
+        except ValueError:
+            pass
+    return "transferring" if data.get("videoTransferPending") is True else None
+
+
 def task_output_urls(data: Any) -> list[str]:
     if not isinstance(data, dict):
+        return []
+    if video_blocker(data):
         return []
     files = parse_image_files(data.get("imageFiles"))
     if files:
@@ -120,7 +145,7 @@ def task_output_urls(data: Any) -> list[str]:
     values: list[str] = []
     for key in ("videoUrl", "cdnUrl"):
         value = data.get(key)
-        if isinstance(value, str) and value:
+        if isinstance(value, str) and value and value not in values:
             values.append(value)
     image_urls = data.get("imageUrls")
     if isinstance(image_urls, list):
@@ -135,8 +160,17 @@ def task_next_action(task_id: str, step: Any, data: dict[str, Any]) -> dict[str,
         return next_action("WAIT_FOR_TASK", "This task is still processing. Wait for the same task; do not submit it again.",
                            f"holycrab tasks wait {task_id} --timeout 600")
     if step == 2:
+        blocker = video_blocker(data)
+        if blocker == "expired":
+            return next_action("VIDEO_EXPIRED", "The video has expired. Stop polling; do not resubmit automatically.", None)
+        if blocker == "transferring":
+            return next_action("WAIT_FOR_TASK", "Video transfer in progress. Wait for this same task; do not resubmit.",
+                               f"holycrab tasks wait {task_id} --timeout 600")
         if task_output_urls(data):
-            return next_action("CHOOSE_DOWNLOAD_DESTINATION", "The task completed. Choose a local destination before downloading its result.", None)
+            instruction = "The task completed. Choose a local destination before downloading its result."
+            if data.get("videoExpiresAt"):
+                instruction += f" Download before {data['videoExpiresAt']}."
+            return next_action("CHOOSE_DOWNLOAD_DESTINATION", instruction, None)
         if data.get("textResult"):
             return next_action("VIEW_TEXT_RESULT", "The task completed. Read the returned textResult.", None)
         return next_action("QUERY_TASK", "The task completed but no downloadable result was returned. Query this same task again.",

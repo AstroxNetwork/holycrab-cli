@@ -1,6 +1,12 @@
 # HolyCrab CLI 使用指南
 
 
+## v0.11.0 图片与视频交付
+
+用 `holycrab models show qwen-image-3.0-pro` 查看能力。标准版为 `qwen-image-3.0`。可传 0–3 个 `imageAssetIds`，`size` 支持 1K、2K 或 `1536x1024` 等自定义尺寸，`n` 为 1–6。按整批报价，按 `--index` 从 0 开始逐张下载。
+
+`holycrab tasks wait TASK_ID` 会等视频转存完成。请在 `videoExpiresAt` 前下载；视频过期后停止重试。`tasks list` 可在起止日期后追加 `--time-zone Asia/Tokyo`。Seed Audio 1.5 全模式预扣 30 秒，按实际计费时长结算。
+
 ## v0.10.5 素材库、积分与尾帧
 
 `holycrab credits balance` 显示订阅、充值、赠送、通用券、专用券和合计。普通可用积分 `credit` 已含通用券，`totalCredit` 另外计入专用券。生成时查看报价中的 `frozenCredit` 和该模型的 `modelAvailableCredit`。

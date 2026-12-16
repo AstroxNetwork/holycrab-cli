@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "0.10.5"
+VERSION = "0.11.0"
 SEED_AUDIO_15_MODEL = "seed-audio-1.5"
 
 
@@ -124,8 +124,10 @@ GENERATION_ROUTES = {
 HAPPYWAN_MODEL_IDS = ("happywan", "happywan-prime")
 
 BANANA3_IMAGE_MODEL = "gemini-nano-banana-3"
+QWEN_IMAGE_MODELS = ("qwen-image-3.0", "qwen-image-3.0-pro")
 
 MODEL_GENERATION_ROUTES = {
+    **dict.fromkeys(QWEN_IMAGE_MODELS, "imageGeneration"),
     BANANA3_IMAGE_MODEL: "imageGeneration",
     "magi-2": "magi2Video",
     **dict.fromkeys(HAPPYWAN_MODEL_IDS, "happyWanVideo"),
@@ -225,6 +227,8 @@ PUBLIC_TASK_FIELDS = (
     "ratio",
     "generateAudio",
     "videoUrl",
+    "videoTransferPending",
+    "videoExpiresAt",
     "imageUrls",
     "audioIds",
     "audioUrls",

@@ -68,12 +68,17 @@ def build(output, website=None):
     manifest = {"schemaVersion": 1, "version": catalog["version"], "minCliVersion": catalog["minCliVersion"], "packages": packages,
                 "cliBundle": {"download": f"/downloads/skills/{source.name}?v={release['version']}", "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}}
     (output / "catalog.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+    bundles = {row["name"] + ".skill": row["sha256"] for row in packages}
+    bundles[source.name] = manifest["cliBundle"]["sha256"]
+    checksums = output / "BUNDLE-SHA256SUMS"
+    checksums.write_text("".join(f"{bundles[name]}  {name}\n" for name in sorted(bundles)), encoding="ascii")
     if website:
         shutil.copyfile(source, website / "public/downloads/skills" / source.name)
         shutil.copyfile(output / "catalog.json", website / "public/downloads/skills/catalog.json")
+        shutil.copyfile(checksums, website / "public/downloads/skills" / checksums.name)
         destination = website / "src/app/skills/catalog.json"
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(output / "catalog.json", destination)
+        if destination.is_file():
+            shutil.copyfile(output / "catalog.json", destination)
     return manifest
 
 

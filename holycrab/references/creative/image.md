@@ -1,6 +1,8 @@
 # Product and creative images
 Use for product listing images, lifestyle scenes, campaign visuals and reference frames. Read execution.md first.
 
+For Qwen Image 3.0 or Pro (CLI 0.11.0+), use `qwen-image-3.0` or `qwen-image-3.0-pro`, a nonblank `prompt`, `size` (1K, 2K or e.g. 1536x1024) and `n` (1–6). Use 0–3 owned `imageAssetIds`, never URLs. Estimate the full batch once and download each returned image by zero-based index.
+
 Identify the deliverable, dimensions/format if specified, background, product identity and text that must be exact. Use the user's selected photos as identity references. Keep distinguishing proportions, labels and materials; ask when a visible product detail cannot be inferred. Never invent specifications or endorsements.
 
 Separate subject, composition, environment, light, style and required exclusions. Add only details that improve the brief, not generic quality adjectives. Query the selected model schema and accepted reference fields; do not copy model limits from a prompt guide. Use only one source per request, imageAssetIds or imageUrls. The service owns material validation.
