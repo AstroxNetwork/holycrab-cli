@@ -9,13 +9,13 @@
     "baselineCommit": "01a7aae573b72d77a1cd6d8ded83cbde8396d221",
     "notes": "Ken explicitly approved reusing v0.11.0 for the unchanged real-person authorization and upload flow. Shared changes add Seedance 2.6, MiniMax (Olares), H3 Upscale, per-account model_capabilities narrowing, and task generationMode projection; production Seedance 2.6 generation and download verified live."
   },
-  "candidateSha256": "08f1c6e53068a5feff0a693748134748238e3c0e0da624120e88d8c065e38566",
+  "candidateSha256": "0d34f31fdc8332d796a1b640d8fd36d591f3d860e9bced22465647c0eba10123",
   "generateContractCheck": {
     "status": "passed",
     "mode": "local-immutable-main",
     "verifiedMainCommit": "6e825c92ecae74d0770d7b92e267773a6eeceeae",
-    "verifiedAt": "2026-12-21T08:19:35.258129+00:00",
-    "candidateSha256": "08f1c6e53068a5feff0a693748134748238e3c0e0da624120e88d8c065e38566",
+    "verifiedAt": "2026-12-21T08:46:47.285715+00:00",
+    "candidateSha256": "0d34f31fdc8332d796a1b640d8fd36d591f3d860e9bced22465647c0eba10123",
     "sourceFiles": {
       "client/user-front/src/api/tasks.ts": "dd3fc16a59c7eeefb92a30942f5650a07a8281022ceb1c7492135b77bbb4ccac",
       "client/user-front/src/config/happywanModels.ts": "95b9d3707beb5fef31aa9857363690335939d2f0c8361682acf54b94c87e474a",
@@ -83,6 +83,6 @@
       "path": "api-reference/docs-site/content/seed-audio-15.ts",
       "sha256": "80f86804c76d40015766be48a60cb9befd1a0150774a9752efb3effebd92e7be"
     },
-    "evidenceSha256": "ad2b6a846fa1eac454350b2482c4cf6993fb3920fa908893d6264437b6e172c0"
+    "evidenceSha256": "7159884dcbd8c90d63108b2b8f0e8259b86b67063f1af5ae37cb879609b3d6c1"
   }
 }
