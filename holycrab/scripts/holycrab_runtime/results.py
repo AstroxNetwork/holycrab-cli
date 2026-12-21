@@ -61,7 +61,7 @@ def interrupted_mutation(instruction: str, *, command: str | None = None, **iden
 
 def attempt_next_action(record: dict[str, Any]) -> dict[str, Any]:
     task_id = record.get("taskId")
-    if isinstance(task_id, str) and re.fullmatch(r"[A-Za-z0-9]{1,64}", task_id):
+    if isinstance(task_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", task_id):
         return next_action("QUERY_TASK", "A task ID was recorded. Query that same task. Do not submit this attempt again.", f"holycrab tasks get {task_id}")
     if record.get("state") == "failed":
         return next_action("REVIEW_REJECTED_REQUEST", "The service rejected this request. Correct it, estimate again, and obtain new confirmation before using a new attempt.", None)

@@ -1,5 +1,7 @@
 # HolyCrab Agent Tools
 
+`v0.12.0` 新增 Seedance 2.6（视频模型首位）、MiniMax（Olares）文生视频、H3 视频超分、按账号动态收敛 `model_capabilities` 能力限制，以及任务列表/详情的 `generationMode` 生成模式字段。参见 [发布说明](.github/releases/v0.12.0.md)。
+
 `v0.11.0` 支持 Qwen Image 3.0 和 Pro、视频转存等待与过期提示、按用户时区筛选任务。参见 [发布说明](.github/releases/v0.11.0.md)。
 
 这个仓库提供一套运行在用户电脑上的 HolyCrab 工具：

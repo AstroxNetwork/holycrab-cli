@@ -5,7 +5,7 @@ import tempfile
 import time
 import urllib.parse
 from pathlib import Path
-from . import transport as _transport, results as _results, settings as _settings, presentation as _presentation
+from . import transport as _transport, results as _results, settings as _settings, presentation as _presentation, tasks as _tasks
 
 
 def download_task(task_id: str, output: str, *, index: int | None = None, last_frame: bool = False, force: bool = False, progress=None) -> dict:
@@ -13,9 +13,9 @@ def download_task(task_id: str, output: str, *, index: int | None = None, last_f
         raise _results.CommandUsageError("lastFrame cannot be combined with index")
     index = 0 if index is None else index
     progress = progress or (lambda message: None)
-    task_id = _presentation.public_id(task_id, "taskId")
+    task_id = _presentation.public_task_id(task_id, "taskId")
     progress(f"Checking downloadable results for task {task_id}...")
-    status, response = _transport.send("GET", f"/api/tasks/{urllib.parse.quote(task_id, safe='')}")
+    status, response = _tasks.fetch_task(task_id)
     data = _transport.response_data(status, response)
     if last_frame:
         frame = data.get("lastFrameUrl") if isinstance(data, dict) else None

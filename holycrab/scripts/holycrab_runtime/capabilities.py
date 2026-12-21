@@ -95,6 +95,51 @@ def all_models() -> list[dict[str, Any]]:
     return copy.deepcopy(output)
 
 
+def _apply_account_capabilities(model: dict[str, Any], override: dict[str, Any]) -> None:
+    """Narrow a bundled model capability with account-scoped backend limits."""
+    resolutions = override.get("resolutions")
+    if isinstance(resolutions, list) and all(isinstance(item, str) for item in resolutions):
+        allowed_res = {item.lower() for item in resolutions}
+        if isinstance(model.get("resolutions"), list):
+            model["resolutions"] = [item for item in model["resolutions"] if item.lower() in allowed_res]
+            schema_res = model.get("requestSchema", {}).get("properties", {}).get("resolution")
+            if isinstance(schema_res, dict) and isinstance(schema_res.get("enum"), list):
+                schema_res["enum"] = [item for item in schema_res["enum"] if item.lower() in allowed_res]
+    if isinstance(model.get("durationSeconds"), dict):
+        min_d, max_d = override.get("minDuration"), override.get("maxDuration")
+        if type(min_d) is int and min_d > model["durationSeconds"].get("min", 0):
+            model["durationSeconds"]["min"] = min_d
+        if type(max_d) is int and max_d < model["durationSeconds"].get("max", max_d):
+            model["durationSeconds"]["max"] = max_d
+    if isinstance(model.get("taskTypes"), list):
+        blocked_modes = {name for name in ("edit", "extend") if override.get(name) is False}
+        if blocked_modes:
+            model["taskTypes"] = [item for item in model["taskTypes"] if item not in blocked_modes]
+            if isinstance(model.get("forcedAdaptiveTaskTypes"), list):
+                model["forcedAdaptiveTaskTypes"] = [item for item in model["forcedAdaptiveTaskTypes"] if item not in blocked_modes]
+            if isinstance(model.get("sourceVideoRules"), dict):
+                for mode in blocked_modes:
+                    model["sourceVideoRules"].pop(mode, None)
+            schema_modes = model.get("requestSchema", {}).get("properties", {}).get("videoTaskType")
+            if isinstance(schema_modes, dict) and isinstance(schema_modes.get("enum"), list):
+                schema_modes["enum"] = [item for item in schema_modes["enum"] if item not in blocked_modes]
+    if override.get("draft") is False:
+        model["draftSupported"] = False
+        model.pop("draftResolution", None)
+        model.pop("finalRequestSchema", None)
+    if isinstance(model.get("referenceLimits"), dict):
+        for target_key, source_key in (
+            ("images", "maxImages"),
+            ("videos", "maxVideos"),
+            ("audio", "maxAudios"),
+            ("combinedAudioSeconds", "maxAudioDuration"),
+        ):
+            limit = override.get(source_key)
+            if type(limit) is int and limit >= 0:
+                current = model["referenceLimits"].get(target_key)
+                model["referenceLimits"][target_key] = min(current, limit) if type(current) is int else limit
+
+
 def capability_snapshot() -> dict[str, Any]:
     try:
         status, response, account = _tasks.query_account()
@@ -106,10 +151,19 @@ def capability_snapshot() -> dict[str, Any]:
     if not isinstance(disabled, list) or not all(isinstance(item, str) and item.strip() for item in disabled):
         raise ValueError("Could not read account information. Please retry.")
     hidden = {_canonical_model_id(item.strip()).casefold() for item in disabled}
+    raw_caps = account.get("model_capabilities") if isinstance(account, dict) else None
+    account_caps = {
+        _canonical_model_id(key.strip()).casefold(): value
+        for key, value in raw_caps.items()
+        if isinstance(key, str) and isinstance(value, dict)
+    } if isinstance(raw_caps, dict) else {}
     models = all_models()
     first = models[0] if models else {}
     models = [model for model in models if model["id"].casefold() not in hidden]
     for model in models:
+        override = account_caps.get(model["id"].casefold())
+        if override is not None:
+            _apply_account_capabilities(model, override)
         for name in ("requestSchema", "finalRequestSchema"):
             field = model.get(name, {}).get("properties", {}).get("model", {})
             if "enum" in field:
@@ -154,6 +208,7 @@ def _validate_schema_value(name: str, value: Any, rule: dict[str, Any]) -> None:
     matches = {
         "string": isinstance(value, str),
         "integer": type(value) is int,
+        "number": isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value),
         "boolean": type(value) is bool,
         "array": isinstance(value, list),
         "object": isinstance(value, dict),
@@ -168,8 +223,11 @@ def _validate_schema_value(name: str, value: Any, rule: dict[str, Any]) -> None:
         length = len(value.encode("utf-16-le", errors="surrogatepass")) // 2 if rule.get("lengthUnit") == "utf16" else len(value)
         if length < rule.get("minLength", 0) or length > rule.get("maxLength", math.inf):
             raise SystemExit(f"Generation field {name} has an invalid length")
-    if type(value) is int and (value < rule.get("minimum", -math.inf) or value > rule.get("maximum", math.inf)):
-        raise SystemExit(f"Generation field {name} is out of range")
+        if isinstance(rule.get("pattern"), str) and not re.fullmatch(rule["pattern"], value):
+            raise SystemExit(f"Generation field {name} has an invalid format")
+    if (type(value) is int or (expected == "number" and isinstance(value, (int, float)) and not isinstance(value, bool))):
+        if value < rule.get("minimum", -math.inf) or value > rule.get("maximum", math.inf):
+            raise SystemExit(f"Generation field {name} is out of range")
     if isinstance(value, list):
         if len(value) > rule.get("maxItems", math.inf):
             raise SystemExit(f"Generation field {name} contains too many items")
@@ -299,6 +357,17 @@ def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estim
         if not re.fullmatch(allowed["aspectRatio"]["pattern"], payload.get("aspectRatio", model["defaults"]["aspectRatio"])):
             raise SystemExit("Magi-2 aspectRatio must contain two positive integers separated by ':'")
         _magi2_references(payload, model)
+        return
+
+    if model["id"] == _settings.MINIMAX_OLARES_MODEL:
+        if not payload["prompt"].strip():
+            raise SystemExit("MiniMax (Olares) requires a nonblank prompt")
+        return
+
+    if model["id"] == _settings.HOLYCRAB_H3_UPSCALE_MODEL:
+        asset_id = payload.get("videoAssetId", "")
+        if not asset_id.strip() or "://" in asset_id or asset_id.lstrip().lower().startswith("data:"):
+            raise SystemExit("H3 Upscale requires an uploaded videoAssetId")
         return
 
     if model["id"] in _settings.HAPPYWAN_MODEL_IDS:
@@ -564,6 +633,29 @@ def normalize_generation_request(kind: str, payload: dict[str, Any], *, for_esti
             normalized.pop("videoAssetIds", None)
             normalized["prompt"] = normalized["prompt"].strip()
             return normalized
+        if model_id == _settings.MINIMAX_OLARES_MODEL:
+            for field, default in model["defaults"].items():
+                normalized.setdefault(field, default)
+            if isinstance(normalized.get("prompt"), str):
+                normalized["prompt"] = normalized["prompt"].strip()
+            if for_estimate and not normalized.get("prompt"):
+                validate_generation_request(kind, dict(normalized, prompt="credit-estimate"), for_estimate=True)
+                normalized["prompt"] = "credit-estimate"
+                return normalized
+            validate_generation_request(kind, normalized, for_estimate=for_estimate)
+            return normalized
+        if model_id == _settings.HOLYCRAB_H3_UPSCALE_MODEL:
+            if isinstance(normalized.get("videoAssetId"), str):
+                normalized["videoAssetId"] = normalized["videoAssetId"].strip()
+            if isinstance(normalized.get("project"), str):
+                normalized["project"] = normalized["project"].strip()
+            scale = normalized.setdefault("scale", model["defaults"]["scale"])
+            if isinstance(scale, float) and scale in (2.0, 3.0):
+                normalized["scale"] = int(scale)
+            validate_generation_request(kind, normalized, for_estimate=for_estimate)
+            return normalized
+        if model_id == _settings.SEEDANCE_26_MODEL and normalized.get("ratio") == "source":
+            normalized["ratio"] = "adaptive"
         if model_id in {"MiniMax-H3-Highspeed", "MiniMax-H3-Lite"}:
             # Match the server's ratio defaults without duplicating material validation.
             frames = any(isinstance(normalized.get(key), str) and normalized[key].strip()

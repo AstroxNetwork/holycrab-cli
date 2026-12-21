@@ -277,7 +277,7 @@ def main(argv=None) -> int:
                   stage_env=website_env)
         else:
             check("website", reason="No --website-root provided; website examples were not verified")
-        check("generate-contract", [python, "tools/validate_generate_contract.py", str(arguments.generate_root.resolve()), *(["--ref", arguments.generate_ref] if arguments.generate_ref else []), *(['--seedance-4k-ref', arguments.seedance_4k_ref] if arguments.seedance_4k_ref else [])]
+        check("generate-contract", [python, "tools/validate_generate_contract.py", str(arguments.generate_root.resolve()), *(["--ref", arguments.generate_ref] if arguments.generate_ref else []), *(["--website-root", str(arguments.website_root.resolve())] if arguments.website_root else []), *(['--seedance-4k-ref', arguments.seedance_4k_ref] if arguments.seedance_4k_ref else [])]
               if arguments.generate_root else None, "No --generate-root provided; current backend contract was not verified")
         check("baseline-upgrade", [python, "tests/local_lifecycle_smoke.py", "--baseline-source", str(arguments.baseline_source.resolve())]
               if arguments.baseline_source else None, "No --baseline-source provided; an actual previous release was not exercised")

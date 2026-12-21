@@ -8,7 +8,7 @@ import re
 import time
 import uuid
 from pathlib import Path
-from . import state, generation, capabilities, transport, results, presentation, uploads, real_human
+from . import state, generation, capabilities, transport, results, presentation, uploads, real_human, tasks
 
 KINDS = {"image", "video", "audio", "upload", "download", "compose"}
 ACTIVE = {"running", "submitted", "processing"}
@@ -256,7 +256,7 @@ def estimate(workflow_id):
                 bind_account(value)
                 if set(request) - {"taskId", "output", "index", "force"}:
                     raise ValueError("Unknown download option")
-                presentation.public_id(request.get("taskId"), "taskId")
+                presentation.public_task_id(request.get("taskId"), "taskId")
                 if type(request.get("index", 0)) is not int or request.get("index", 0) < 0:
                     raise ValueError("Download index must be a nonnegative integer")
                 item["destination"] = media.output_path(request.get("output"), force=request.get("force", False))
@@ -288,7 +288,7 @@ def _reconcile(value):
                 if not row.get("taskId"):
                     row["state"] = "failed" if attempt.get("state") == "failed" else "unknown"
             if row.get("taskId"):
-                status, response = transport.send("GET", "/api/tasks/" + presentation.public_id(row["taskId"], "taskId"))
+                status, response = tasks.fetch_task(row["taskId"])
                 task = transport.response_data(status, response)
                 row["task"] = presentation.public_task_data(task)
                 stage = task.get("step") if isinstance(task, dict) else None
@@ -310,8 +310,8 @@ def _reconcile(value):
                 row["state"] = "unknown"
         elif step["kind"] == "download" and row["state"] == "processing":
             bind_account(value)
-            task_id = presentation.public_id(row["taskId"], "taskId")
-            task = transport.response_data(*transport.send("GET", "/api/tasks/" + task_id))
+            task_id = presentation.public_task_id(row["taskId"], "taskId")
+            task = transport.response_data(*tasks.fetch_task(task_id))
             row["task"] = presentation.public_task_data(task)
             blocker = results.video_blocker(task)
             if blocker == "expired" or task.get("step") == 3:

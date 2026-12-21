@@ -90,13 +90,29 @@ def query_account(*, api_key: str | None = None) -> tuple[int, Any, dict[str, An
 
 
 
+def fetch_task(task_id: str) -> tuple[int, Any]:
+    task_id = _presentation.public_task_id(task_id, "taskId")
+    encoded = urllib.parse.quote(task_id, safe="")
+    status, response = _transport.send("GET", f"/api/tasks/{encoded}")
+    not_found = status == 404 or (isinstance(response, dict) and response.get("code") == 404)
+    if not_found:
+        h3_status, h3_response = _transport.send("GET", f"/api/tasks/holycrab-h3/tasks/{encoded}")
+        if _results.response_ok(h3_status, h3_response):
+            status, response = h3_status, h3_response
+    if _results.response_ok(status, response) and isinstance(response, dict) and isinstance(response.get("data"), dict):
+        data = response["data"]
+        if "task_id" in data and "step" not in data:
+            return status, {**response, "data": _presentation.normalize_h3_upscale_task(data)}
+    return status, response
+
+
 def poll_task(uniq_id: str, timeout: float, interval: float, *, emit: bool = False) -> tuple[int, Any]:
     validate_wait_limits(timeout, interval)
     deadline = time.monotonic() + timeout
     latest: Any = None
     previous_state: Any = object()
     while True:
-        status, latest = _transport.send("GET", f"/api/tasks/{urllib.parse.quote(uniq_id, safe='')}")
+        status, latest = fetch_task(uniq_id)
         data = _transport.response_data(status, latest) if _results.response_ok(status, latest) else None
         step = data.get("step") if isinstance(data, dict) else None
         blocker = _results.video_blocker(data)

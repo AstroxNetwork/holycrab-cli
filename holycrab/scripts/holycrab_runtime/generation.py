@@ -38,8 +38,8 @@ def generation_endpoints(kind: str, payload: dict[str, Any]) -> tuple[str, str]:
 
 
 def generation_body(payload: dict[str, Any]) -> dict[str, Any]:
-    # Sand selects its single model through the endpoint. Keep the CLI selector in the approval hash.
-    if payload.get("model") == "magi-2":
+    # Sand and H3 Upscale select their single model through the endpoint. Keep the CLI selector in the approval hash.
+    if payload.get("model") in {"magi-2", _settings.HOLYCRAB_H3_UPSCALE_MODEL}:
         return {field: value for field, value in payload.items() if field != "model"}
     return payload
 
@@ -53,11 +53,16 @@ def canonical_request_hash(kind: str, payload: dict[str, Any]) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def extract_task_id(response: Any) -> str | None:
+def extract_task_id(response: Any, *, allow_h3: bool = False) -> str | None:
     data = response.get("data") if isinstance(response, dict) else None
     if isinstance(data, dict):
         value = data.get("uniqId") or data.get("taskId")
-        return value if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9]{1,64}", value) else None
+        if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9]{1,64}", value):
+            return value
+        if allow_h3:
+            h3_id = data.get("task_id")
+            if isinstance(h3_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", h3_id):
+                return h3_id
     return None
 
 
@@ -278,7 +283,8 @@ def _create_generation(kind: str, payload: dict[str, Any], *, confirmed: bool, a
             },
         }
 
-    task_id = extract_task_id(response)
+    is_h3_upscale = create_endpoint == "/api/tasks/holycrab-h3/upscale"
+    task_id = extract_task_id(response, allow_h3=is_h3_upscale)
     if task_id is None:
         return generation_unknown(
             selected_attempt,
@@ -291,12 +297,15 @@ def _create_generation(kind: str, payload: dict[str, Any], *, confirmed: bool, a
         _state.update_attempt(selected_attempt, state="created", taskId=task_id, httpStatus=status)
     except (OSError, SystemExit):
         saved = False
+    raw_data = _transport.response_data(status, response)
+    if is_h3_upscale and isinstance(raw_data, dict) and "task_id" in raw_data and "uniqId" not in raw_data:
+        raw_data = _presentation.normalize_h3_upscale_task(raw_data)
     result = {
         "attemptId": selected_attempt,
         "taskId": task_id,
         "state": "created",
         "estimate": estimate["estimate"],
-        "response": _presentation.public_task_data(_transport.response_data(status, response)),
+        "response": _presentation.public_task_data(raw_data),
         "nextAction": _results.next_action("WAIT_FOR_TASK", "The task was created. Wait for this same task; do not submit it again.",
                                   f"holycrab tasks wait {task_id} --timeout 600"),
     }

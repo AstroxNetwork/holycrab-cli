@@ -51,7 +51,25 @@ AUDITED_RULE_SOURCES.update({
     SERVER + "service/SeedAudio15Pricing.java": "c3cb79b0c8a4a6534e31beca0b8e3323632097a9b58950dffd0cfd9c27a0e8f6",
 })
 
-AUDITED_DESCRIPTION_SHA256 = "d19a754ee7fa2c8c9503abcb27fd963fdf097a8b263e675afd72a225a1db3054"
+# 6e825c92: Seedance 2.6, MiniMax (Olares), H3 Upscale, per-account model_capabilities, DB pricing and task mode projection.
+AUDITED_RULE_SOURCES.update({
+    SERVER + "config/SeedanceCreditProperties.java": "f7f694cb237e5d843ec01574c492e87e24335f54a424f7f73dec74a00e54159f",
+    SERVER + "controller/UserTaskController.java": "3e45b25f1963aea944d07b96994702c1316deac37588de9ef4afe3f222d209dd",
+    SERVER + "service/AssetRuleValidator.java": "5b2712a5b1504a6c0633d97db738578e15eab3e82ca36f4911587917eed85f92",
+    SERVER + "service/DraftFinalGenerationService.java": "f03e5304c5ae625290ad08b87adc3a5d8eafe88782e5f92b4bd6e186f72b0b6a",
+    SERVER + "service/SeedanceGenerationRequestValidator.java": "11f03f13381cad7aa652149d72f2bb7b7fc63b56433f42a24224fdde339eaa96",
+    SERVER + "service/TaskAssetValidator.java": "606139ff8175bd1c923049288cf329ccc9214b678cf45d68fadd5aa5c6641a9e",
+    SERVER + "service/UserTaskService.java": "f0f1efd00144c3a0ca7f87e00599304506be090c1babe066d2aa09c01459399b",
+    "server/user/src/main/resources/application.yml": "d45689cb09b61cd15df85db588622a09b2298f2c6f6a6f3b677d063e26953916",
+    SERVER + "service/KlingImageTaskService.java": "1a2003c1afb75f7023461351ae96dbf72843905c1ec0f1ea79c21f05265d085d",
+    SERVER + "serialization/TaskSerializer.java": "d9846123b270f9ef0a3a74313adab3571d146654fb6a36950a0bfa68df8ae185",
+    SERVER + "service/HappyWanTaskService.java": "a1904f261bc5dc8cc8a640cb6ba44d5c20b2cd258933fb996bf5f80057f30ad9",
+    SERVER + "service/SandTaskService.java": "20fe2dc5c6b437790f335647ea24fc25e6da0c3ff8993330c4a8cf69924c126c",
+    SERVER + "service/MioRouterTaskService.java": "9119f85a83c5491976b4c42775528cefe9d1e3cde5e784a0080f7fc4bcda5c9d",
+    SERVER + "service/SeedAudio15Pricing.java": "2a172d0f9d545e7586e81f26f8a4eb446ba35a546299c62a22b91846917716df",
+})
+
+AUDITED_DESCRIPTION_SHA256 = "aea3e749013d52ad2a8c34230c9fd2a3ab3b8e457be60a9b7ba7262a90e21b05"
 
 
 SOURCE_FILES = tuple(dict.fromkeys(SOURCE_FILES + tuple(AUDITED_RULE_SOURCES)))

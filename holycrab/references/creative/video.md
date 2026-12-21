@@ -1,6 +1,6 @@
 # Video production
 
-At step 2, `videoTransferPending: true` means the video is still being copied. Poll the same task. Download before `videoExpiresAt` and stop on expiry. A returned `lastFrameUrl` can be downloaded separately with `--last-frame`; it is not the video.
+At step 2, `videoTransferPending: true` means the video is still being copied. Poll the same task. Download before `videoExpiresAt` and stop on expiry. A returned `lastFrameUrl` can be downloaded separately with `--last-frame`; it is not the video. Tasks running past the backend's 30-minute timeout fail automatically and refund frozen credits; never resubmit automatically. Task list and detail responses include `generationMode` (and `scale` for H3 Upscale) when applicable.
 Use for product ads, social clips, image animation, scripts and multi-shot videos. Read execution.md before any API call and workflows.md for multiple tasks.
 
 Understand the user's result: product/message, audience, placement, length, aspect ratio, materials, sound and budget if supplied. Ask only for missing decisions that change the result. Preserve explicit choices, including model, silence, identity and only-planning requests. Do not ask the user to write prompts.
@@ -20,3 +20,5 @@ Example: “Use this product photo for a 15-second vertical ad, no voiceover.”
 For Kling, use its reference roles and preserve prompt @IDs. Audio references are prepared by the backend; estimate then submit the video normally, without a separate voice workflow. For Seedance 2.5 drafts, use 480p with draft:true, review the result, then separately estimate and confirm the 1080p final from sourceDraftTaskUniqId. A workflow final can reference the draft step's taskId; keep each stage's cost approval separate.
 
 For HappyWan and HappyWan Prime, select `happywan` or `happywan-prime`. Make a 2–45 second clip from a prompt, first/last frames, or ordered image, video and audio references. Choose Prime for faster iteration. Use `audio: false` for a silent clip. Query the model schema for edit/extend, then quote the exact input before creating.
+
+For Seedance 2.6, select `dreamina-seedance-2-6-261215` (720p/1080p/4k, no 480p or draft, reference/frames/edit/extend). For MiniMax (Olares), select `minimax-olares` for text-to-video (4–15s, no assets or custom resolution). For H3 video upscaling, select `holycrab-h3-upscale` with an uploaded `videoAssetId` and `scale` (1.5, 2, or 3). Always query account capabilities first because per-account channel limits may narrow available resolutions, modes or reference totals.

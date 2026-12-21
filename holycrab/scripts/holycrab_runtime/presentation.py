@@ -251,6 +251,135 @@ def public_account_response(response: Any) -> Any:
     return public_envelope(response, public_account_data)
 
 
+_SINGLE_MODE_VIDEO_MODELS = frozenset({
+    "magi-2",
+    _settings.MINIMAX_OLARES_MODEL,
+    _settings.HOLYCRAB_H3_UPSCALE_MODEL,
+    "legacy-video",
+})
+
+
+def is_h3_upscale_task_id(task_id: str) -> bool:
+    return isinstance(task_id, str) and ("-" in task_id or "_" in task_id) and bool(re.fullmatch(r"[A-Za-z0-9_-]{1,128}", task_id))
+
+
+def public_task_id(value: Any, label: str = "taskId") -> str:
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value):
+        raise ValueError(f"{label} must contain 1-128 letters, digits, underscores or hyphens")
+    return value
+
+
+def normalize_h3_upscale_task(raw: dict[str, Any]) -> dict[str, Any]:
+    task_id = raw.get("task_id")
+    status = str(raw.get("status") or "").strip().lower()
+    step = {
+        "queued": 0, "pending": 0,
+        "running": 1, "processing": 1,
+        "completed": 2, "succeeded": 2, "done": 2,
+        "failed": 3, "rejected": 3, "error": 3, "cancelled": 3,
+    }.get(status, 1)
+    normalized: dict[str, Any] = {
+        "uniqId": task_id,
+        "taskId": task_id,
+        "taskType": "VIDEO",
+        "model": _settings.HOLYCRAB_H3_UPSCALE_MODEL,
+        "step": step,
+        "status": status or None,
+    }
+    file_url = raw.get("file")
+    if isinstance(file_url, str) and file_url.strip().startswith("https://"):
+        normalized["videoUrl"] = file_url.strip()
+    error = raw.get("error")
+    if isinstance(error, str) and error.strip():
+        normalized["error"] = error.strip()
+    return normalized
+
+
+def _parse_task_request(raw: Any) -> dict[str, Any] | None:
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, str) and raw.strip():
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            return None
+        return parsed if isinstance(parsed, dict) else None
+    return None
+
+
+def _nonempty_str(value: Any) -> str | None:
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def _extract_task_mode_fields(value: dict[str, Any]) -> dict[str, Any]:
+    extra: dict[str, Any] = {}
+    request = _parse_task_request(value.get("request"))
+    task_type = str(value.get("taskType") or "").upper()
+    model = str(value.get("model") or (request.get("model") if request else "") or "").strip()
+
+    if model == _settings.HOLYCRAB_H3_UPSCALE_MODEL:
+        scale = value.get("scale") if "scale" in value else (request.get("scale") if request else None)
+        if isinstance(scale, (int, float)) and not isinstance(scale, bool):
+            extra["scale"] = int(scale) if isinstance(scale, float) and scale.is_integer() else scale
+        return extra
+
+    if task_type == "AUDIO" or _nonempty_str(value.get("audioOperation")):
+        op = _nonempty_str(value.get("audioOperation")) or (_nonempty_str(request.get("operation")) if request else None)
+        if op:
+            extra["generationMode"] = op
+        return extra
+
+    if task_type == "IMAGE":
+        if request:
+            mode = _nonempty_str(request.get("mode")) or _nonempty_str(request.get("resultType"))
+            if mode:
+                extra["generationMode"] = mode
+        return extra
+
+    if model in _SINGLE_MODE_VIDEO_MODELS:
+        return extra
+
+    explicit = _nonempty_str(value.get("videoTaskType"))
+    if not explicit and request:
+        asset_inputs = request.get("assetInputs") if isinstance(request.get("assetInputs"), dict) else {}
+        explicit = (
+            _nonempty_str(request.get("videoTaskType"))
+            or _nonempty_str(asset_inputs.get("videoTaskType"))
+            or _nonempty_str(request.get("referenceTaskType"))
+        )
+    if explicit:
+        extra["videoTaskType"] = explicit
+        extra["generationMode"] = explicit
+        return extra
+
+    if request:
+        asset_inputs = request.get("assetInputs") if isinstance(request.get("assetInputs"), dict) else {}
+        has_frames = any(
+            _nonempty_str(source.get(key))
+            for source in (request, asset_inputs)
+            for key in ("firstFrameAssetId", "lastFrameAssetId", "firstFrameUrl", "lastFrameUrl")
+        )
+        has_source_video = any(
+            _nonempty_str(source.get(key))
+            for source in (request, asset_inputs)
+            for key in ("sourceVideoAssetId", "sourceVideoUrl")
+        )
+        if has_frames:
+            extra["videoTaskType"] = "frames"
+            extra["generationMode"] = "frames"
+        elif has_source_video:
+            duration = request.get("duration")
+            mode = "edit" if duration == -1 else "extend"
+            extra["videoTaskType"] = mode
+            extra["generationMode"] = mode
+        elif _nonempty_str(request.get("mode")):
+            extra["generationMode"] = _nonempty_str(request.get("mode"))
+        elif task_type == "VIDEO" and model:
+            extra["videoTaskType"] = "reference"
+            extra["generationMode"] = "reference"
+    return extra
+
+
 def public_task_data(value: Any) -> Any:
     if isinstance(value, list):
         return [public_task_data(item) for item in value]
@@ -265,6 +394,8 @@ def public_task_data(value: Any) -> Any:
         output["records"] = [public_task_data(item) for item in value["records"]]
         return output
     output = {key: value[key] for key in _settings.PUBLIC_TASK_FIELDS if key in value}
+    for key, mode_val in _extract_task_mode_fields(value).items():
+        output.setdefault(key, mode_val)
     if _results.video_blocker(value):
         output.pop("videoUrl", None)
         output.pop("cdnUrl", None)
@@ -280,7 +411,7 @@ def public_task_data(value: Any) -> Any:
         if output["audioTracks"]:
             output["audioUrls"] = [track["url"] for track in output["audioTracks"]]
     identifier = value.get("uniqId") or value.get("taskId")
-    if isinstance(identifier, str) and re.fullmatch(r"[A-Za-z0-9]{1,64}", identifier):
+    if isinstance(identifier, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", identifier):
         output["nextAction"] = _results.task_next_action(identifier, value.get("step"), output)
     return output
 
@@ -324,7 +455,8 @@ def terminal_label(key: str) -> str:
               "modelAvailableCredit": "Available for this model",
               "size": "Size", "bytes": "Bytes", "path": "Path", "step": "Status",
               "id": "ID", "output": "Path", "file": "Path", "h5Link": "Private link",
-              "qrPath": "QR image", "taskType": "Type", "assetType": "Type"}
+              "qrPath": "QR image", "taskType": "Type", "assetType": "Type",
+              "generationMode": "Mode", "videoTaskType": "Mode", "scale": "Scale"}
     return labels.get(key, re.sub(r"([a-z])([A-Z])", r"\1 \2", key).replace("_", " ").capitalize())
 
 
@@ -715,7 +847,7 @@ def format_terminal_result(value: Any, *, introduce_onboarding: bool = False, vi
     if "uniqId" in value and "step" in value:
         lines = ["Material status" if "ready" in value else "Task status"]
         details = {key: value[key] for key in
-                   ("uniqId", "name", "taskType", "assetType", "model", "progress", "duration", "resolution",
+                   ("uniqId", "name", "taskType", "assetType", "model", "generationMode", "scale", "progress", "duration", "resolution",
                     "draft", "draftExpiresAt", "sourceDraftTaskUniqId", "draftHdTaskUniqId",
                     "videoTransferPending", "videoExpiresAt",
                     "ratio", "generateAudio", "frozenCredit", "textResult", "error", "durationSeconds",

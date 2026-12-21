@@ -7,8 +7,11 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 SEED_AUDIO_15_MODEL = "seed-audio-1.5"
+SEEDANCE_26_MODEL = "dreamina-seedance-2-6-261215"
+MINIMAX_OLARES_MODEL = "minimax-olares"
+HOLYCRAB_H3_UPSCALE_MODEL = "holycrab-h3-upscale"
 
 
 DEFAULT_BASE_URL = "https://abgzfc.holycrab.ai"
@@ -118,6 +121,10 @@ GENERATION_ROUTES = {
         "/api/tasks/agnes-generation/freeze-credit",
         "/api/tasks/agnes-generation",
     ),
+    "holycrabH3Upscale": (
+        "/api/tasks/holycrab-h3/upscale/freeze-credit",
+        "/api/tasks/holycrab-h3/upscale",
+    ),
 }
 
 
@@ -130,12 +137,15 @@ MODEL_GENERATION_ROUTES = {
     **dict.fromkeys(QWEN_IMAGE_MODELS, "imageGeneration"),
     BANANA3_IMAGE_MODEL: "imageGeneration",
     "magi-2": "magi2Video",
+    MINIMAX_OLARES_MODEL: "minimaxVideo",
+    HOLYCRAB_H3_UPSCALE_MODEL: "holycrabH3Upscale",
     **dict.fromkeys(HAPPYWAN_MODEL_IDS, "happyWanVideo"),
     "kling-4.0": "klingVideo", "kling-4.0-flash": "klingVideo",
     "MiniMax-H3-Image": "imageGeneration", "MiniMax-H3-Image-Highspeed": "imageGeneration",
     "klingVideo": ("/api/tasks/kling-generation/freeze-credit", "/api/tasks/kling-generation"),
     **dict.fromkeys(WAN_MODEL_IDS, "wanVideo"),
     "kling-image-4.0": "imageGeneration",
+    SEEDANCE_26_MODEL: "seedanceVideo",
     "seedance-2-0": "seedanceVideo",
     "seedance-2-0-fast": "seedanceVideo",
     "seedance-2-0-mini": "seedanceVideo",
@@ -213,6 +223,7 @@ PUBLIC_ACCOUNT_FIELDS = ("username", "nickname", "credit", "subscriptionCredit",
 PUBLIC_TASK_FIELDS = (
     "draft", "draftExpiresAt", "sourceDraftTaskUniqId", "draftHdTaskUniqId",
     "imageSize", "imageResolution", "imageAspectRatio", "imageOutputFormat",
+    "audioOperation",
     "uniqId",
     "taskId",
     "taskType",
@@ -226,6 +237,9 @@ PUBLIC_TASK_FIELDS = (
     "resolution",
     "ratio",
     "generateAudio",
+    "videoTaskType",
+    "generationMode",
+    "scale",
     "videoUrl",
     "videoTransferPending",
     "videoExpiresAt",
@@ -309,6 +323,9 @@ REAL_HUMAN_EXTENSIONS = {"jpg", "jpeg", "png", "webp", "gif", "heic", "mp4", "mo
 
 
 ID_SCHEMA = {"type": "string", "pattern": "^[A-Za-z0-9]{1,64}$"}
+
+
+TASK_ID_SCHEMA = {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$"}
 
 
 ATTEMPT_ID_SCHEMA = {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$"}

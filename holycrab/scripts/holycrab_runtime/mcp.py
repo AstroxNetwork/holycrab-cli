@@ -131,7 +131,7 @@ CREATIVE_TOOLS = [
     real_human_tool("workflow_get", "Read a production record. refresh queries existing task and asset IDs and never resubmits work.", {"workflowId": _settings.ID_SCHEMA, "refresh": {"type": "boolean"}}, ("workflowId",)),
     real_human_tool("workflow_estimate", "Preview all currently ready steps, uploads and local outputs. readyCredits excludes deferred steps. Present the exact preview and obtain approval before workflow_run_next.", {"workflowId": _settings.ID_SCHEMA}, ("workflowId",), read_only=False),
     real_human_tool("workflow_run_next", "Execute one ready step from an approved current estimate. Paid writes use the one-shot ledger. Never automatically retry an uncertain step.", {"workflowId": _settings.ID_SCHEMA, "approvalId": _settings.ID_SCHEMA, "confirmed": {"type": "boolean"}}, ("workflowId", "approvalId", "confirmed"), read_only=False, destructive=True),
-    real_human_tool("generation_download", "Download one existing task output to an explicitly selected local path. Set lastFrame=true without index for only the HappyWan last frame. Existing files require force=true.", {"taskId": _settings.ID_SCHEMA, "output": {"type": "string"}, "index": {"type": "integer", "minimum": 0}, "lastFrame": {"type": "boolean"}, "force": {"type": "boolean"}}, ("taskId", "output"), read_only=False),
+    real_human_tool("generation_download", "Download one existing task output to an explicitly selected local path. Set lastFrame=true without index for only the HappyWan last frame. Existing files require force=true.", {"taskId": _settings.TASK_ID_SCHEMA, "output": {"type": "string"}, "index": {"type": "integer", "minimum": 0}, "lastFrame": {"type": "boolean"}, "force": {"type": "boolean"}}, ("taskId", "output"), read_only=False),
     real_human_tool("media_doctor", "Check local FFmpeg/FFprobe and subtitle/encoding support without installing anything.", {}),
     real_human_tool("media_compose", "Preview a local video timeline. To export the final MP4, present the preview then supply confirmed=true and its approvalHash. Supports trimming, canvas normalization, concatenation, narration, music and timed/imported subtitles; no speech recognition.", {"request": {"type": "object"}, "confirmed": {"type": "boolean"}, "approvalHash": {"type": "string"}}, ("request",), read_only=False, destructive=True),
 ]
@@ -261,8 +261,8 @@ def _mcp_tool_call(name: str, arguments: dict[str, Any]) -> Any:
             approved_credits=arguments.get("approvedCredits"),
         )
     if name == "generation_get":
-        task_id = _presentation.public_id(arguments.get("taskId"), "taskId")
-        status, response = _transport.send("GET", f"/api/tasks/{task_id}")
+        task_id = _presentation.public_task_id(arguments.get("taskId"), "taskId")
+        status, response = _tasks.fetch_task(task_id)
         return _presentation.public_task_data(_transport.response_data(status, response))
     if name == "generation_attempt_list":
         return {"attempts": _state.attempt_records()}

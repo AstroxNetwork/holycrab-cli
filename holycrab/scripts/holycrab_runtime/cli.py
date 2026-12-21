@@ -187,7 +187,7 @@ def command_attempts_get(args: argparse.Namespace) -> int:
 
 def command_task_get(args: argparse.Namespace) -> int:
     _presentation.command_progress(f"Checking task {args.uniq_id}...")
-    status, response = _transport.send("GET", f"/api/tasks/{urllib.parse.quote(args.uniq_id, safe='')}")
+    status, response = _tasks.fetch_task(args.uniq_id)
     return _presentation.print_response(status, _presentation.public_task_response(response))
 
 

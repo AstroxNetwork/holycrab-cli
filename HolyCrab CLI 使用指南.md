@@ -1,6 +1,16 @@
 # HolyCrab CLI 使用指南
 
 
+## v0.12.0 Seedance 2.6、账号动态能力、任务模式与 H3 新能力
+
+- **Seedance 2.6（视频模型首位）**：用 `holycrab models show dreamina-seedance-2-6-261215` 查看参数。支持 `720p / 1080p / 4k`（不支持 `480p` 与样片模式），支持 `reference / frames / edit / extend` 四种模式，参考视频与参考音频总时长分别计算（默认上限 30 秒，若账号渠道更严格会自动收敛）。
+- **按账号动态识别真实能力**：`models list` / `models show` 与 MCP `capabilities_list` / `capability_get` 会自动合并当前账号的 `model_capabilities` 限制（分辨率、时长、编辑/续拍开关、样片开关、图片/视频/音频数量及参考音频总时长上限），校验规则与网页端保持一致。
+- **任务列表/详情透出生成模式**：`tasks list` / `tasks get` 与 MCP 任务查询会返回 `generationMode`（如 `reference`、`frames`、`edit`、`extend`、`single`、`series`、`video_dubbing` 等；超分任务返回 `scale`）。
+- **MiniMax（Olares）与 H3 视频超分**：
+  - `minimax-olares`：纯文生视频（4–15 秒、8 种画幅比例，默认分辨率，不传参考素材）。
+  - `holycrab-h3-upscale`：传入已上传的 `videoAssetId` 与倍数 `scale`（`1.5 / 2 / 3`，默认 `2`），通过常规 `generate estimate` / `generate create --kind video`、`tasks wait` 与 `download` 完成超分与下载。
+- **超时保护**：后台执行超过 30 分钟的异常任务会自动标记失败并退回冻结积分；切勿自动重试。
+
 ## v0.11.0 图片与视频交付
 
 用 `holycrab models show qwen-image-3.0-pro` 查看能力。标准版为 `qwen-image-3.0`。可传 0–3 个 `imageAssetIds`，`size` 支持 1K、2K 或 `1536x1024` 等自定义尺寸，`n` 为 1–6。按整批报价，按 `--index` 从 0 开始逐张下载。

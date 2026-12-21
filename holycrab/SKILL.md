@@ -9,7 +9,7 @@ Use the installed `holycrab` CLI or its local MCP tools. Treat its versioned cap
 
 ## Creative requests
 
-CLI 0.11.0 adds Qwen Image 3.0 and Pro. Check the current account catalog for access. Use `modelAvailableCredit` from the quote, not the account total, to assess affordability. For videos, continue polling the same task during `videoTransferPending`, download before `videoExpiresAt` and stop on `VIDEO_EXPIRED`. Never regenerate automatically.
+CLI 0.12.0 adds **Seedance 2.6** (`dreamina-seedance-2-6-261215`, first video model), **MiniMax (Olares)** (`minimax-olares`), **H3 Upscale** (`holycrab-h3-upscale`), account-scoped `model_capabilities` narrowing, and task `generationMode` output. Check the current account catalog (`capabilities_list` / `holycrab models list|show`) for active models and account-specific resolution, duration, mode and reference limits (including reference audio total duration). Use `modelAvailableCredit` from the quote, not the account total, to assess affordability. For videos, continue polling the same task during `videoTransferPending`, download before `videoExpiresAt` and stop on `VIDEO_EXPIRED`. Tasks that exceed the backend's 30-minute execution timeout fail automatically and release frozen credits; review the returned failure and never regenerate automatically.
 
 For any video, image, audio, storyboard or local editing request, select the guidance below before deciding parameters. Users can describe their goal naturally; they do not need to name a Skill. Read only the relevant guide and its linked references. Requires CLI 0.10.0 or later.
 
@@ -62,6 +62,9 @@ Automatic checks use GitHub's latest stable release, cache successful checks for
 
 ## Current model additions
 
+- **Seedance 2.6** (`dreamina-seedance-2-6-261215`): first video model; supports `720p`, `1080p` and `4k` (no `480p`, no draft/sample), 4–30 seconds, `reference`/`frames`/`edit`/`extend` (`edit` uses `duration: -1`), and up to 30 images, 10 videos and 10 audio clips (50 total; video and audio combined limits are checked separately). `"source"` ratio normalizes to `"adaptive"`.
+- **MiniMax (Olares)** (`minimax-olares`): text-to-video only (`prompt`, `duration` 4–15s, `ratio` from 8 standard ratios); does not accept custom resolution or reference assets.
+- **H3 Upscale** (`holycrab-h3-upscale`): video upscaling from an uploaded `videoAssetId` with `scale` (`1.5`, `2`, `3`; default `2`), optional `crf` (14–28), `project` and `force`. Estimate and create through the video commands, then query/wait/download with the returned task ID.
 - HappyWan (`happywan`, `happywan-prime`) generates 2–45 second videos. Run `models show` for the ordered asset references, frame, edit and extend rules. Estimate and create through the video commands with the same request.
 - WAN 3.0 uses `wan3-stand`, `wan3-stand-pro`, `wan3-prime` and `wan3-prime-pro`. Legacy Berry IDs are accepted as inputs and may still appear on task or account records. Use the new IDs for new requests.
 - Kling Image 4.0 (`kling-image-4.0`) supports 2k/4k/8k, independent images or a related series, and owned reference images. Use `n` for single mode or `seriesAmount` for series mode. Estimate the selected resolution and output count before asking for confirmation.

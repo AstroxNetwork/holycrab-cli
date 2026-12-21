@@ -19,14 +19,14 @@ class CapabilityManifestTests(unittest.TestCase):
     def test_records_verified_platform_revision(self) -> None:
         self.assertEqual(self.manifest["schemaVersion"], 1)
         self.assertEqual(self.manifest["source"]["name"], "HolyCrab Public Capability Registry")
-        self.assertEqual(self.manifest["source"]["version"], "2026-12-17")
-        self.assertEqual(self.manifest["source"]["publishedAt"], "2026-12-17")
+        self.assertEqual(self.manifest["source"]["version"], "2026-12-21")
+        self.assertEqual(self.manifest["source"]["publishedAt"], "2026-12-21")
 
     def test_exposes_complete_public_request_schemas(self) -> None:
         schemas = self.manifest["requestSchemas"]
         self.assertEqual(
             set(schemas),
-            {"seedanceVideo", "minimaxVideo", "minimaxMaxVideo", "minimaxHighspeedVideo", "minimaxLiteVideo", "agnesVideo", "agnesImage", "imageGeneration", "audioGeneration", "seedAudio15", "magi2Video", "happyWanVideo", "wanVideo", "klingImage", "klingVideo", "klingFlashVideo", "minimaxImage", "minimaxImageHighspeed", "seedanceDraftFinal", "seedream55Image", "banana3Image", "qwenImage"},
+            {"seedanceVideo", "minimaxVideo", "minimaxMaxVideo", "minimaxHighspeedVideo", "minimaxLiteVideo", "minimaxOlaresVideo", "holycrabH3Upscale", "agnesVideo", "agnesImage", "imageGeneration", "audioGeneration", "seedAudio15", "magi2Video", "happyWanVideo", "wanVideo", "klingImage", "klingVideo", "klingFlashVideo", "minimaxImage", "minimaxImageHighspeed", "seedanceDraftFinal", "seedream55Image", "banana3Image", "qwenImage"},
         )
         for name, schema in schemas.items():
             with self.subTest(name=name):
@@ -39,6 +39,7 @@ class CapabilityManifestTests(unittest.TestCase):
         self.assertEqual(
             set(models),
             {
+                "dreamina-seedance-2-6-261215",
                 "seedance-2-0",
                 "seedance-2-0-fast",
                 "seedance-2-0-mini",
@@ -46,6 +47,7 @@ class CapabilityManifestTests(unittest.TestCase):
                 "dreamina-seedance-2-5-flash-261115",
                 "MiniMax-H3",
                 "MiniMax-H3-Max", "MiniMax-H3-Highspeed", "MiniMax-H3-Lite",
+                "minimax-olares", "holycrab-h3-upscale",
                 "agnes-video-2.5", "kling-4.0", "kling-4.0-flash",
                 "magi-2", "happywan", "happywan-prime", "wan3-stand", "wan3-stand-pro", "wan3-prime", "wan3-prime-pro",
             },

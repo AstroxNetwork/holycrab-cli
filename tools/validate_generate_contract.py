@@ -26,7 +26,11 @@ BANANA3_FILES = (
     "server/common/src/main/java/com/astrox/seedance/common/integration/moonrouter/MoonRouterService.java",
     "client/user-front/src/features/create-task/creationGenerationPreparation.ts",
 )
-MIGRATED_AUDIO15_DOC_TAGS = {"v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0"}
+V0120_FILES = (
+    "server/common/src/main/java/com/astrox/seedance/common/enums/TaskModel.java",
+    "server/user/src/main/java/com/astrox/seedance/user/service/HolycrabH3TaskService.java",
+)
+MIGRATED_AUDIO15_DOC_TAGS = {"v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0", "v0.12.0"}
 WEBSITE_AUDIO15_DOC = "api-reference/docs-site/content/seed-audio-15.ts"
 
 # Only Seedance 4K implementation is overlaid on the independently pinned main.
@@ -140,11 +144,11 @@ def validate_new_model_snapshot(manifest: dict) -> list[str]:
 def validate_central_asset_rules(rules: str, errors: list[str]) -> None:
     """Check the shared server rules after asset validation moved out of the UI."""
     for pattern, label in (
-        (r'maxImages\s*=\s*SEEDANCE_25.equals\(model\)\s*\?\s*30[^;]*"agnes-image-2.5-flash".equals\(model\)\s*\?\s*14\s*:\s*agnes\(model\)\s*\?\s*8', "Seedance and Agnes image reference limits"),
-        (r'maxVideos\s*=\s*SEEDANCE_25.equals\(model\)\s*\?\s*10[^;]*"agnes-image-2.5-flash".equals\(model\)\s*\?\s*0\s*:\s*agnes\(model\)\s*\?\s*1', "Seedance and Agnes video reference limits"),
-        (r'maxAudios\s*=\s*SEEDANCE_25.equals\(model\)\s*\?\s*10[^;]*"agnes-image-2.5-flash".equals\(model\)\s*\?\s*0\s*:\s*3', "Seedance and Agnes audio reference limits"),
+        (r'maxImages\s*=\s*(?:SEEDANCE_25\.equals\(model\)|isSeedanceFlagship\(model\))\s*\?\s*30[^;]*"agnes-image-2.5-flash".equals\(model\)\s*\?\s*14\s*:\s*agnes\(model\)\s*\?\s*8', "Seedance and Agnes image reference limits"),
+        (r'maxVideos\s*=\s*(?:SEEDANCE_25\.equals\(model\)|isSeedanceFlagship\(model\))\s*\?\s*10[^;]*"agnes-image-2.5-flash".equals\(model\)\s*\?\s*0\s*:\s*agnes\(model\)\s*\?\s*1', "Seedance and Agnes video reference limits"),
+        (r'maxAudios\s*=\s*(?:SEEDANCE_25\.equals\(model\)|isSeedanceFlagship\(model\))\s*\?\s*10[^;]*"agnes-image-2.5-flash".equals\(model\)\s*\?\s*0\s*:\s*3', "Seedance and Agnes audio reference limits"),
         (r'if\s*\(\(first\s*\|\|\s*last\)\s*&&\s*references\).*?throw combination', "frame/reference exclusivity"),
-        (r'if\s*\(SEEDANCE_25.equals\(model\)(?:\s*\|\|\s*SEEDANCE_25_FLASH.equals\(model\))?\)\s*range\([^;]*0,\s*(?:SEEDANCE_25_FLASH.equals\(model\)\s*\?\s*20\s*:\s*)?50,\s*true,\s*true', "Seedance combined reference limit"),
+        (r'if\s*\((?:SEEDANCE_25\.equals\(model\)|isSeedanceFlagship\(model\))(?:\s*\|\|\s*SEEDANCE_25_FLASH\.equals\(model\))?\)\s*range\([^;]*0,\s*(?:SEEDANCE_25_FLASH\.equals\(model\)\s*\?\s*20\s*:\s*)?50,\s*true,\s*true', "Seedance combined reference limit"),
     ):
         require(rules, pattern, label, errors)
     for name in ("maxImages", "maxVideos", "maxAudios"):
@@ -280,6 +284,11 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
     happywan_options = (generate_root / "client/user-front/src/config/happywanModels.ts").read_text(encoding="utf-8")
     magi_service = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/SandTaskService.java").read_text(encoding="utf-8")
     happywan_service = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/HappyWanTaskService.java").read_text(encoding="utf-8")
+    h3_service_path = generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/HolycrabH3TaskService.java"
+    h3_service = h3_service_path.read_text(encoding="utf-8") if h3_service_path.exists() else ""
+    task_model_path = generate_root / "server/common/src/main/java/com/astrox/seedance/common/enums/TaskModel.java"
+    task_model_enum = task_model_path.read_text(encoding="utf-8") if task_model_path.exists() else ""
+    asset_rules_const = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/AssetRuleValidator.java").read_text(encoding="utf-8")
     agnes_options = (generate_root / "client/user-front/src/utils/agnesModels.ts").read_text(encoding="utf-8")
     agnes = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/service/AgnesGenerationRequestValidator.java").read_text(encoding="utf-8")
     controller = (generate_root / "server/user/src/main/java/com/astrox/seedance/user/controller/UserTaskController.java").read_text(encoding="utf-8")
@@ -303,7 +312,7 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
 
     model_ids = {row["id"] for group in ("videoModels", "imageModels", "audioModels") for row in manifest[group]}
     for model in model_ids - {"seed-audio-1.0"}:
-        if model.lower() not in (image + kling + agnes_options + seedance + minimax + agnes + controller + berry + public_models + happywan_service + magi_service).lower():
+        if model.lower() not in (image + kling + agnes_options + seedance + minimax + agnes + controller + berry + public_models + happywan_service + magi_service + h3_service + task_model_enum + asset_rules_const).lower():
             errors.append(f"Generate contract drift: model id missing: {model}")
 
     channel_options = (generate_root / "client/user-front/src/config/swatoModels.ts").read_text(encoding="utf-8")
@@ -313,9 +322,11 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
     options_match = re.search(r"VIDEO_MODEL_OPTIONS\s*=\s*\[(.*?)\]\s*as\s+const", video_options, re.DOTALL)
     generate_video_ids = option_model_ids(options_match.group(1), constants, errors) if options_match else set()
     generate_video_ids = {aliases.get(model, model) for model in generate_video_ids}
+    if '"holycrab-h3-upscale"' in h3_service:
+        generate_video_ids.add("holycrab-h3-upscale")
     snapshot_video_ids = {row["id"] for row in manifest["videoModels"]}
     version = runtime_version(cli_root)
-    if version in {"0.10.3", "0.10.4", "0.10.5", "0.11.0"}:
+    if version in {"0.10.3", "0.10.4", "0.10.5", "0.11.0", "0.12.0"}:
         errors.extend(validate_banana3(generate_root, manifest, controller))
     if not video_catalog_matches(generate_video_ids, snapshot_video_ids, version):
         errors.append("CLI snapshot drift: video model ids (missing in CLI: " + ", ".join(sorted(generate_video_ids - snapshot_video_ids)) + "; absent from Generate: " + ", ".join(sorted(snapshot_video_ids - generate_video_ids)) + ")")
@@ -368,8 +379,11 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
     require(controller, r"TaskType\.parseNullable\(taskType\)", "task type parsing", errors)
 
     seedance_schema = manifest["requestSchemas"]["seedanceVideo"]["properties"]
+    seedance_models = java_string_set(seedance + "\n" + asset_rules_const, "MODELS")
+    if "SEEDANCE_26" in seedance and 'SEEDANCE_26("dreamina-seedance-2-6-261215"' in task_model_enum:
+        seedance_models.add("dreamina-seedance-2-6-261215")
     enum_pairs = (
-        (set(seedance_schema["model"]["enum"]), java_string_set(seedance, "MODELS"), "Seedance model enum"),
+        (set(seedance_schema["model"]["enum"]), seedance_models, "Seedance model enum"),
         (set(seedance_schema["resolution"]["enum"]), java_string_set(seedance, "RESOLUTIONS"), "Seedance resolution enum"),
         (set(seedance_schema["ratio"]["enum"]), java_string_set(seedance, "RATIOS"), "Seedance ratio enum"),
         (set(seedance_schema["videoTaskType"]["enum"]), java_string_set(seedance, "VIDEO_TASK_TYPES"), "Seedance task type enum"),
@@ -554,8 +568,8 @@ def validate_release074(root: Path, manifest: dict) -> list[str]:
     final = (server / 'service/DraftFinalGenerationService.java').read_text()
     upstream = (root / SEEDANCE_4K_FILES[4]).read_text()
     for text, pattern, label in (
-        (validator, r'"4k".equals\(resolution\).*?!Set.of\("seedance-2-0",\s*SEEDANCE_25_MODEL\).contains\(model\)', 'Seedance 2.5 normal 4K'),
-        (validator, r'"1080p".equals\(resolution\).*?!Set.of\("seedance-2-0",\s*SEEDANCE_25_MODEL\).contains\(model\)', 'Flash excludes 1080p'),
+        (validator, r'(?:"4k"\.equals\(resolution\).*?!Set\.of\("seedance-2-0",\s*SEEDANCE_25_MODEL\)\.contains\(model\)|Set\.of\("1080p",\s*"4k"\)\.contains\(resolution\)[\s\S]*?!Set\.of\("seedance-2-0",\s*SEEDANCE_25_MODEL,\s*SEEDANCE_26\)\.contains\(model\))', 'Seedance 2.5 normal 4K'),
+        (validator, r'(?:"1080p"\.equals\(resolution\).*?!Set\.of\("seedance-2-0",\s*SEEDANCE_25_MODEL\)\.contains\(model\)|Set\.of\("1080p",\s*"4k"\)\.contains\(resolution\)[\s\S]*?!Set\.of\("seedance-2-0",\s*SEEDANCE_25_MODEL,\s*SEEDANCE_26\)\.contains\(model\))', 'Flash excludes 1080p'),
         (validator, r'Boolean.TRUE.equals\(request.getDraft\(\)\).*?!SEEDANCE_25_MODEL.equals\(model\).*?!"480p".equals\(resolution\)', 'Flash excludes drafts'),
         (validator, r'SEEDREAM_55_MODEL\s*=\s*"dola-seedream-5-5-261028"', 'Seedream 5.5 identifier'),
         (validator, r'Set.of\("1K",\s*"1.5K",\s*"2K"\)', 'Seedream 5.5 sizes'),
@@ -572,7 +586,7 @@ def validate_release074(root: Path, manifest: dict) -> list[str]:
     return errors
 
 
-def source_paths(*, migrated_audio15_doc: bool = False, banana3: bool = False) -> tuple[str, ...]:
+def source_paths(*, migrated_audio15_doc: bool = False, banana3: bool = False, v0120: bool = False) -> tuple[str, ...]:
     tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
     paths = {node.right.value for node in ast.walk(tree)
              if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)
@@ -581,7 +595,11 @@ def source_paths(*, migrated_audio15_doc: bool = False, banana3: bool = False) -
     if migrated_audio15_doc:
         paths.remove("client/user-front/docs-site/content/seed-audio-15.ts")
     sources = paths | set(SOURCE_FILES) | set(SEEDANCE_4K_FILES)
-    return tuple(sorted(sources if banana3 else sources - set(BANANA3_FILES)))
+    if not banana3:
+        sources -= set(BANANA3_FILES)
+    if not v0120:
+        sources -= set(V0120_FILES)
+    return tuple(sorted(sources))
 
 
 @contextmanager
@@ -601,7 +619,7 @@ def immutable_sources(repository: Path, main_ref: str, seedance_4k_ref: str):
 
 
 @contextmanager
-def immutable_source(repository: Path, ref: str, *, migrated_audio15_doc: bool = False, banana3: bool = False):
+def immutable_source(repository: Path, ref: str, *, migrated_audio15_doc: bool = False, banana3: bool = False, v0120: bool = False):
     """Read committed blobs only; never switch refs or read dirty source files."""
     commit = subprocess.check_output(["git", "-C", str(repository), "rev-parse", "--verify", ref + "^{commit}"], text=True).strip()
     if re.fullmatch(r"[0-9a-f]{40}", commit) is None:
@@ -609,7 +627,7 @@ def immutable_source(repository: Path, ref: str, *, migrated_audio15_doc: bool =
     with tempfile.TemporaryDirectory(prefix="holycrab-generate-contract-") as temp:
         root = Path(temp)
         inputs = {}
-        for name in source_paths(migrated_audio15_doc=migrated_audio15_doc, banana3=banana3):
+        for name in source_paths(migrated_audio15_doc=migrated_audio15_doc, banana3=banana3, v0120=v0120):
             result = subprocess.run(["git", "-C", str(repository), "show", commit + ":" + name], capture_output=True)
             if result.returncode and name.endswith("/assetUploadValidation.ts"):
                 continue  # Historical optional frontend rules moved to the backend.
@@ -637,7 +655,7 @@ def record_evidence(record_path: Path, cli_root: Path, commit: str, expected_mai
     if record.get('version') == 'v0.7.4':
         if not overlays or overlays.get('seedance4k', {}).get('commit') != expected_4k or not expected_4k:
             raise ValueError('Seedance 4K evidence must match the independently verified branch SHA')
-    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0"} and overlays:
+    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0", "v0.12.0"} and overlays:
         raise ValueError("This CLI version requires a main-only source snapshot")
     if record["version"] in MIGRATED_AUDIO15_DOC_TAGS and website_audio15 is None:
         raise ValueError("Candidate evidence requires the migrated public Audio 1.5 documentation")
@@ -703,7 +721,8 @@ def main() -> int:
         elif args.ref:
             with immutable_source(args.generate_root.resolve(), args.ref,
                                   migrated_audio15_doc=website_audio15 is not None,
-                                  banana3=runtime_version(cli_root) in {"0.10.3", "0.10.4", "0.10.5", "0.11.0"}) as (root, commit, inputs):
+                                  banana3=runtime_version(cli_root) in {"0.10.3", "0.10.4", "0.10.5", "0.11.0", "0.12.0"},
+                                  v0120=runtime_version(cli_root) == "0.12.0") as (root, commit, inputs):
                 errors = validate(root, cli_root, website_audio15=website_audio15)
                 if not errors and args.write_evidence:
                     record_evidence(args.write_evidence, cli_root, commit, args.expected_main_sha, inputs,
