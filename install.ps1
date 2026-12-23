@@ -12,7 +12,7 @@ foreach ($BuiltinModule in @("Microsoft.PowerShell.Management", "Microsoft.Power
 }
 
 $Repository = "AstroxNetwork/holycrab-cli"
-$Version = "v0.12.0"
+$Version = "v0.12.1"
 $SourceRef = if ($env:HOLYCRAB_INSTALL_REF) { $env:HOLYCRAB_INSTALL_REF } else { $Version }
 if ($SourceRef -cnotmatch '^(?:[0-9a-f]{40}|v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))$') {
     throw "HOLYCRAB_INSTALL_REF must be a full commit hash or stable version tag; installation stopped."
@@ -97,15 +97,15 @@ else:
 
 $ReleaseFiles = @(
     @{ Relative = "holycrab/scripts/holycrab_cli.py"; Name = "holycrab_cli.py"; Sha256 = "ce732cda8548c77b53b513321fad5a52d5c695a02b04a9d5f45b240f302ab2fb" },
-    @{ Relative = "holycrab/references/capabilities.json"; Name = "capabilities.json"; Sha256 = "34ea5c8166db64b2a5d6f60ef8a56db5bfc439e5e4438947840b183512a13d10" },
-    @{ Relative = "holycrab/SKILL.md"; Name = "SKILL.md"; Sha256 = "bde900c8b940c14d3c141a009c373aaca43d5c531e46c4af8884adcf690a3104" },
+    @{ Relative = "holycrab/references/capabilities.json"; Name = "capabilities.json"; Sha256 = "7eec38b64a45a974444d7c1a7e8f36e9c8044d226bdf79e6b320a20a3f7f6df7" },
+    @{ Relative = "holycrab/SKILL.md"; Name = "SKILL.md"; Sha256 = "9ad54cae259d7405cccbf017d59749cc328c05989098a91b132fd82de4db4aeb" },
     @{ Relative = "holycrab/agents/openai.yaml"; Name = "openai.yaml"; Sha256 = "dbd2fc02cf5625a67f6af88837ed208d8de63e85359dfc923d1c9d465f7557ad" },
     @{ Relative = "holycrab/scripts/vendor/segno-1.6.6-py3-none-any.whl"; Name = "segno.whl"; Sha256 = "28c7d081ed0cf935e0411293a465efd4d500704072cdb039778a2ab8736190c7" },
     @{ Relative = "holycrab/scripts/vendor/LICENSE.segno"; Name = "LICENSE.segno"; Sha256 = "de6c85fccf5d52902aa13dfe2dc6d2a2a106fc3419ed438f3460f0d4b76a6935" },
 # BEGIN GENERATED RUNTIME DOWNLOADS
-    @{ Relative = "runtime-files.json"; Name = "runtime-files.json"; Sha256 = "b4b64c87db60643450b98b198491439574cb0ebf8ee8c9f68f9edb9547e2cb98" },
+    @{ Relative = "runtime-files.json"; Name = "runtime-files.json"; Sha256 = "387c2db5cf4fe60137df16db9e44c043c9db391eee406eeeb3e4d122fefafcae" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/__init__.py"; Name = "holycrab_runtime/__init__.py"; Sha256 = "a957b310045f02b36e31a8fd60f5a3808b0838b59fd353c2a5318d0cceeb2ffe" },
-    @{ Relative = "holycrab/scripts/holycrab_runtime/capabilities.py"; Name = "holycrab_runtime/capabilities.py"; Sha256 = "4c20c87cdeeef5245b19872802c64bf847fc98e2a7711dd79026b33895ca337a" },
+    @{ Relative = "holycrab/scripts/holycrab_runtime/capabilities.py"; Name = "holycrab_runtime/capabilities.py"; Sha256 = "94a4fa06cd4658543b2ea659cebce7d595451f80d6c6f16ef854d2ef39acbe4a" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/cli.py"; Name = "holycrab_runtime/cli.py"; Sha256 = "2c304b160052588340d58f517548a91838663afd110962e96f55f1b32d595af6" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/exports.py"; Name = "holycrab_runtime/exports.py"; Sha256 = "d0dcf10cb10a719b2d8a5d32510c3a20608d5dd88fb14a4225d2d51d23c4a7c6" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/generation.py"; Name = "holycrab_runtime/generation.py"; Sha256 = "0fb79e45364a99ac5eca95042e1c3d434423bfb4cb16b64d4dc5c6c6a395ea58" },
@@ -115,7 +115,7 @@ $ReleaseFiles = @(
     @{ Relative = "holycrab/scripts/holycrab_runtime/presentation.py"; Name = "holycrab_runtime/presentation.py"; Sha256 = "c97c1a8f59268bab76b19d4c8e0e1a15274b6fdaecabfb6b0b5606540a1d8e2e" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/real_human.py"; Name = "holycrab_runtime/real_human.py"; Sha256 = "e16b0ff8889ec4e545d47cd724a3a305d311d9efbe2420843985c62819854d76" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/results.py"; Name = "holycrab_runtime/results.py"; Sha256 = "4b1a5bc7c5c2ea89846546825170ada3c871817c5d84f8f08a1c7c6013e1209d" },
-    @{ Relative = "holycrab/scripts/holycrab_runtime/settings.py"; Name = "holycrab_runtime/settings.py"; Sha256 = "0c4e60d82ebaf07952e7c9c6d9bef0756314f629f9e587408d25b41a4d99c805" },
+    @{ Relative = "holycrab/scripts/holycrab_runtime/settings.py"; Name = "holycrab_runtime/settings.py"; Sha256 = "e89d2cb196e9852bec19381d996ac45ab1410b8d28c28a72d8b8d7a1ab9d0d12" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/state.py"; Name = "holycrab_runtime/state.py"; Sha256 = "c87236d05ecdcefa64249aa3cf3fa4003918a887751f5469386531fefa330946" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/tasks.py"; Name = "holycrab_runtime/tasks.py"; Sha256 = "d2fa1dcd8d8c7b595308e88dac8565f52f0c3396a9e417b65084acd04cb1ddbb" },
     @{ Relative = "holycrab/scripts/holycrab_runtime/transport.py"; Name = "holycrab_runtime/transport.py"; Sha256 = "0020469744a96b96959e1df42e7234b964909a90388ba165234cd380e81ca432" },
@@ -133,13 +133,13 @@ $ReleaseFiles = @(
     @{ Relative = "holycrab/references/creative/h3/base-en.txt"; Name = "references/creative/h3/base-en.txt"; Sha256 = "2cfebc096a6e08370f288d468d90b60f7f9bcb938f94bf090816e910e48e75fc" },
     @{ Relative = "holycrab/references/creative/h3/ref-en.txt"; Name = "references/creative/h3/ref-en.txt"; Sha256 = "1e574f356716ad55612247ffb7bbccbcdb484ad96599d63c7dca1af186b1fab7" },
     @{ Relative = "holycrab/references/creative/image.md"; Name = "references/creative/image.md"; Sha256 = "80be16ac4688beb4754b0f6fb596f258697cec54171bfe1cd8b65856f5e25d8e" },
-    @{ Relative = "holycrab/references/creative/seedance.md"; Name = "references/creative/seedance.md"; Sha256 = "c493c6ad4d670681afe6df96ce4d3c3da895a4015181a0418c51ea360619cae5" },
+    @{ Relative = "holycrab/references/creative/seedance.md"; Name = "references/creative/seedance.md"; Sha256 = "befe5c5a0f530789e9f52df0e83c33f94040cb29f17fdec72fb30f5ed732f535" },
     @{ Relative = "holycrab/references/creative/seedance/advanced-techniques.md"; Name = "references/creative/seedance/advanced-techniques.md"; Sha256 = "ba96d48c29eb211328894b885e091137a874ea0b71bff6dd49c822340ed0d54a" },
     @{ Relative = "holycrab/references/creative/seedance/checklist-and-limits.md"; Name = "references/creative/seedance/checklist-and-limits.md"; Sha256 = "3540f755158839fd74f68558eb5a25865b9f897c9076a91ede55572e4b488f56" },
     @{ Relative = "holycrab/references/creative/seedance/editing-and-extension.md"; Name = "references/creative/seedance/editing-and-extension.md"; Sha256 = "7aa000ebc123da8696e9f843725d4f38fa218221783702b1a1996a64eb87e8b4" },
     @{ Relative = "holycrab/references/creative/seedance/long-video-and-timing.md"; Name = "references/creative/seedance/long-video-and-timing.md"; Sha256 = "3234541b0927f62373692c93bc30e4c53d1abec2b16cf6a1d4d8efc7b780bbfd" },
     @{ Relative = "holycrab/references/creative/seedance/multi-reference.md"; Name = "references/creative/seedance/multi-reference.md"; Sha256 = "f0acf5b0d651b5bab2d4104f4f198df71fbc90ef349742f28cc1a681b2e4f070" },
-    @{ Relative = "holycrab/references/creative/video.md"; Name = "references/creative/video.md"; Sha256 = "288237e2b09a58d92c6f9a0399442ef1a2fa732f0376626ba99b2b1c8718a1da" },
+    @{ Relative = "holycrab/references/creative/video.md"; Name = "references/creative/video.md"; Sha256 = "9f59ecba2409fa346bfb162ea237b15336cba1c43b8923fad2a5c1e5aa2e18ef" },
     @{ Relative = "holycrab/references/creative/workflows.md"; Name = "references/creative/workflows.md"; Sha256 = "2b613be0dfd7bde015a7c29d541a3db9ccbee26eb175813aea818e9d0916d9d0" }
 # END GENERATED RUNTIME DOWNLOADS
 )

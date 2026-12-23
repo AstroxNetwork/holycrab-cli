@@ -1,5 +1,7 @@
 # HolyCrab Agent Tools
 
+`v0.12.1` 新增 **Seedance 2.6 Flash**（`dreamina-seedance-2-6-flash-261215`，排在 Seedance 2.6 正下方），支持 `480p / 720p / 1080p`、4–30 秒及全能参考/首尾帧/智能编辑/视频续写四种模式。参见 [发布说明](.github/releases/v0.12.1.md)。
+
 `v0.12.0` 新增 Seedance 2.6（视频模型首位）、MiniMax（Olares）文生视频、H3 视频超分、按账号动态收敛 `model_capabilities` 能力限制，以及任务列表/详情的 `generationMode` 生成模式字段。参见 [发布说明](.github/releases/v0.12.0.md)。
 
 `v0.11.0` 支持 Qwen Image 3.0 和 Pro、视频转存等待与过期提示、按用户时区筛选任务。参见 [发布说明](.github/releases/v0.11.0.md)。

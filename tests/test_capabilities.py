@@ -19,8 +19,8 @@ class CapabilityManifestTests(unittest.TestCase):
     def test_records_verified_platform_revision(self) -> None:
         self.assertEqual(self.manifest["schemaVersion"], 1)
         self.assertEqual(self.manifest["source"]["name"], "HolyCrab Public Capability Registry")
-        self.assertEqual(self.manifest["source"]["version"], "2026-12-21")
-        self.assertEqual(self.manifest["source"]["publishedAt"], "2026-12-21")
+        self.assertEqual(self.manifest["source"]["version"], "2026-12-23")
+        self.assertEqual(self.manifest["source"]["publishedAt"], "2026-12-23")
 
     def test_exposes_complete_public_request_schemas(self) -> None:
         schemas = self.manifest["requestSchemas"]
@@ -40,6 +40,7 @@ class CapabilityManifestTests(unittest.TestCase):
             set(models),
             {
                 "dreamina-seedance-2-6-261215",
+                "dreamina-seedance-2-6-flash-261215",
                 "seedance-2-0",
                 "seedance-2-0-fast",
                 "seedance-2-0-mini",

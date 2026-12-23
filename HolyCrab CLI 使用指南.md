@@ -1,6 +1,10 @@
 # HolyCrab CLI 使用指南
 
 
+## v0.12.1 新增 Seedance 2.6 Flash
+
+- **Seedance 2.6 Flash（紧跟在 Seedance 2.6 下方）**：用 `holycrab models show dreamina-seedance-2-6-flash-261215` 查看参数。支持 `480p / 720p / 1080p`（不支持 `4k` 与样片模式）、`4–30` 秒时长，完整支持 `reference / frames / edit / extend` 四种模式，参考素材上限为图片 10 张、视频 5 段、音频 5 段（合计最多 20 个，参考视频/音频各自总时长上限 30 秒）。
+
 ## v0.12.0 Seedance 2.6、账号动态能力、任务模式与 H3 新能力
 
 - **Seedance 2.6（视频模型首位）**：用 `holycrab models show dreamina-seedance-2-6-261215` 查看参数。支持 `720p / 1080p / 4k`（不支持 `480p` 与样片模式），支持 `reference / frames / edit / extend` 四种模式，参考视频与参考音频总时长分别计算（默认上限 30 秒，若账号渠道更严格会自动收敛）。

@@ -16,7 +16,7 @@ from tests.adversarial.http_fixture import ROOT, Service, environment
 
 # Independent protocol vectors: do not compute expectations using runtime schemas/routes.
 VECTORS = []
-for model in ('seedance-2-0', 'seedance-2-0-fast', 'seedance-2-0-mini', 'dreamina-seedance-2-5-260628', 'dreamina-seedance-2-5-flash-261115'):
+for model in ('dreamina-seedance-2-6-261215', 'dreamina-seedance-2-6-flash-261215', 'seedance-2-0', 'seedance-2-0-fast', 'seedance-2-0-mini', 'dreamina-seedance-2-5-260628', 'dreamina-seedance-2-5-flash-261115'):
     request = {'model': model, 'prompt': '中文 🦀', 'duration': 5, 'resolution': '720p'}
     VECTORS.append(('video', request, '/api/tasks/generation', {**request, 'generateAudio': True}))
 for model in ('MiniMax-H3', 'MiniMax-H3-Max', 'MiniMax-H3-Highspeed', 'MiniMax-H3-Lite'):
@@ -135,7 +135,7 @@ class HttpWorkflowTests(unittest.TestCase):
         return response['result'].get('structuredContent', {})
 
     def test_all_models_real_http_estimate_create_query_download(self):
-        self.assertEqual(len(VECTORS), 28)
+        self.assertEqual(len(VECTORS), 30)
         for index, (kind, request, route, normalized) in enumerate(VECTORS):
             with self.subTest(model=request.get('model', 'seed-audio-1.0')):
                 self.service.calls.clear()
@@ -510,7 +510,7 @@ class HttpWorkflowTests(unittest.TestCase):
                 self.assertIn(field, value, value)
                 if expected is not None: self.assertEqual(value[field], expected, value)
                 if name == 'generation_attempt_list': self.assertEqual(value[field][0]['attemptId'], 'tools')
-                if name == 'capabilities_list': self.assertEqual(len(value[field]), 35)
+                if name == 'capabilities_list': self.assertEqual(len(value[field]), 36)
                 if name == 'asset_upload_execute':
                     self.assertEqual(value[field][0]['assetUniqId'], 'asset1')
                     self.assertIsNone(value['failedOrUnknown'])

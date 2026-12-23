@@ -12,7 +12,7 @@ from pathlib import Path
 
 LOCAL_EVIDENCE_TAG = "v0.4.4"
 LOCAL_EVIDENCE_TAGS = {LOCAL_EVIDENCE_TAG, "v0.5.0"}
-CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0", "v0.12.0"}
+CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0", "v0.12.0", "v0.12.1"}
 REUSED_CORE_TAG = "v0.5.0"
 REUSED_CORE_HASH = "dde70a8d891d97c6837276e9a3daa32016f7ca987e9cc92adec620e0912da94a"
 V075_BASELINE_VERSION = "v0.7.4"
@@ -238,8 +238,8 @@ def validate_candidate_contract(record, root):
             raise ValueError("Generate evidence requires the migrated public Audio 1.5 documentation")
     files = proof.get("sourceFiles")
     sources = set(source_paths(migrated_audio15_doc=migrated_audio15_doc,
-                               banana3=record.get("version") in {"v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0", "v0.12.0"},
-                               v0120=record.get("version") == "v0.12.0"))
+                               banana3=record.get("version") in {"v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0", "v0.12.0", "v0.12.1"},
+                               v0120=record.get("version") in {"v0.12.0", "v0.12.1"}))
     required = sources - {"client/user-front/src/utils/assetUploadValidation.ts"}
     if not isinstance(files, dict) or not required <= set(files) or set(files) - sources:
         raise ValueError("Generate evidence must identify every validated backend source")
@@ -366,6 +366,11 @@ def validate(record, tag, *, root=None, contract_only=False):
         validate_pinned_runtime(flow, Path(root), baseline="v0.11.0", commit="01a7aae573b72d77a1cd6d8ded83cbde8396d221",
                                 record_hash="374a0575287c536a948c8c9de8957e227f923dddcaa10b556073a07c2ad0237e",
                                 runtime_hash="6a7a0053c677bd5855467f368d8d0b2b8b25ed6103c95bf6bb2dea3acb215127", extra_files=(f"{V075_RUNTIME}/library.py",))
+        return
+    if tag == "v0.12.1" and flow.get("status") == "previously-accepted" and flow.get("retestWaived") is True:
+        validate_pinned_runtime(flow, Path(root), baseline="v0.12.0", commit="b8aa256e42145af02286e18888fde9ac36dde732",
+                                record_hash="7a03781ea08aff380e24fbbede2350c6bc08ea12c6633b36c71b2a8893ae1bcb",
+                                runtime_hash="2e70405b6ca137ffc8189903984a7d712f01586552e7b067adb2d2d5f8296aef", extra_files=(f"{V075_RUNTIME}/library.py",))
         return
     if flow.get("status") != "passed":
         raise ValueError("Actual real-person authorization and upload acceptance is still pending; do not release")

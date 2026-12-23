@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.12.0",
+  "version": "0.12.1",
   "files": [
     {
       "source": "holycrab/scripts/holycrab_cli.py",
@@ -16,7 +16,7 @@
       "target": "references/capabilities.json",
       "kind": "runtime",
       "legacyVariable": "CAPABILITIES",
-      "sha256": "34ea5c8166db64b2a5d6f60ef8a56db5bfc439e5e4438947840b183512a13d10"
+      "sha256": "7eec38b64a45a974444d7c1a7e8f36e9c8044d226bdf79e6b320a20a3f7f6df7"
     },
     {
       "source": "bin/holycrab",
@@ -32,7 +32,7 @@
       "target": "SKILL.md",
       "kind": "skill",
       "legacyVariable": "SKILL",
-      "sha256": "bde900c8b940c14d3c141a009c373aaca43d5c531e46c4af8884adcf690a3104"
+      "sha256": "9ad54cae259d7405cccbf017d59749cc328c05989098a91b132fd82de4db4aeb"
     },
     {
       "source": "holycrab/agents/openai.yaml",
@@ -70,7 +70,7 @@
       "stage": "holycrab_runtime/capabilities.py",
       "target": "holycrab_runtime/capabilities.py",
       "kind": "runtime",
-      "sha256": "4c20c87cdeeef5245b19872802c64bf847fc98e2a7711dd79026b33895ca337a"
+      "sha256": "94a4fa06cd4658543b2ea659cebce7d595451f80d6c6f16ef854d2ef39acbe4a"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/cli.py",
@@ -140,7 +140,7 @@
       "stage": "holycrab_runtime/settings.py",
       "target": "holycrab_runtime/settings.py",
       "kind": "runtime",
-      "sha256": "0c4e60d82ebaf07952e7c9c6d9bef0756314f629f9e587408d25b41a4d99c805"
+      "sha256": "e89d2cb196e9852bec19381d996ac45ab1410b8d28c28a72d8b8d7a1ab9d0d12"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/state.py",
@@ -266,7 +266,7 @@
       "stage": "references/creative/seedance.md",
       "target": "references/creative/seedance.md",
       "kind": "runtime",
-      "sha256": "c493c6ad4d670681afe6df96ce4d3c3da895a4015181a0418c51ea360619cae5"
+      "sha256": "befe5c5a0f530789e9f52df0e83c33f94040cb29f17fdec72fb30f5ed732f535"
     },
     {
       "source": "holycrab/references/creative/seedance/advanced-techniques.md",
@@ -308,7 +308,7 @@
       "stage": "references/creative/video.md",
       "target": "references/creative/video.md",
       "kind": "runtime",
-      "sha256": "288237e2b09a58d92c6f9a0399442ef1a2fa732f0376626ba99b2b1c8718a1da"
+      "sha256": "9f59ecba2409fa346bfb162ea237b15336cba1c43b8923fad2a5c1e5aa2e18ef"
     },
     {
       "source": "holycrab/references/creative/workflows.md",

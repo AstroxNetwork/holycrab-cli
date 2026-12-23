@@ -654,7 +654,7 @@ def normalize_generation_request(kind: str, payload: dict[str, Any], *, for_esti
                 normalized["scale"] = int(scale)
             validate_generation_request(kind, normalized, for_estimate=for_estimate)
             return normalized
-        if model_id == _settings.SEEDANCE_26_MODEL and normalized.get("ratio") == "source":
+        if model_id in {_settings.SEEDANCE_26_MODEL, _settings.SEEDANCE_26_FLASH_MODEL} and normalized.get("ratio") == "source":
             normalized["ratio"] = "adaptive"
         if model_id in {"MiniMax-H3-Highspeed", "MiniMax-H3-Lite"}:
             # Match the server's ratio defaults without duplicating material validation.

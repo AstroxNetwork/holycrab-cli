@@ -10,6 +10,7 @@ from tests.test_cli import holycrab as cli
 from holycrab_runtime import capabilities as caps, downloads, generation, presentation, tasks, transport
 
 SEEDANCE_26 = "dreamina-seedance-2-6-261215"
+SEEDANCE_26_FLASH = "dreamina-seedance-2-6-flash-261215"
 SEEDANCE_25 = "dreamina-seedance-2-5-260628"
 MINIMAX_OLARES = "minimax-olares"
 H3_UPSCALE = "holycrab-h3-upscale"
@@ -79,6 +80,79 @@ class Release0120Tests(unittest.TestCase):
                     "video",
                     {"model": SEEDANCE_26, "prompt": "sunlit table", "duration": 5, "resolution": "720p", **bad},
                 )
+
+    def test_seedance_26_flash_is_second_video_model_and_enforces_rules(self):
+        video_models = [row for row in caps.all_models() if row["kind"] == "video"]
+        self.assertEqual(video_models[1]["id"], SEEDANCE_26_FLASH)
+        spec = caps.find_model(SEEDANCE_26_FLASH)
+        self.assertEqual(spec["resolutions"], ["480p", "720p", "1080p"])
+        self.assertFalse(spec["draftSupported"])
+        self.assertEqual(spec["referenceLimits"]["images"], 10)
+        self.assertEqual(spec["referenceLimits"]["videos"], 5)
+        self.assertEqual(spec["referenceLimits"]["audio"], 5)
+        self.assertEqual(spec["referenceLimits"]["total"], 20)
+
+        for mode in ("reference", "frames", "edit", "extend"):
+            request = {
+                "model": SEEDANCE_26_FLASH,
+                "prompt": "sunlit table",
+                "duration": -1 if mode == "edit" else 5,
+                "resolution": "480p",
+                "videoTaskType": mode,
+            }
+            if mode == "frames":
+                request["firstFrameAssetId"] = "img1"
+            if mode in ("edit", "extend"):
+                request["sourceVideoAssetId"] = "vid1"
+            normalized = caps.normalize_generation_request("video", request)
+            self.assertTrue(normalized["generateAudio"])
+            self.assertEqual(normalized["model"], SEEDANCE_26_FLASH)
+
+        ratio_norm = caps.normalize_generation_request(
+            "video",
+            {"model": SEEDANCE_26_FLASH, "prompt": "sunlit table", "duration": 5, "resolution": "1080p", "ratio": "source"},
+        )
+        self.assertEqual(ratio_norm["ratio"], "adaptive")
+
+        for bad in (
+            {"resolution": "4k"},
+            {"draft": True},
+            {"duration": 3},
+            {"duration": 31},
+            {"videoTaskType": "edit", "sourceVideoAssetId": "vid1", "duration": 5},
+        ):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                caps.normalize_generation_request(
+                    "video",
+                    {"model": SEEDANCE_26_FLASH, "prompt": "sunlit table", "duration": 5, "resolution": "720p", **bad},
+                )
+
+        with patch.object(
+            transport,
+            "send",
+            side_effect=[ok({"frozenCredit": 21}), ok({"uniqId": "task0121", "step": 1})],
+        ) as send:
+            result = generation.create_generation(
+                "video",
+                {"model": SEEDANCE_26_FLASH, "prompt": "crab dash", "duration": 4, "resolution": "480p"},
+                confirmed=True,
+                approved_credits=21,
+            )
+            self.assertEqual(result["taskId"], "task0121")
+            expected = {
+                "model": SEEDANCE_26_FLASH,
+                "prompt": "crab dash",
+                "duration": 4,
+                "resolution": "480p",
+                "generateAudio": True,
+            }
+            self.assertEqual(
+                [(c.args[:2], c.kwargs["payload"]) for c in send.call_args_list],
+                [
+                    (("POST", "/api/tasks/generation/freeze-credit"), expected),
+                    (("POST", "/api/tasks/generation"), expected),
+                ],
+            )
 
     def test_seedance_26_and_minimax_olares_estimate_and_create_exact_payloads(self):
         cases = [
@@ -323,7 +397,7 @@ class Release0120Tests(unittest.TestCase):
             self.assertIn(needle, api_doc)
         self.assertIn("30", skill_doc)
         self.assertIn("Seedance 2.6", release_note)
-        self.assertEqual(cli.VERSION, "0.12.0")
+        self.assertEqual(cli.VERSION, "0.12.1")
 
 
 if __name__ == "__main__":

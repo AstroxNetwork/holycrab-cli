@@ -69,7 +69,17 @@ AUDITED_RULE_SOURCES.update({
     SERVER + "service/SeedAudio15Pricing.java": "2a172d0f9d545e7586e81f26f8a4eb446ba35a546299c62a22b91846917716df",
 })
 
-AUDITED_DESCRIPTION_SHA256 = "aea3e749013d52ad2a8c34230c9fd2a3ab3b8e457be60a9b7ba7262a90e21b05"
+# aa703630: Seedance 2.6 Flash backend support and MiniMax (Olares) duration fix.
+AUDITED_RULE_SOURCES.update({
+    SERVER + "controller/UserTaskController.java": "b29d5a04d06d59ba83375c931cb0c39dbde64398c13c9a9f1c5510c4e3d9b85d",
+    SERVER + "serialization/TaskSerializer.java": "3efe4c8e669354076fb0b51bafcb6b1b0b2b078a6f68770faafc17de5d4edd8f",
+    SERVER + "service/AssetRuleValidator.java": "4458da975fef7c81d483c793ea0c3b2617d2416909ba3503adc5d052e27f18b9",
+    SERVER + "service/SeedanceGenerationRequestValidator.java": "ef5a2e4d12a991c6f22397f02ba783c74f4eea6afd0ea83ed1abcd28f8baeb63",
+    SERVER + "service/TaskAssetValidator.java": "963841fda7df527687ac3f8ead8d045ac42d3533ea6dc644ae74c6093635f1de",
+    SERVER + "service/UserTaskService.java": "765a649676333b1b30891cdc6ae5e9894a28e6227bbb2b41801267a732703863",
+})
+
+AUDITED_DESCRIPTION_SHA256 = "314a66493345af29c47ca7fb851e5ec475916784fb86b0c80405c7bc9d3a620e"
 
 
 SOURCE_FILES = tuple(dict.fromkeys(SOURCE_FILES + tuple(AUDITED_RULE_SOURCES)))
