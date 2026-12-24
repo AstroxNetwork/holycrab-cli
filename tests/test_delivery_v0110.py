@@ -17,7 +17,7 @@ class DeliveryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, {
                 "HOLYCRAB_CONFIG_DIR": home, "HOLYCRAB_API_KEY": "fixture"}):
             for model in ("qwen-image-3.0", "qwen-image-3.0-pro"):
-                payload = dict(model=model, prompt="boat", imageAssetIds=["a", "b", "c"], n=6, size="2048*256")
+                payload = dict(model=model, prompt="boat @图片1 @图片2 @图片3", imageAssetIds=["a", "b", "c"], n=6, size="2048*256")
                 with patch.object(transport, "send", side_effect=[
                         response(frozenCredit=12, modelAvailableCredit=15), response(uniqId="abc", step=1)]) as send:
                     task = generation.create_generation("image", payload, confirmed=True,

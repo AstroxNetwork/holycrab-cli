@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "0.12.1"
+VERSION = "0.12.2"
 SEED_AUDIO_15_MODEL = "seed-audio-1.5"
 SEEDANCE_26_MODEL = "dreamina-seedance-2-6-261215"
 SEEDANCE_26_FLASH_MODEL = "dreamina-seedance-2-6-flash-261215"

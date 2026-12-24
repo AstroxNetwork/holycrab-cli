@@ -36,7 +36,7 @@ class Release072Tests(unittest.TestCase):
         for prompt in ['a'*26001,'中'*11001,'😀'*11001]:
             with self.assertRaises(SystemExit):caps.normalize_generation_request('video',{**kling(),'prompt':prompt})
         with patch.object(transport,'send',side_effect=[ok({'frozenCredit':4}),ok({'uniqId':'voicevideo','step':1})]) as send:
-            generation.create_generation('video',kling(references=refs),confirmed=True)
+            generation.create_generation('video',{**kling(references=refs),'prompt':'<<<Voice1>>> waves'},confirmed=True)
         self.assertEqual(send.call_count,2)
 
     def test_minimax_image_quote_create_differences(self):

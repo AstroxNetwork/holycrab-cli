@@ -30,7 +30,7 @@ V0120_FILES = (
     "server/common/src/main/java/com/astrox/seedance/common/enums/TaskModel.java",
     "server/user/src/main/java/com/astrox/seedance/user/service/HolycrabH3TaskService.java",
 )
-MIGRATED_AUDIO15_DOC_TAGS = {"v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0", "v0.12.0", "v0.12.1"}
+MIGRATED_AUDIO15_DOC_TAGS = {"v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0", "v0.12.0", "v0.12.1", "v0.12.2"}
 WEBSITE_AUDIO15_DOC = "api-reference/docs-site/content/seed-audio-15.ts"
 
 # Only Seedance 4K implementation is overlaid on the independently pinned main.
@@ -326,7 +326,7 @@ def validate(generate_root: Path, cli_root: Path, *, website_audio15: str | None
         generate_video_ids.add("holycrab-h3-upscale")
     snapshot_video_ids = {row["id"] for row in manifest["videoModels"]}
     version = runtime_version(cli_root)
-    if version in {"0.10.3", "0.10.4", "0.10.5", "0.11.0", "0.12.0", "0.12.1"}:
+    if version in {"0.10.3", "0.10.4", "0.10.5", "0.11.0", "0.12.0", "0.12.1", "0.12.2"}:
         errors.extend(validate_banana3(generate_root, manifest, controller))
     if not video_catalog_matches(generate_video_ids, snapshot_video_ids, version):
         errors.append("CLI snapshot drift: video model ids (missing in CLI: " + ", ".join(sorted(generate_video_ids - snapshot_video_ids)) + "; absent from Generate: " + ", ".join(sorted(snapshot_video_ids - generate_video_ids)) + ")")
@@ -657,7 +657,7 @@ def record_evidence(record_path: Path, cli_root: Path, commit: str, expected_mai
     if record.get('version') == 'v0.7.4':
         if not overlays or overlays.get('seedance4k', {}).get('commit') != expected_4k or not expected_4k:
             raise ValueError('Seedance 4K evidence must match the independently verified branch SHA')
-    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0", "v0.12.0", "v0.12.1"} and overlays:
+    elif record.get("version") in {"v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5", "v0.11.0", "v0.12.0", "v0.12.1", "v0.12.2"} and overlays:
         raise ValueError("This CLI version requires a main-only source snapshot")
     if record["version"] in MIGRATED_AUDIO15_DOC_TAGS and website_audio15 is None:
         raise ValueError("Candidate evidence requires the migrated public Audio 1.5 documentation")
@@ -723,8 +723,8 @@ def main() -> int:
         elif args.ref:
             with immutable_source(args.generate_root.resolve(), args.ref,
                                   migrated_audio15_doc=website_audio15 is not None,
-                                  banana3=runtime_version(cli_root) in {"0.10.3", "0.10.4", "0.10.5", "0.11.0", "0.12.0", "0.12.1"},
-                                  v0120=runtime_version(cli_root) in {"0.12.0", "0.12.1"}) as (root, commit, inputs):
+                                  banana3=runtime_version(cli_root) in {"0.10.3", "0.10.4", "0.10.5", "0.11.0", "0.12.0", "0.12.1", "0.12.2"},
+                                  v0120=runtime_version(cli_root) in {"0.12.0", "0.12.1", "0.12.2"}) as (root, commit, inputs):
                 errors = validate(root, cli_root, website_audio15=website_audio15)
                 if not errors and args.write_evidence:
                     record_evidence(args.write_evidence, cli_root, commit, args.expected_main_sha, inputs,

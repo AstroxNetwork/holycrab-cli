@@ -2,7 +2,7 @@
 set -eu
 
 REPOSITORY=AstroxNetwork/holycrab-cli
-VERSION=v0.12.1
+VERSION=v0.12.2
 SOURCE_REF=${HOLYCRAB_INSTALL_REF:-$VERSION}
 SOURCE_DIR=${HOLYCRAB_INSTALL_SOURCE_DIR:-}
 INSTALL_MCP=${HOLYCRAB_INSTALL_MCP-}
@@ -29,7 +29,7 @@ PREVIOUS_PATH_PROFILE=
 SHA256_HOLYCRAB_CLI=ce732cda8548c77b53b513321fad5a52d5c695a02b04a9d5f45b240f302ab2fb
 SHA256_CAPABILITIES=7eec38b64a45a974444d7c1a7e8f36e9c8044d226bdf79e6b320a20a3f7f6df7
 SHA256_LAUNCHER=e3b4bce3b4b64d32ccefbbe50990c8bb100d9b88bb16cf5cbe821ef3856ef2f1
-SHA256_SKILL=9ad54cae259d7405cccbf017d59749cc328c05989098a91b132fd82de4db4aeb
+SHA256_SKILL=fc1e6a890bdf8ad76f09555e8838b3987a91ef95cceed4aa16c7f95f65fcfe38
 SHA256_OPENAI_YAML=dbd2fc02cf5625a67f6af88837ed208d8de63e85359dfc923d1c9d465f7557ad
 SHA256_SEGNO=28c7d081ed0cf935e0411293a465efd4d500704072cdb039778a2ab8736190c7
 SHA256_SEGNO_LICENSE=de6c85fccf5d52902aa13dfe2dc6d2a2a106fc3419ed438f3460f0d4b76a6935
@@ -193,23 +193,23 @@ fetch "holycrab/agents/openai.yaml" "$TEMP_DIR/openai.yaml" "$SHA256_OPENAI_YAML
 fetch "holycrab/scripts/vendor/segno-1.6.6-py3-none-any.whl" "$TEMP_DIR/segno.whl" "$SHA256_SEGNO"
 fetch "holycrab/scripts/vendor/LICENSE.segno" "$TEMP_DIR/LICENSE.segno" "$SHA256_SEGNO_LICENSE"
 # BEGIN GENERATED RUNTIME DOWNLOADS
-fetch "runtime-files.json" "$TEMP_DIR/runtime-files.json" "387c2db5cf4fe60137df16db9e44c043c9db391eee406eeeb3e4d122fefafcae"
+fetch "runtime-files.json" "$TEMP_DIR/runtime-files.json" "3ee338d1e298311e1bdc3e7f19c9f8d48bd40892e593ca9c55fa4f3c558499b7"
 mkdir -p "$TEMP_DIR/holycrab_runtime"
 mkdir -p "$TEMP_DIR/references/creative"
 mkdir -p "$TEMP_DIR/references/creative/h3"
 mkdir -p "$TEMP_DIR/references/creative/seedance"
 fetch "holycrab/scripts/holycrab_runtime/__init__.py" "$TEMP_DIR/holycrab_runtime/__init__.py" "a957b310045f02b36e31a8fd60f5a3808b0838b59fd353c2a5318d0cceeb2ffe"
 fetch "holycrab/scripts/holycrab_runtime/capabilities.py" "$TEMP_DIR/holycrab_runtime/capabilities.py" "94a4fa06cd4658543b2ea659cebce7d595451f80d6c6f16ef854d2ef39acbe4a"
-fetch "holycrab/scripts/holycrab_runtime/cli.py" "$TEMP_DIR/holycrab_runtime/cli.py" "2c304b160052588340d58f517548a91838663afd110962e96f55f1b32d595af6"
-fetch "holycrab/scripts/holycrab_runtime/exports.py" "$TEMP_DIR/holycrab_runtime/exports.py" "d0dcf10cb10a719b2d8a5d32510c3a20608d5dd88fb14a4225d2d51d23c4a7c6"
-fetch "holycrab/scripts/holycrab_runtime/generation.py" "$TEMP_DIR/holycrab_runtime/generation.py" "0fb79e45364a99ac5eca95042e1c3d434423bfb4cb16b64d4dc5c6c6a395ea58"
+fetch "holycrab/scripts/holycrab_runtime/cli.py" "$TEMP_DIR/holycrab_runtime/cli.py" "555ee423b494ee14b85de57177f8a4e013b1c4123c2b21d951e238fae3476443"
+fetch "holycrab/scripts/holycrab_runtime/exports.py" "$TEMP_DIR/holycrab_runtime/exports.py" "5549bb16ab1abfacdfb341930d4112936651567fbe11beaeb1eea55eeb5938a8"
+fetch "holycrab/scripts/holycrab_runtime/generation.py" "$TEMP_DIR/holycrab_runtime/generation.py" "c9d7d347fcb5b6236b0c41dc16fe18a746e388d16f8e9f7cb95369dd23d58782"
 fetch "holycrab/scripts/holycrab_runtime/library.py" "$TEMP_DIR/holycrab_runtime/library.py" "e98f665d8fd04d94dfec474828cf423fb3c5f98dce142e31eb21b6677c0f3e8b"
 fetch "holycrab/scripts/holycrab_runtime/lifecycle.py" "$TEMP_DIR/holycrab_runtime/lifecycle.py" "129a0661c5a0469e2a65c581841f4bf68ec508dd70d6925bcdd4b3fa327f10df"
-fetch "holycrab/scripts/holycrab_runtime/mcp.py" "$TEMP_DIR/holycrab_runtime/mcp.py" "d3a87baa90dae2732459189cf3eb8effe6024472dee08d1208e8903af7eb4f5c"
-fetch "holycrab/scripts/holycrab_runtime/presentation.py" "$TEMP_DIR/holycrab_runtime/presentation.py" "c97c1a8f59268bab76b19d4c8e0e1a15274b6fdaecabfb6b0b5606540a1d8e2e"
+fetch "holycrab/scripts/holycrab_runtime/mcp.py" "$TEMP_DIR/holycrab_runtime/mcp.py" "3b47b568d318b960a127a9373f702987f5c25262c2e824ca738e585506731df0"
+fetch "holycrab/scripts/holycrab_runtime/presentation.py" "$TEMP_DIR/holycrab_runtime/presentation.py" "ca94be69a7fff54de4e36cfa0293ab702915f95c484f0ab4858d5103153a823f"
 fetch "holycrab/scripts/holycrab_runtime/real_human.py" "$TEMP_DIR/holycrab_runtime/real_human.py" "e16b0ff8889ec4e545d47cd724a3a305d311d9efbe2420843985c62819854d76"
 fetch "holycrab/scripts/holycrab_runtime/results.py" "$TEMP_DIR/holycrab_runtime/results.py" "4b1a5bc7c5c2ea89846546825170ada3c871817c5d84f8f08a1c7c6013e1209d"
-fetch "holycrab/scripts/holycrab_runtime/settings.py" "$TEMP_DIR/holycrab_runtime/settings.py" "e89d2cb196e9852bec19381d996ac45ab1410b8d28c28a72d8b8d7a1ab9d0d12"
+fetch "holycrab/scripts/holycrab_runtime/settings.py" "$TEMP_DIR/holycrab_runtime/settings.py" "e52af82f28202bbc9099531de7b2385f034cc2fa08a8ce9a95c5d7c0db27d3d8"
 fetch "holycrab/scripts/holycrab_runtime/state.py" "$TEMP_DIR/holycrab_runtime/state.py" "c87236d05ecdcefa64249aa3cf3fa4003918a887751f5469386531fefa330946"
 fetch "holycrab/scripts/holycrab_runtime/tasks.py" "$TEMP_DIR/holycrab_runtime/tasks.py" "d2fa1dcd8d8c7b595308e88dac8565f52f0c3396a9e417b65084acd04cb1ddbb"
 fetch "holycrab/scripts/holycrab_runtime/transport.py" "$TEMP_DIR/holycrab_runtime/transport.py" "0020469744a96b96959e1df42e7234b964909a90388ba165234cd380e81ca432"
@@ -217,7 +217,7 @@ fetch "holycrab/scripts/holycrab_runtime/uploads.py" "$TEMP_DIR/holycrab_runtime
 fetch "holycrab/scripts/holycrab_runtime/downloads.py" "$TEMP_DIR/holycrab_runtime/downloads.py" "07422f66d21ae6a946830616611d8e727b604a232364b894a20d1c9fa968a782"
 fetch "holycrab/scripts/holycrab_runtime/media.py" "$TEMP_DIR/holycrab_runtime/media.py" "eb15a22314ba1be354b47eddfcc66884e8deb9379cfd6feedd7259740acdf6bd"
 fetch "holycrab/scripts/holycrab_runtime/skills.py" "$TEMP_DIR/holycrab_runtime/skills.py" "c704273a473ca17a599d63e452cf56ffb11ca2cf92fc0b54caae93db2278900e"
-fetch "holycrab/scripts/holycrab_runtime/workflows.py" "$TEMP_DIR/holycrab_runtime/workflows.py" "a00df21a20935bb5f9a9670bb93ee5c4e6c0666bc0393b84b8f0a4eac20766fc"
+fetch "holycrab/scripts/holycrab_runtime/workflows.py" "$TEMP_DIR/holycrab_runtime/workflows.py" "f5077bc7b4e922a81ac481f9fa8245ade47f3af521998bc4637e62cf9aafa4e9"
 fetch "holycrab/references/creative/SOURCES.md" "$TEMP_DIR/references/creative/SOURCES.md" "c3410ef2b72003d9f6bfe0ca5d07d6afa91f0352aa21f27c6e9b672b5f33c814"
 fetch "holycrab/references/creative/audio.md" "$TEMP_DIR/references/creative/audio.md" "353edd4e755e985fcb84c411ff71e6c106c5d09bdf90eef3866d8b32f7235bbe"
 fetch "holycrab/references/creative/catalog.json" "$TEMP_DIR/references/creative/catalog.json" "2c63a803ec772dcbaf30aba2878e242fda70eba4e108ee2d423a83b9540bce4f"

@@ -17,6 +17,202 @@ from . import settings as _settings
 from . import state as _state
 from . import transport as _transport
 
+_REFERENCE_KINDS = ("image", "video", "audio")
+_AT_REFERENCE_PATTERNS = (
+    ("image", re.compile(r"@(?:图片|圖片|画像|Image)\s*([0-9]+)(?![A-Za-z0-9_])")),
+    ("video", re.compile(r"@(?:视频|影片|動画|Video)\s*([0-9]+)(?![A-Za-z0-9_])")),
+    ("audio", re.compile(r"@(?:音频|音訊|音声|Audio)\s*([0-9]+)(?![A-Za-z0-9_])")),
+)
+_PAREN_REFERENCE_PATTERN = re.compile(r"\((Image|Video|Audio)\s+([0-9]+)\)", re.IGNORECASE)
+_ANGLE_REFERENCE_PATTERN = re.compile(r"<(Picture|Image|Video|Audio)\s+([0-9]+)>", re.IGNORECASE)
+_KLING_NAMED_REFERENCE_PATTERN = re.compile(r"<<<([A-Za-z0-9_-]{1,64})>>>")
+_REFERENCE_LABELS = {
+    "image": ("参考图", "@图片"),
+    "video": ("参考视频", "@视频"),
+    "audio": ("参考音频", "@音频"),
+}
+
+
+def extract_prompt_reference_indices(prompt: str) -> dict[str, list[int]]:
+    found: dict[str, set[int]] = {kind: set() for kind in _REFERENCE_KINDS}
+    if not isinstance(prompt, str) or not prompt:
+        return {kind: [] for kind in _REFERENCE_KINDS}
+    for kind, pattern in _AT_REFERENCE_PATTERNS:
+        for match in pattern.finditer(prompt):
+            found[kind].add(int(match.group(1)))
+    for pattern in (_PAREN_REFERENCE_PATTERN, _ANGLE_REFERENCE_PATTERN):
+        for match in pattern.finditer(prompt):
+            raw_kind = match.group(1).lower()
+            kind = "image" if raw_kind in {"image", "picture"} else raw_kind
+            found[kind].add(int(match.group(2)))
+    return {kind: sorted(found[kind]) for kind in _REFERENCE_KINDS}
+
+
+def _format_reference_tokens(prefix: str, indices: list[int], limit: int = 5) -> str:
+    tokens = [f"{prefix}{idx}" for idx in indices[:limit]]
+    if len(indices) > limit:
+        tokens.append("…")
+    return "、".join(tokens)
+
+
+def _format_mismatch_lines(items: list[dict[str, Any]]) -> list[str]:
+    lines: list[str] = []
+    for item in items:
+        if "missingIds" in item or "unknownIds" in item:
+            missing_ids = item.get("missingIds", [])
+            unknown_ids = item.get("unknownIds", [])
+            selected = item["selectedCount"]
+            parts = []
+            if missing_ids:
+                parts.append("未引用：" + "、".join(f"<<<{ref_id}>>>" for ref_id in missing_ids[:5]) + ("、…" if len(missing_ids) > 5 else ""))
+            if unknown_ids:
+                parts.append("引用了不存在的 " + "、".join(f"<<<{ref_id}>>>" for ref_id in unknown_ids[:5]) + ("、…" if len(unknown_ids) > 5 else ""))
+            lines.append(f"已选 {selected} 个命名参考素材，" + "；".join(parts))
+            continue
+        kind_label, prefix = _REFERENCE_LABELS[item["kind"]]
+        selected = item["selectedCount"]
+        missing = item["missingIndices"]
+        out_of_range = item["outOfRangeIndices"]
+        if selected == 0 and out_of_range:
+            lines.append(f"未选{kind_label}，但提示词引用了 {_format_reference_tokens(prefix, out_of_range)}")
+        elif missing and out_of_range:
+            lines.append(
+                f"已选 {selected} 个{kind_label}，未引用 {_format_reference_tokens(prefix, missing)}，"
+                f"且引用了不存在的 {_format_reference_tokens(prefix, out_of_range)}"
+            )
+        elif missing and len(missing) == selected:
+            lines.append(f"已选 {selected} 个{kind_label}，提示词里没有引用")
+        elif missing:
+            lines.append(f"已选 {selected} 个{kind_label}，未引用：{_format_reference_tokens(prefix, missing)}")
+        elif out_of_range:
+            lines.append(f"已选 {selected} 个{kind_label}，提示词引用了不存在的 {_format_reference_tokens(prefix, out_of_range)}")
+    return lines
+
+
+def detect_prompt_reference_mismatch(kind: str, payload: dict[str, Any]) -> dict[str, Any] | None:
+    if not isinstance(payload, dict):
+        return None
+    model_id = str(payload.get("model") or ("seed-audio-1.0" if kind == "audio" else ""))
+    if kind == "video":
+        if "sourceDraftTaskUniqId" in payload or model_id == _settings.HOLYCRAB_H3_UPSCALE_MODEL:
+            return None
+        task_type = payload.get("videoTaskType")
+        if task_type in {"frames", "edit", "extend"}:
+            return None
+        if not task_type and (payload.get("firstFrameAssetId") or payload.get("lastFrameAssetId")):
+            return None
+        if model_id in _settings.HAPPYWAN_MODEL_IDS:
+            if payload.get("referenceTaskType") in {"edit", "extend"}:
+                return None
+            if (payload.get("firstFrameAssetId") or payload.get("lastFrameAssetId")) and not payload.get("references"):
+                return None
+    elif kind == "image":
+        if model_id == _settings.BANANA3_IMAGE_MODEL and payload.get("mode") in {"upscale", "layers_png"}:
+            return None
+    elif kind == "audio":
+        if model_id == _settings.SEED_AUDIO_15_MODEL and payload.get("operation") == "video_translation":
+            return None
+    else:
+        return None
+
+    # Kling video / image models bind named references via <<<id>>> in prompt.
+    if model_id.startswith("kling-") and isinstance(payload.get("references"), list):
+        prompt = str(payload.get("prompt") or "")
+        refs = payload.get("references") or []
+        if kind == "video":
+            expected_ids = [
+                str(ref["id"]).strip()
+                for ref in refs
+                if isinstance(ref, dict) and ref.get("id")
+                and ref.get("type") in {"refer_image", "feature_video", "voice"}
+            ]
+        else:
+            expected_ids = [
+                str(ref["id"]).strip()
+                for ref in refs
+                if isinstance(ref, dict) and ref.get("id")
+            ]
+        mentioned_ids = sorted(set(_KLING_NAMED_REFERENCE_PATTERN.findall(prompt)))
+        all_known_ids = {str(ref["id"]).strip() for ref in refs if isinstance(ref, dict) and ref.get("id")}
+        missing_ids = [ref_id for ref_id in expected_ids if ref_id not in mentioned_ids]
+        unknown_ids = [ref_id for ref_id in mentioned_ids if ref_id not in all_known_ids]
+        if not missing_ids and not unknown_ids:
+            return None
+        items = [{
+            "kind": "named",
+            "selectedCount": len(expected_ids),
+            "referencedIds": mentioned_ids,
+            "missingIds": missing_ids,
+            "unknownIds": unknown_ids,
+        }]
+        lines = _format_mismatch_lines(items)
+        summary = "；".join(lines)
+        return {"items": items, "summary": summary, "message": f"参考素材与提示词不一致：{summary}"}
+
+    if kind == "audio":
+        prompt = str(payload.get("textPrompt") or "")
+        if model_id == _settings.SEED_AUDIO_15_MODEL:
+            counts = {
+                "image": 1 if payload.get("referenceImageAssetId") else 0,
+                "video": 0,
+                "audio": len(payload.get("referenceAudioAssetIds") or []),
+            }
+        else:
+            refs = payload.get("references") or []
+            counts = {
+                "image": sum(1 for ref in refs if isinstance(ref, dict) and (ref.get("type") == "image" or "image_url" in ref)),
+                "video": 0,
+                "audio": sum(1 for ref in refs if isinstance(ref, dict) and (ref.get("type") == "audio" or "audio_url" in ref)),
+            }
+    elif kind == "image":
+        prompt = str(payload.get("prompt") or "")
+        image_refs = payload.get("imageAssetIds") or payload.get("imageUrls") or []
+        counts = {"image": len(image_refs), "video": 0, "audio": 0}
+    else:
+        prompt = str(payload.get("prompt") or "")
+        if model_id == "magi-2" and isinstance(payload.get("references"), list):
+            refs = payload.get("references") or []
+            counts = {
+                "image": sum(1 for ref in refs if isinstance(ref, dict) and ref.get("role") == "image"),
+                "video": sum(1 for ref in refs if isinstance(ref, dict) and ref.get("role") == "video"),
+                "audio": 0,
+            }
+        elif model_id in _settings.HAPPYWAN_MODEL_IDS and isinstance(payload.get("references"), list):
+            refs = payload.get("references") or []
+            counts = {
+                "image": sum(1 for ref in refs if isinstance(ref, dict) and ref.get("role") == "image"),
+                "video": sum(1 for ref in refs if isinstance(ref, dict) and ref.get("role") == "video"),
+                "audio": sum(1 for ref in refs if isinstance(ref, dict) and ref.get("role") == "audio"),
+            }
+        else:
+            counts = {
+                "image": len(payload.get("imageAssetIds") or []),
+                "video": len(payload.get("videoAssetIds") or []),
+                "audio": len(payload.get("audioAssetIds") or []),
+            }
+
+    referenced = extract_prompt_reference_indices(prompt)
+    items = []
+    for ref_kind in _REFERENCE_KINDS:
+        selected = counts[ref_kind]
+        ref_indices = referenced[ref_kind]
+        valid = {idx for idx in ref_indices if 1 <= idx <= selected}
+        missing = [idx for idx in range(1, selected + 1) if idx not in valid]
+        out_of_range = [idx for idx in ref_indices if idx < 1 or idx > selected]
+        if missing or out_of_range:
+            items.append({
+                "kind": ref_kind,
+                "selectedCount": selected,
+                "referencedIndices": ref_indices,
+                "missingIndices": missing,
+                "outOfRangeIndices": out_of_range,
+            })
+    if not items:
+        return None
+    lines = _format_mismatch_lines(items)
+    summary = "；".join(lines)
+    return {"items": items, "summary": summary, "message": f"参考素材与提示词不一致：{summary}"}
+
 def generation_endpoints(kind: str, payload: dict[str, Any]) -> tuple[str, str]:
     if kind not in {"video", "image", "audio"}:
         raise SystemExit("Generation kind must be video, image, or audio")
@@ -151,9 +347,19 @@ def estimate_generation(kind: str, payload: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(response, dict) or type(response.get("code")) is not int or response["code"] not in (0, 200):
         raise ValueError("Invalid estimate response; no task was submitted")
     data = validate_estimate_data(response.get("data"))
-    return _results.ApprovedEstimate({"kind": kind, "estimate": data,
-            "nextAction": _results.next_action("REVIEW_ESTIMATE", "Review this estimate and confirm the exact request before creating one billable task.", None)},
-            canonical_request_hash(kind, normalized))
+    mismatch = detect_prompt_reference_mismatch(kind, normalized)
+    output: dict[str, Any] = {
+        "kind": kind,
+        "estimate": data,
+        "nextAction": _results.next_action(
+            "REVIEW_ESTIMATE",
+            "Review this estimate and confirm the exact request before creating one billable task.",
+            None,
+        ),
+    }
+    if mismatch is not None:
+        output["referenceMismatch"] = mismatch
+    return _results.ApprovedEstimate(output, canonical_request_hash(kind, normalized))
 
 
 @_state.protect_operation
@@ -165,13 +371,15 @@ def create_generation(
     attempt_id: str | None = None,
     approved_estimate: dict[str, Any] | None = None,
     approved_credits: int | None = None,
+    allow_reference_mismatch: bool = False,
     progress: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     selected_attempt = attempt_id or uuid.uuid4().hex
     context: dict[str, Any] = {}
     try:
         result = _create_generation(kind, payload, confirmed=confirmed, attempt_id=selected_attempt,
-                                    approved_estimate=approved_estimate, approved_credits=approved_credits, progress=progress, context=context)
+                                    approved_estimate=approved_estimate, approved_credits=approved_credits,
+                                    allow_reference_mismatch=allow_reference_mismatch, progress=progress, context=context)
         if isinstance(result, _results.ApprovedEstimate):
             return result
         return _results.OperationResult(result, "failed" if result.get("errorCode") else
@@ -189,7 +397,8 @@ def create_generation(
 
 
 def _create_generation(kind: str, payload: dict[str, Any], *, confirmed: bool, attempt_id: str,
-                       approved_estimate: dict[str, Any] | None, approved_credits: int | None, progress: Callable[[str], None] | None,
+                       approved_estimate: dict[str, Any] | None, approved_credits: int | None,
+                       allow_reference_mismatch: bool, progress: Callable[[str], None] | None,
                        context: dict[str, Any]) -> dict[str, Any]:
     payload = _capabilities.normalize_generation_request(kind, payload)
     if approved_credits is not None and (type(approved_credits) is not int or approved_credits < 0):
@@ -228,6 +437,20 @@ def _create_generation(kind: str, payload: dict[str, Any], *, confirmed: bool, a
             "confirmationRequired": True,
             "message": "Confirm once before creating this billable task.",
         }, canonical_request_hash(kind, payload))
+    if not allow_reference_mismatch:
+        mismatch = detect_prompt_reference_mismatch(kind, payload)
+        if mismatch is not None:
+            return {
+                "state": "failed",
+                "errorCode": "PROMPT_REFERENCE_MISMATCH",
+                "referenceMismatch": mismatch,
+                "message": mismatch["message"],
+                "nextAction": _results.next_action(
+                    "FIX_PROMPT_OR_CONFIRM_MISMATCH",
+                    "Edit the prompt or reference assets to match, or re-run with --allow-reference-mismatch (MCP: allowReferenceMismatch=true) only after the user explicitly confirms continuing anyway.",
+                    None,
+                ),
+            }
     if "sourceDraftTaskUniqId" in payload:
         if "expectedCredit" in payload and payload["expectedCredit"] != estimate["estimate"]["frozenCredit"]:
             raise ValueError("Credit estimate changed; review and confirm again")

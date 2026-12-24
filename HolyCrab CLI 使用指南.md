@@ -1,6 +1,11 @@
 # HolyCrab CLI 使用指南
 
 
+## v0.12.2 新增提示词与参考素材引用核对
+
+- **估价告警**：`generate estimate` 与 `workflows estimate` 会按图片、视频、音频三类核对已选参考素材与提示词中的引用（含多语 `@图片N/@ImageN`、`@视频N/@VideoN`、`@音频N/@AudioN` 等），存在未引用或越界编号时返回 `referenceMismatch` / `referenceMismatches` 告警，不阻断估价。
+- **提交前拦截与显式放行**：`generate create`、`workflows run-next` 以及对应 MCP 工具在正式建单前如发现不一致会默认拦截（`PROMPT_REFERENCE_MISMATCH`），不创建任务、不扣积分；交互式终端会询问是否忽略并继续，非交互或 MCP 调用需在用户明确确认后传入 `--allow-reference-mismatch`（MCP：`allowReferenceMismatch: true`）。
+
 ## v0.12.1 新增 Seedance 2.6 Flash
 
 - **Seedance 2.6 Flash（紧跟在 Seedance 2.6 下方）**：用 `holycrab models show dreamina-seedance-2-6-flash-261215` 查看参数。支持 `480p / 720p / 1080p`（不支持 `4k` 与样片模式）、`4–30` 秒时长，完整支持 `reference / frames / edit / extend` 四种模式，参考素材上限为图片 10 张、视频 5 段、音频 5 段（合计最多 20 个，参考视频/音频各自总时长上限 30 秒）。

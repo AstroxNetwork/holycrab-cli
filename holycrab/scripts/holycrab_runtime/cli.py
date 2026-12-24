@@ -146,6 +146,7 @@ def command_generation_estimate(args: argparse.Namespace) -> int:
 def command_generation_create(args: argparse.Namespace) -> int:
     payload = parse_json_argument(args.json)
     approved_estimate = None
+    allow_mismatch = getattr(args, "allow_reference_mismatch", False) is True
     if not args.yes:
         _presentation.command_progress("Estimating credits before confirmation; no task has been submitted...")
         approved_estimate = _generation.create_generation(args.kind, payload, confirmed=False)
@@ -155,6 +156,13 @@ def command_generation_create(args: argparse.Namespace) -> int:
         if not sys.stdin.isatty():
             print("Not submitted. Re-run with --yes only after the user confirms the estimate.", file=sys.stderr)
             return 2
+        if approved_estimate.get("referenceMismatch") and not allow_mismatch:
+            print("\nWarning: " + approved_estimate["referenceMismatch"]["message"], file=sys.stderr, flush=True)
+            ignore_answer = _presentation.read_confirmation("Reference assets and prompt do not match. Ignore mismatch and continue? [y/N] ")
+            if ignore_answer not in {"y", "yes"}:
+                print("Cancelled; edit the prompt or references and try again.", file=sys.stderr)
+                return 2
+            allow_mismatch = True
         answer = _presentation.read_confirmation("Create one billable task with this request? [y/N] ")
         if answer not in {"y", "yes"}:
             print("Cancelled; no generation task was created.", file=sys.stderr)
@@ -166,6 +174,7 @@ def command_generation_create(args: argparse.Namespace) -> int:
         attempt_id=args.attempt_id,
         approved_estimate=approved_estimate,
         approved_credits=getattr(args, "approved_credits", None),
+        allow_reference_mismatch=allow_mismatch,
         progress=_presentation.command_progress,
     )
     _presentation.print_result(result)
@@ -443,8 +452,13 @@ def command_creative(args: argparse.Namespace) -> int:
     elif action == "workflow-estimate":
         result = workflows.estimate(args.workflow_id)
     else:
-        result = workflows.run_next(args.workflow_id, approval_id=args.approval_id, confirmed=args.yes,
-                                    progress=_presentation.command_progress)
+        result = workflows.run_next(
+            args.workflow_id,
+            approval_id=args.approval_id,
+            confirmed=args.yes,
+            allow_reference_mismatch=getattr(args, "allow_reference_mismatch", False) is True,
+            progress=_presentation.command_progress,
+        )
     _presentation.print_result(result, view=action, force_json=args.json_output)
     return 1 if result.get("ok") is False or getattr(result, "outcome", None) in {"failed", "unknown"} else 0
 
@@ -498,6 +512,7 @@ def build_parser() -> argparse.ArgumentParser:
     gen_create.add_argument("--yes", action="store_true", help="Confirm exactly one billable task")
     gen_create.add_argument("--attempt-id", help="Local ID for this one submission attempt")
     gen_create.add_argument("--approved-credits", type=int, help="Require the current estimate to match the exact credit amount approved by the user")
+    gen_create.add_argument("--allow-reference-mismatch", action="store_true", help="Proceed even when prompt mentions do not match selected reference assets")
     gen_create.set_defaults(func=command_generation_create)
     attempts = generate_sub.add_parser("attempts", help="Inspect one-shot local submission records")
     attempts_sub = attempts.add_subparsers(dest="attempts_command", required=True)
@@ -654,6 +669,8 @@ def build_parser() -> argparse.ArgumentParser:
         if action == "run-next":
             item.add_argument("--approval-id", required=True)
             item.add_argument("--yes", action="store_true")
+            item.add_argument("--allow-reference-mismatch", action="store_true",
+                              help="Proceed even when prompt mentions do not match selected reference assets")
     return parser
 
 

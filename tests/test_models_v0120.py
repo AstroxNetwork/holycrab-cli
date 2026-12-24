@@ -397,7 +397,7 @@ class Release0120Tests(unittest.TestCase):
             self.assertIn(needle, api_doc)
         self.assertIn("30", skill_doc)
         self.assertIn("Seedance 2.6", release_note)
-        self.assertEqual(cli.VERSION, "0.12.1")
+        self.assertEqual(cli.VERSION, "0.12.2")
 
 
 if __name__ == "__main__":

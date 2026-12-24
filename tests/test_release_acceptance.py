@@ -167,7 +167,7 @@ class CandidateAcceptanceTests(unittest.TestCase):
     def test_new_candidate_requires_fresh_bound_acceptance(self):
         from tests.test_material_contract_evidence import evidence_for
         root = Path(__file__).parents[1]
-        tag = 'v0.12.1'
+        tag = 'v0.12.2'
         proof = evidence_for(root, migrated_audio15_doc=True, banana3=True, v0120=True)
         record = {'version': tag, 'candidateSha256': proof['candidateSha256'],
                   'generateContractCheck': proof, 'realHumanCoreFlow': {
@@ -190,23 +190,23 @@ class CandidateAcceptanceTests(unittest.TestCase):
                             ignore=shutil.ignore_patterns(".git", "build", "__pycache__"))
             proof = evidence_for(root, migrated_audio15_doc=True, banana3=True, v0120=True)
             record = {
-                "version": "v0.12.1",
+                "version": "v0.12.2",
                 "candidateSha256": proof["candidateSha256"],
                 "generateContractCheck": proof,
                 "realHumanCoreFlow": {
                     "status": "previously-accepted", "retestWaived": True,
                     "operator": "offline fixture only", "notes": "Test the pinned runtime check.",
-                    "confirmedAt": "2026-12-23T01:00:00+00:00",
-                    "baselineVersion": "v0.12.0", "baselineCommit": "b8aa256e42145af02286e18888fde9ac36dde732",
+                    "confirmedAt": "2026-12-24T13:48:00+00:00",
+                    "baselineVersion": "v0.12.1", "baselineCommit": "d6ea12adba57a9fbff48e921d4ca4ddfba8943b1",
                 },
             }
-            validate(record, "v0.12.1", root=root)
+            validate(record, "v0.12.2", root=root)
             source = root / "holycrab/scripts/holycrab_runtime/real_human.py"
             source.write_text(source.read_text() + "\n# Simulated change to the approved runtime.\n")
             proof = evidence_for(root, migrated_audio15_doc=True, banana3=True, v0120=True)
             record.update(candidateSha256=proof["candidateSha256"], generateContractCheck=proof)
             with self.assertRaisesRegex(ValueError, "Reviewed runtime changed"):
-                validate(record, "v0.12.1", root=root)
+                validate(record, "v0.12.2", root=root)
 
     def test_module_change_invalidates_candidate_fingerprint(self):
         from tools.verify_release_acceptance import candidate_fingerprint

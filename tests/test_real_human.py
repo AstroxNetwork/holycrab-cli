@@ -586,7 +586,7 @@ class AssetWorkflowTests(unittest.TestCase):
         self.assertFalse(uploaded["isError"])
         self.assertTrue(state["registered"])
         self.assertFalse(self.call("asset_get", assetId=ASSET_ID)["structuredContent"]["ready"])
-        request = {"model": "dreamina-seedance-2-5-260628", "prompt": "Person waves",
+        request = {"model": "dreamina-seedance-2-5-260628", "prompt": "Person waves @图片1",
                    "duration": 8, "resolution": "720p", "imageAssetIds": [ASSET_ID]}
         rejected = self.call("generation_create", kind="video", request=request,
                              confirmed=False, attemptId="offline-draw")

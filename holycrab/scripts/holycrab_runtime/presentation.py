@@ -657,6 +657,8 @@ def terminal_creative(value: dict[str, Any], view: str) -> list[str] | None:
             lines += ["", f"{step['stepId']} · {step['kind']}"]
             if step.get("duplicateRisk"):
                 lines += ["Previous submission is uncertain: another draw may charge twice."]
+            if step.get("referenceMismatch"):
+                lines += terminal_paragraph("Warning: " + step["referenceMismatch"]["message"]).splitlines()
             # Exact requests and every selected upload stay visible at approval.
             if "uploadPreview" in step:
                 lines += [format_terminal_result(step["uploadPreview"])]
@@ -837,12 +839,19 @@ def format_terminal_result(value: Any, *, introduce_onboarding: bool = False, vi
         if value["state"] == "failed" and value.get("message"):
             lines += terminal_paragraph("Error: " + value["message"]).splitlines()
         return "\n".join(lines + terminal_api_errors(value) + terminal_next_action(value.get("nextAction")))
+    if value.get("state") == "failed" and value.get("errorCode") == "PROMPT_REFERENCE_MISMATCH":
+        lines = ["Submission blocked: prompt and reference assets do not match"]
+        if value.get("message"):
+            lines += terminal_paragraph(value["message"]).splitlines()
+        return "\n".join(lines + terminal_next_action(value.get("nextAction")))
     if "kind" in value and "estimate" in value:
         estimate = value["estimate"]
         details = {key: item for key, item in estimate.items() if key != "frozenCredit"}
         lines = ["Credit estimate (no task created)", *terminal_fields({"kind": value["kind"]})]
         if "frozenCredit" in estimate:
             lines.append("Estimated cost: " + terminal_scalar(estimate["frozenCredit"]))
+        if value.get("referenceMismatch"):
+            lines += terminal_paragraph("Warning: " + value["referenceMismatch"]["message"]).splitlines()
         return "\n".join(lines + terminal_fields(details) + terminal_next_action(value.get("nextAction")))
     if "uniqId" in value and "step" in value:
         lines = ["Material status" if "ready" in value else "Task status"]

@@ -240,7 +240,10 @@ def estimate(workflow_id):
                     if any(not details.get("ready") for _, details in assets):
                         continue
                 try:
-                    item["credits"] = generation.estimate_generation(kind, request)["estimate"]["frozenCredit"]
+                    quoted = generation.estimate_generation(kind, request)
+                    item["credits"] = quoted["estimate"]["frozenCredit"]
+                    if quoted.get("referenceMismatch"):
+                        item["referenceMismatch"] = quoted["referenceMismatch"]
                 except results.ApiError as error:
                     issues = error.result.get("errors", [])
                     if issues and all(issue.get("retryable") is True for issue in issues):
@@ -269,10 +272,15 @@ def estimate(workflow_id):
         value["approval"] = approval
         save(value)
         quoted_ids = {item["stepId"] for item in entries}
-        return {"workflowId": workflow_id, "revision": value["revision"], "approvalId": approval["approvalId"],
-                "steps": entries, "readyCredits": sum(item.get("credits", 0) for item in entries),
-                "deferredSteps": [s["id"] for s in value["plan"]["steps"] if value["steps"][s["id"]]["state"] == "pending" and s["id"] not in quoted_ids],
-                "instruction": "Confirm these exact requests, selected upload files, local outputs and costs. Deferred steps are not included in readyCredits."}
+        mismatches = [{"stepId": item["stepId"], **item["referenceMismatch"]}
+                      for item in entries if item.get("referenceMismatch")]
+        output = {"workflowId": workflow_id, "revision": value["revision"], "approvalId": approval["approvalId"],
+                  "steps": entries, "readyCredits": sum(item.get("credits", 0) for item in entries),
+                  "deferredSteps": [s["id"] for s in value["plan"]["steps"] if value["steps"][s["id"]]["state"] == "pending" and s["id"] not in quoted_ids],
+                  "instruction": "Confirm these exact requests, selected upload files, local outputs and costs. Deferred steps are not included in readyCredits."}
+        if mismatches:
+            output["referenceMismatches"] = mismatches
+        return output
 
 
 def _reconcile(value):
@@ -372,7 +380,7 @@ def get(workflow_id, *, refresh=False):
 
 
 @state.protect_operation
-def run_next(workflow_id, *, approval_id, confirmed, progress=None):
+def run_next(workflow_id, *, approval_id, confirmed, allow_reference_mismatch=False, progress=None):
     from . import media, downloads
     if confirmed is not True:
         raise ValueError("Confirm the complete workflow estimate before execution")
@@ -388,6 +396,34 @@ def run_next(workflow_id, *, approval_id, confirmed, progress=None):
         item = next((e for e in approval["entries"] if e["stepId"] not in approval["consumed"] and e["stepId"] in ready), None)
         if item is None:
             return {**snapshot(value), "instruction": "No unconsumed ready step in this approval. Query running tasks or estimate the next batch."}
+        if not allow_reference_mismatch:
+            batch_mismatches = []
+            for entry in approval["entries"]:
+                if entry["stepId"] in approval["consumed"] or entry["stepId"] not in ready:
+                    continue
+                entry_step = ready[entry["stepId"]]
+                if entry_step["kind"] not in {"image", "video", "audio"}:
+                    continue
+                entry_request = capabilities.normalize_generation_request(entry_step["kind"], resolve(entry_step["request"], value))
+                entry_mismatch = generation.detect_prompt_reference_mismatch(entry_step["kind"], entry_request)
+                if entry_mismatch is not None:
+                    batch_mismatches.append({"stepId": entry["stepId"], **entry_mismatch})
+            if batch_mismatches:
+                summary = "；".join(f"{m['stepId']}：{m['summary']}" for m in batch_mismatches)
+                return results.OperationResult(
+                    {
+                        **snapshot(value),
+                        "errorCode": "PROMPT_REFERENCE_MISMATCH",
+                        "referenceMismatches": batch_mismatches,
+                        "message": f"参考素材与提示词不一致，已拦截整批提交：{summary}",
+                        "nextAction": results.next_action(
+                            "FIX_PROMPT_OR_CONFIRM_MISMATCH",
+                            "Revise the mismatched step prompts/references, or re-run with --allow-reference-mismatch (MCP: allowReferenceMismatch=true) only after the user explicitly confirms continuing anyway.",
+                            None,
+                        ),
+                    },
+                    "failed",
+                )
         step = ready[item["stepId"]]
         request, kind = resolve(step["request"], value), step["kind"]
         if kind in {"image", "video", "audio"}:
@@ -410,7 +446,8 @@ def run_next(workflow_id, *, approval_id, confirmed, progress=None):
                           "upload": "Uploading selected files..."}.get(kind, "Submitting generation..."))
             if kind in {"image", "video", "audio"}:
                 outcome = generation.create_generation(kind, request, confirmed=True,
-                    attempt_id=row["attemptId"], approved_credits=item["credits"])
+                    attempt_id=row["attemptId"], approved_credits=item["credits"],
+                    allow_reference_mismatch=allow_reference_mismatch)
                 row["result"] = dict(outcome)
                 row["state"] = ("failed" if outcome.get("errorCode") else
                     "submitted" if outcome.get("taskId") else outcome.get("state", "unknown"))

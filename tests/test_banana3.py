@@ -25,14 +25,14 @@ class Banana3Tests(TestCase):
 
     def test_routes_and_payloads_match_for_estimate_and_create(self):
         cases = (
-            ({"prompt": " A mug ", "imageAssetIds": ["second", "first"]},
-             {"mode": "reference", "prompt": "A mug", "imageAssetIds": ["second", "first"], "resolution": "1K"}),
+            ({"prompt": " A mug @图片1 @图片2 ", "imageAssetIds": ["second", "first"]},
+             {"mode": "reference", "prompt": "A mug @图片1 @图片2", "imageAssetIds": ["second", "first"], "resolution": "1K"}),
             ({"prompt": "A mug", "resolution": "4k"},
              {"mode": "reference", "prompt": "A mug", "resolution": "4K"}),
-            ({"prompt": "A mug", "resolution": "4K", "imageAssetIds": ["a", "b"]},
-             {"mode": "reference", "prompt": "A mug", "resolution": "4K", "imageAssetIds": ["a", "b"]}),
-            ({"mode": "cutout", "prompt": "Keep the mug", "imageAssetIds": ["a"]},
-             {"mode": "cutout", "prompt": "Keep the mug", "imageAssetIds": ["a"], "resolution": "1K"}),
+            ({"prompt": "A mug @图片1 @图片2", "resolution": "4K", "imageAssetIds": ["a", "b"]},
+             {"mode": "reference", "prompt": "A mug @图片1 @图片2", "resolution": "4K", "imageAssetIds": ["a", "b"]}),
+            ({"mode": "cutout", "prompt": "Keep the mug @图片1", "imageAssetIds": ["a"]},
+             {"mode": "cutout", "prompt": "Keep the mug @图片1", "imageAssetIds": ["a"], "resolution": "1K"}),
             ({"mode": "upscale", "resolution": "8k", "aspectRatio": "auto", "imageUrls": ["https://cdn.example/a.png"]},
              {"mode": "upscale", "resolution": "8K", "imageUrls": ["https://cdn.example/a.png"]}),
             ({"mode": "layers_png", "imageAssetIds": ["a"]},

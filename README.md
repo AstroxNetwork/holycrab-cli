@@ -1,5 +1,7 @@
 # HolyCrab Agent Tools
 
+`v0.12.2` 新增**提示词与参考素材引用一致性核对**：视频参考模式、图片生成、音频生成在估价时输出 `referenceMismatch` 告警；提交任务或执行工作流批次前默认拦截不一致请求（`PROMPT_REFERENCE_MISMATCH`），需在修改提示词或由用户显式确认后传 `--allow-reference-mismatch`（MCP：`allowReferenceMismatch: true`）放行。参见 [发布说明](.github/releases/v0.12.2.md)。
+
 `v0.12.1` 新增 **Seedance 2.6 Flash**（`dreamina-seedance-2-6-flash-261215`，排在 Seedance 2.6 正下方），支持 `480p / 720p / 1080p`、4–30 秒及全能参考/首尾帧/智能编辑/视频续写四种模式。参见 [发布说明](.github/releases/v0.12.1.md)。
 
 `v0.12.0` 新增 Seedance 2.6（视频模型首位）、MiniMax（Olares）文生视频、H3 视频超分、按账号动态收敛 `model_capabilities` 能力限制，以及任务列表/详情的 `generationMode` 生成模式字段。参见 [发布说明](.github/releases/v0.12.0.md)。
