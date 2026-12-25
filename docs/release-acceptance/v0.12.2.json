@@ -9,13 +9,13 @@
     "baselineCommit": "d6ea12adba57a9fbff48e921d4ca4ddfba8943b1",
     "notes": "Reused v0.12.1 acceptance per established release convention because real-person authorization and upload code is unchanged. Changes add prompt/reference mismatch checks for video reference, image, and audio generation across CLI, workflows, and MCP."
   },
-  "candidateSha256": "1c00e8d5d690c12255491d46fc744ac1857b37b179e4c33229f82abb966ada7a",
+  "candidateSha256": "e52ff61697818f7cc2bb453d48f5ca14b4debf335a9e600e543c9cdba9bc8ac5",
   "generateContractCheck": {
     "status": "passed",
     "mode": "local-immutable-main",
     "verifiedMainCommit": "d3dc0d6570a58a2636dea1213c066f5c917713a2",
-    "verifiedAt": "2026-12-24T13:49:26.948779+00:00",
-    "candidateSha256": "1c00e8d5d690c12255491d46fc744ac1857b37b179e4c33229f82abb966ada7a",
+    "verifiedAt": "2026-12-25T08:27:13.457430+00:00",
+    "candidateSha256": "e52ff61697818f7cc2bb453d48f5ca14b4debf335a9e600e543c9cdba9bc8ac5",
     "sourceFiles": {
       "client/user-front/src/api/tasks.ts": "5c6ad0e52431e1983c7649e5c789ffc7a56589a485db27d8685fc42fcf73e8aa",
       "client/user-front/src/config/happywanModels.ts": "95b9d3707beb5fef31aa9857363690335939d2f0c8361682acf54b94c87e474a",
@@ -79,10 +79,10 @@
     },
     "validatorSha256": "3e28ed4d3a9a3cd634b369b793ca211994f706dcf87e3847cde6ee7495600d07",
     "websiteAudio15": {
-      "commit": "8f1dc7ee681fb9c6f688d8792bb78296dcd6c637",
+      "commit": "0ec44c6595fe3c2fd681124c6d3c7ad824ace2e1",
       "path": "api-reference/docs-site/content/seed-audio-15.ts",
       "sha256": "80f86804c76d40015766be48a60cb9befd1a0150774a9752efb3effebd92e7be"
     },
-    "evidenceSha256": "975a64a39948d6e7f4e7b76a4d0c1df469ac28e9acedc6377ffb05d47c88ce90"
+    "evidenceSha256": "bbdc2072d274a599e557326f975f694f46e46281542f20826a7679d5eadfa119"
   }
 }

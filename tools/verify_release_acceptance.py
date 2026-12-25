@@ -375,7 +375,7 @@ def validate(record, tag, *, root=None, contract_only=False):
     if tag == "v0.12.2" and flow.get("status") == "previously-accepted" and flow.get("retestWaived") is True:
         validate_pinned_runtime(flow, Path(root), baseline="v0.12.1", commit="d6ea12adba57a9fbff48e921d4ca4ddfba8943b1",
                                 record_hash="40f6f6d6f34cb91dfbc53e3e55a7890486c59161e78f3e56d0fbc540d430f860",
-                                runtime_hash="a8d8587dbb070c11e70253a57761fafa18978757b742aa80ceb1fc169ac5fd89", extra_files=(f"{V075_RUNTIME}/library.py",))
+                                runtime_hash="4b1a48aca657b21a84999c81013519b8eca6eccbab2bb0020651b7085c89f10b", extra_files=(f"{V075_RUNTIME}/library.py",))
         return
     if flow.get("status") != "passed":
         raise ValueError("Actual real-person authorization and upload acceptance is still pending; do not release")

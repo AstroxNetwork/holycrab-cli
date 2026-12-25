@@ -40,7 +40,7 @@ class Magi2Tests(unittest.TestCase):
 
     def test_quote_and_create_preserve_interleaved_references(self):
         references = [ref("video", "clip"), ref("image", "one"), ref("video", "two")]
-        request = dict(self.request, duration=8, aspectRatio="9:16", references=references,
+        request = dict(self.request, prompt="A bird takes flight @Video1 @Image1 @Video2", duration=8, aspectRatio="9:16", references=references,
                        generateAudio=False, enhancePrompt=True, seed=0)
         expected = {key: value for key, value in request.items() if key != "model"}
         with patch.object(transport, "send", side_effect=[ok({"frozenCredit": 11}), ok({"uniqId": "abc123"})]) as send:

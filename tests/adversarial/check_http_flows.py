@@ -38,10 +38,10 @@ for model in WAN_MODELS.values():
     VECTORS.append(('video', request, '/api/tasks/wan',
                     {**request, **WAN_DEFAULTS}))
 for model in ('seedream-5-0-pro-260628', 'seedream-5-0-lite-260128', 'seedream-4-5-251128'):
-    request = {'model': model, 'prompt': '中文 🦀', 'imageAssetIds': ['asset1']}
+    request = {'model': model, 'prompt': '中文 🦀 @Image1', 'imageAssetIds': ['asset1']}
     VECTORS.append(('image', request, '/api/tasks/image-generation', request))
-VECTORS.append(('audio', {'textPrompt': '中文 🦀', 'references': [{'assetId': 'asset1', 'type': 'audio'}]},
-                '/api/tasks/audio-generation', {'textPrompt': '中文 🦀', 'references': [{'assetId': 'asset1', 'type': 'audio'}]}))
+VECTORS.append(('audio', {'textPrompt': '中文 🦀 @Audio1', 'references': [{'assetId': 'asset1', 'type': 'audio'}]},
+                '/api/tasks/audio-generation', {'textPrompt': '中文 🦀 @Audio1', 'references': [{'assetId': 'asset1', 'type': 'audio'}]}))
 
 for model in ('kling-4.0', 'kling-4.0-flash'):
     request = {'model':model, 'prompt':'中文 🦀', 'duration':5, 'resolution':'720p', 'ratio':'16:9'}
@@ -56,16 +56,16 @@ VECTORS.append(('image', {'model':'dola-seedream-5-5-261028','prompt':'中文 �
 
 KLING_IMAGE = {'model': 'kling-image-4.0', 'prompt': '中文 🦀'}
 for model in ('qwen-image-3.0', 'qwen-image-3.0-pro'):
-    request = {'model': model, 'prompt': 'boat', 'imageAssetIds': ['a', 'b'], 'n': 2, 'size': '2k'}
+    request = {'model': model, 'prompt': 'boat @Image1 @Image2', 'imageAssetIds': ['a', 'b'], 'n': 2, 'size': '2k'}
     VECTORS.append(('image', request, '/api/tasks/image-generation', {**request, 'size': '2K'}))
 KLING_DEFAULTS = {'resultType': 'single', 'n': 1, 'resolution': '2k', 'aspectRatio': 'auto'}
 VECTORS.append(('image', KLING_IMAGE, '/api/tasks/image-generation', {**KLING_IMAGE, **KLING_DEFAULTS}))
 
 
 MAGI_REFERENCES = [{"type": "video", "assetId": "v1"}, {"type": "image", "assetId": "i1"}]
-VECTORS.append(("video", {"model": "magi-2", "prompt": "Waves", "references": MAGI_REFERENCES},
+VECTORS.append(("video", {"model": "magi-2", "prompt": "Waves @Video1 @Image1", "references": MAGI_REFERENCES},
                 "/api/tasks/sand-generation",
-                {"prompt": "Waves", "references": MAGI_REFERENCES, "duration": 5, "aspectRatio": "16:9"}))
+                {"prompt": "Waves @Video1 @Image1", "references": MAGI_REFERENCES, "duration": 5, "aspectRatio": "16:9"}))
 
 
 class HttpWorkflowTests(unittest.TestCase):
@@ -241,7 +241,7 @@ class HttpWorkflowTests(unittest.TestCase):
                 self.mcp('generation_create', {'kind': 'image', 'request': request, 'confirmed': True,
                     'attemptId': 'noPrompt' + str(index)}, error=True)
                 self.assertEqual(len(self.service.calls), 1)
-                request = {**request, 'prompt': KLING_IMAGE['prompt'],
+                request = {**request, 'prompt': KLING_IMAGE['prompt'] + ' <<<cat_ref>>>',
                            'references': [{'type': 'refer_image', 'assetId': 'asset1', 'id': 'cat_ref'}]}
                 generated = self.mcp('generation_create', {'kind': 'image', 'request': request, 'confirmed': True,
                     'approvedCredits': 7, 'attemptId': 'klingSeries' + str(index)})

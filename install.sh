@@ -193,7 +193,7 @@ fetch "holycrab/agents/openai.yaml" "$TEMP_DIR/openai.yaml" "$SHA256_OPENAI_YAML
 fetch "holycrab/scripts/vendor/segno-1.6.6-py3-none-any.whl" "$TEMP_DIR/segno.whl" "$SHA256_SEGNO"
 fetch "holycrab/scripts/vendor/LICENSE.segno" "$TEMP_DIR/LICENSE.segno" "$SHA256_SEGNO_LICENSE"
 # BEGIN GENERATED RUNTIME DOWNLOADS
-fetch "runtime-files.json" "$TEMP_DIR/runtime-files.json" "3ee338d1e298311e1bdc3e7f19c9f8d48bd40892e593ca9c55fa4f3c558499b7"
+fetch "runtime-files.json" "$TEMP_DIR/runtime-files.json" "1b16c5be6f53fe16dd69be6b58d106e311adaa50edcb25543c0972bad56ff8cb"
 mkdir -p "$TEMP_DIR/holycrab_runtime"
 mkdir -p "$TEMP_DIR/references/creative"
 mkdir -p "$TEMP_DIR/references/creative/h3"
@@ -202,7 +202,7 @@ fetch "holycrab/scripts/holycrab_runtime/__init__.py" "$TEMP_DIR/holycrab_runtim
 fetch "holycrab/scripts/holycrab_runtime/capabilities.py" "$TEMP_DIR/holycrab_runtime/capabilities.py" "94a4fa06cd4658543b2ea659cebce7d595451f80d6c6f16ef854d2ef39acbe4a"
 fetch "holycrab/scripts/holycrab_runtime/cli.py" "$TEMP_DIR/holycrab_runtime/cli.py" "555ee423b494ee14b85de57177f8a4e013b1c4123c2b21d951e238fae3476443"
 fetch "holycrab/scripts/holycrab_runtime/exports.py" "$TEMP_DIR/holycrab_runtime/exports.py" "5549bb16ab1abfacdfb341930d4112936651567fbe11beaeb1eea55eeb5938a8"
-fetch "holycrab/scripts/holycrab_runtime/generation.py" "$TEMP_DIR/holycrab_runtime/generation.py" "c9d7d347fcb5b6236b0c41dc16fe18a746e388d16f8e9f7cb95369dd23d58782"
+fetch "holycrab/scripts/holycrab_runtime/generation.py" "$TEMP_DIR/holycrab_runtime/generation.py" "e4dfb05f92cb6b231995b5487a1d233a1e743b1a78883d7981aac2297dd8cef7"
 fetch "holycrab/scripts/holycrab_runtime/library.py" "$TEMP_DIR/holycrab_runtime/library.py" "e98f665d8fd04d94dfec474828cf423fb3c5f98dce142e31eb21b6677c0f3e8b"
 fetch "holycrab/scripts/holycrab_runtime/lifecycle.py" "$TEMP_DIR/holycrab_runtime/lifecycle.py" "129a0661c5a0469e2a65c581841f4bf68ec508dd70d6925bcdd4b3fa327f10df"
 fetch "holycrab/scripts/holycrab_runtime/mcp.py" "$TEMP_DIR/holycrab_runtime/mcp.py" "3b47b568d318b960a127a9373f702987f5c25262c2e824ca738e585506731df0"

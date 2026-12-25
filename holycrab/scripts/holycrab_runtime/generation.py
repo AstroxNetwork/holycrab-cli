@@ -170,19 +170,12 @@ def detect_prompt_reference_mismatch(kind: str, payload: dict[str, Any]) -> dict
         counts = {"image": len(image_refs), "video": 0, "audio": 0}
     else:
         prompt = str(payload.get("prompt") or "")
-        if model_id == "magi-2" and isinstance(payload.get("references"), list):
+        if isinstance(payload.get("references"), list):
             refs = payload.get("references") or []
             counts = {
-                "image": sum(1 for ref in refs if isinstance(ref, dict) and ref.get("role") == "image"),
-                "video": sum(1 for ref in refs if isinstance(ref, dict) and ref.get("role") == "video"),
-                "audio": 0,
-            }
-        elif model_id in _settings.HAPPYWAN_MODEL_IDS and isinstance(payload.get("references"), list):
-            refs = payload.get("references") or []
-            counts = {
-                "image": sum(1 for ref in refs if isinstance(ref, dict) and ref.get("role") == "image"),
-                "video": sum(1 for ref in refs if isinstance(ref, dict) and ref.get("role") == "video"),
-                "audio": sum(1 for ref in refs if isinstance(ref, dict) and ref.get("role") == "audio"),
+                "image": sum(1 for ref in refs if isinstance(ref, dict) and (ref.get("type") or ref.get("role")) == "image"),
+                "video": sum(1 for ref in refs if isinstance(ref, dict) and (ref.get("type") or ref.get("role")) == "video"),
+                "audio": sum(1 for ref in refs if isinstance(ref, dict) and (ref.get("type") or ref.get("role")) == "audio"),
             }
         else:
             counts = {
